@@ -31,6 +31,15 @@
       #film { overflow: hidden; background: var(--paper); }
       #page-bg { z-index: 0; } #frame { z-index: 1; } #gfx { z-index: 2; } #head, #hook, #overlays { z-index: 4; } #subs, #sub-rule { z-index: 5; }
       #grain { z-index: 6; } #endcard { z-index: 10; }
+      /* Phones taller than 9:16 fill the screen with a Short or a Reel and cut its sides off: about 100 px a side on a
+         19.5:9 phone. So everything a viewer reads is drawn on a smaller copy of the page, around the point (540, 883).
+         The pictures of the full-screen looks still fill the page. */
+      :root { --safe: 0.85; }
+      #safe { position: absolute; inset: 0; z-index: 4; transform: scale(var(--safe)); transform-origin: 50% 46%; }
+      #gfx [id^="anim-"] { position: absolute; inset: 0; transform: scale(var(--safe)); transform-origin: 50% 46%; }
+      [data-look="editorial"] #frame { transform: scale(var(--safe)); transform-origin: 460px 647px; } /* the same point, from the card's corner (80, 236) */
+      [data-look="punch"] #tags, [data-look="blueprint"] #tags { transform: scale(var(--safe)); transform-origin: 50% 46%; }
+      [data-look="blueprint"] #brackets { transform: scale(var(--safe)); transform-origin: 390px 243px; } /* the same point, from its corner (150, 640) */
       #frame { position: absolute; overflow: hidden; background: #0b0d12; isolation: isolate; }
       #shots { position: absolute; inset: 0; z-index: 0; isolation: isolate; }
       #grade { z-index: 1; mix-blend-mode: soft-light; } #leak { z-index: 2; } #vignette { z-index: 3; } #shade { z-index: 4; } #grid { z-index: 5; }
@@ -191,6 +200,7 @@ __SHOTS__
         <div id="gfx">
 __GFX__
         </div>
+        <div id="safe">
         <div id="head">
           <div class="row"><b><svg viewBox="0 0 800 800"><rect width="800" height="800" fill="#FFD21F"/><g stroke="#14163A" stroke-width="26" stroke-linecap="round"><path d="M400 70v60M178 150l42 44M622 150l-42 44M92 360h60M708 360h-60"/></g><path d="M400 170c-112 0-196 86-196 190 0 70 36 122 82 160 22 18 30 40 30 66h168c0-26 8-48 30-66 46-38 82-90 82-160 0-104-84-190-196-190z" fill="#14163A"/><rect x="318" y="606" width="164" height="44" rx="22" fill="#14163A"/><rect x="338" y="668" width="124" height="40" rx="20" fill="#14163A"/><path d="M318 268h58v104l92-104h74l-104 114 112 138h-76l-78-100-20 22v78h-58z" fill="#FFD21F"/><circle cx="548" cy="250" r="30" fill="#FF5A3C"/></svg>KNOW THIS DAILY</b><span id="kicker"></span></div>
           <div id="head-rule"></div>
@@ -200,6 +210,7 @@ __GFX__
         <div id="overlays"></div>
         <div id="sub-rule"></div>
         <div id="subs" data-layout-allow-caption-zone></div>
+        </div>
         <div id="grain" class="layer" data-layout-ignore></div>
         <div id="endcard" class="layer">
           <svg viewBox="0 0 800 800"><rect width="800" height="800" fill="#FFD21F"/><g stroke="#14163A" stroke-width="26" stroke-linecap="round"><path d="M400 70v60M178 150l42 44M622 150l-42 44M92 360h60M708 360h-60"/></g><path d="M400 170c-112 0-196 86-196 190 0 70 36 122 82 160 22 18 30 40 30 66h168c0-26 8-48 30-66 46-38 82-90 82-160 0-104-84-190-196-190z" fill="#14163A"/><rect x="318" y="606" width="164" height="44" rx="22" fill="#14163A"/><rect x="338" y="668" width="124" height="40" rx="20" fill="#14163A"/><path d="M318 268h58v104l92-104h74l-104 114 112 138h-76l-78-100-20 22v78h-58z" fill="#FFD21F"/><circle cx="548" cy="250" r="30" fill="#FF5A3C"/></svg>
