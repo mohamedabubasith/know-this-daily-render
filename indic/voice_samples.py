@@ -1,11 +1,12 @@
 """TEMPORARY (remove after the owner picks a voice): the same three Tamil sentences in every Tamil-trained voice of
-Maya 2 Native, so the owner can choose by ear.   python voice_samples.py MAYA_SRC OUT_DIR
+Maya 2 Native, so the owner can choose by ear.   python voice_samples.py MAYA_SRC OUT_DIR [VOICE ...]
 Same engine and settings as kayal_voice.py; only the voice name changes."""
 import os, sys, time
 from pathlib import Path
 
 src, out = Path(sys.argv[1]), Path(sys.argv[2])
 VOICES = ["Kayal", "Ahana", "Vaidehi", "Malini", "Charvi", "Jahnavi", "Anirban", "Nakul", "Vasant", "Siddhant", "Satvik"]
+VOICES = sys.argv[3:] or VOICES  # one machine per voice is much faster than one machine for all
 LINES = ["மகாபலிபுரத்தில் ஏழு கோயில்கள் இருந்ததாக பழைய மாலுமிகள் சொன்னார்கள்.",
          "ஆனால் இன்று, கடற்கரையில் ஒரே ஒரு கோயில் மட்டுமே நிற்கிறது.",
          "மற்ற ஆறு கோயில்கள் எங்கே போயின? அந்த ரகசியத்தை கடல் இன்னும் சொல்லவில்லை."]
