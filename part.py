@@ -29,6 +29,7 @@ film = json.loads(gzip.decompress(base64.b64decode(os.environ["FILM_GZ_B64"])))
 LESSON = film.get("format") == "lesson"  # a 16:9 lesson with the 3D host: three.js stage, not HyperFrames
 FPS = 24  # lessons too: 30 made the 1440p render miss GitHub's 60-minute job limit
 BLOCK = 24  # lesson frames per render block (1 second)
+p.INDIC_VOICE = p.narrator_key(film)  # each narrator has her own cached sentences and lines
 EN = film.get("lang") == "en"  # narrated in English (Kokoro on this runner's CPU): the Kayal voice runners sit out
 cache = job.parent.parent / "cache"  # the same place make_video looks
 work, project = job / "work", job / "project"
@@ -133,7 +134,7 @@ elif kind == "voice":
     print(f"voice runner {k + 1}/{n}: {len(mine)} sentences, {sum(len(u[2]) for u in mine)} letters", flush=True)
     units = Path(os.path.expanduser("~/units.json"))
     tmp = units.with_suffix(".part")
-    tmp.write_text(json.dumps([{"text": text, "out": str(piece(ta, j))} for ta, j, text in mine], ensure_ascii=False))
+    tmp.write_text(json.dumps([{"text": text, "out": str(piece(ta, j)), "voice": p.narrator_of(film)} for ta, j, text in mine], ensure_ascii=False))
     tmp.replace(units)
     end = time.monotonic() + 2400
     while not Path(str(units) + ".done").exists():

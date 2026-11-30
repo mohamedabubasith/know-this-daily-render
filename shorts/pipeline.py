@@ -599,7 +599,7 @@ def revise_film(film: dict, change: str) -> tuple[dict, dict]:
         film2["format"] = fmt
         film2["lang"] = lang
         film2 = clean_film(film2)
-    for k in ("category", "series", "part", "subtitles"):
+    for k in ("category", "series", "part", "subtitles", "narrator"):
         if k in film:
             film2[k] = film[k]
     film2["subtitles"] = subs
@@ -1013,6 +1013,19 @@ def _indic_all(todo: list[tuple[dict, Path]]) -> bool:
 MAYA = "maya2"  # the channel narrator the owner chose: Maya 2 Native on the owner's private ZeroGPU Space
 MAYA_SPACE = os.environ.get("SHORTS_VOICE_SPACE", "")  # the narrator voice Space, from the SHORTS_VOICE_SPACE secret
 MAYA_VOICES = {"female": "Kayal", "male": "Abhay"}
+# The Tamil narrators the owner chose by ear (Kayal first; Ahana on 2026-11-30). The bot's 🎙 Voice button switches
+# between them: brain.py reads the choice and writes it into the film as "narrator".
+NARRATORS = ["Kayal", "Ahana"]
+
+
+def narrator_of(film: dict) -> str:
+    return film.get("narrator") if film.get("narrator") in NARRATORS else NARRATORS[0]
+
+
+def narrator_key(film: dict) -> str:
+    """The voice name in cache keys. Kayal keeps the old key, so the lines already cached for her stay good."""
+    n = narrator_of(film)
+    return INDIC_VOICE if n == NARRATORS[0] else f"{INDIC_VOICE}-{n.lower()}"
 TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
         "silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-16:TP=-1.5")
 voice_gpu_done = threading.Event()  # set once the voice has had its turn on the free GPU; pictures wait for it
@@ -1107,7 +1120,7 @@ def voices(film: dict, work: Path, cache: Path) -> tuple[list[float], str]:
         raise StepError(_maya_why() + " The pictures already made are kept.")
     for i, f in enumerate(files):
         shutil.copy(f, work / f"line-{i}.mp3")
-    return [probe(f) for f in files], (f"Maya2 {maya_voice}" if engine == MAYA else ("Maya 2 Kayal (CPU)" if INDIC_VOICE.startswith("kayal") else "IndicF5 G (Rasa storytelling)") if engine == INDIC else "edge-tts")
+    return [probe(f) for f in files], (f"Maya2 {maya_voice}" if engine == MAYA else (f"Maya 2 {narrator_of(film)} (CPU)" if INDIC_VOICE.startswith("kayal") else "IndicF5 G (Rasa storytelling)") if engine == INDIC else "edge-tts")
 
 
 # ---------------------------------------------------------------- English version

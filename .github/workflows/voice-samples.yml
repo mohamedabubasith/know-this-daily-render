@@ -7,10 +7,6 @@ jobs:
   samples:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        voice: [Kayal, Ahana, Vaidehi, Malini, Charvi, Jahnavi, Anirban, Nakul, Vasant, Siddhant, Satvik]
     env:
       MAYA_REV: c6b376868e268551d065c4206193e96257bef4a1
     steps:
@@ -37,9 +33,13 @@ jobs:
           uv venv -q --python 3.12 ~/kayal-env
           uv pip install -q --python ~/kayal-env "torch==2.8.0" "torchaudio==2.8.0" --index-url https://download.pytorch.org/whl/cpu
           uv pip install -q --python ~/kayal-env "transformers==5.6.2" "tokenizers>=0.22,<0.23" numpy scipy soundfile "huggingface_hub>=1.0" safetensors pyyaml
-          ~/kayal-env/bin/python -I indic/voice_samples.py "$HOME/maya" "$PWD/samples" "${{ matrix.voice }}"
+          # the production voice script, with one sentence for the default narrator and one for Ahana
+          mkdir -p samples
+          printf '%s' '[{"text": "மகாபலிபுரத்தில் ஏழு கோயில்கள் இருந்ததாக பழைய மாலுமிகள் சொன்னார்கள்.", "out": "'"$PWD"'/samples/default.wav"}, {"text": "மகாபலிபுரத்தில் ஏழு கோயில்கள் இருந்ததாக பழைய மாலுமிகள் சொன்னார்கள்.", "out": "'"$PWD"'/samples/ahana.wav", "voice": "Ahana"}]' > "$HOME/units.json"
+          ~/kayal-env/bin/python -I indic/kayal_voice.py "$HOME/units.json" "$HOME/maya"
+          test -f "$HOME/units.json.done" && ls -la samples
       - uses: actions/upload-artifact@v4
         with:
-          name: voice-${{ matrix.voice }}
+          name: narrator-check
           path: samples/*.wav
           retention-days: 7

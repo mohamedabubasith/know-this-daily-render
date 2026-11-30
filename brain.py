@@ -166,6 +166,13 @@ def film(req: str, job: Path) -> None:
         if inp.get("shape") == "video":  # the owner tapped 🖥 Video: a 16:9 lesson with the 3D host
             pl = {**pl, "format": "lesson"}
         f, usage = p.write_film(pl, series_parts(inp.get("lib") or [], pl.get("series", ""), int(pl.get("part") or 1)))
+    if inp.get("action") != "retry":  # a new film and a re-edit take the narrator now chosen with the bot's 🎙 Voice button
+        try:
+            narrator = (studio("/x/get&key=set:narrator") or {}).get("narrator")
+        except Exception:  # noqa: BLE001 - nothing chosen, or the studio is busy: the film keeps the narrator it has
+            narrator = None
+        if narrator in p.NARRATORS:
+            f["narrator"] = narrator
     (job / "film.json").write_text(json.dumps(f, ensure_ascii=False, indent=1))
     step = "voice and 3D scenes" if f.get("format") == "lesson" else "pictures and voice"
     studio("/gh/render", {"job": inp["job"], "step": step, "meta": {**meta_of(f), "shape": "video" if f.get("format") == "lesson" else "short"}, "usage": usage})

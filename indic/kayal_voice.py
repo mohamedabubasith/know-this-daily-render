@@ -1,7 +1,7 @@
 """Kayal (Maya 2 Native, Apache-2.0) on CPU: python kayal_voice.py UNITS_JSON MAYA_SRC
 
 Loads the model at once (the runner starts this while Claude still writes the script), then waits for UNITS_JSON:
-[{"text": one sentence, "out": WAV path}, ...]. Every sentence becomes a 24 kHz 16-bit mono WAV; part.py joins them
+[{"text": one sentence, "out": WAV path, "voice": narrator name (Kayal when left out)}, ...]. Every sentence becomes a 24 kHz 16-bit mono WAV; part.py joins them
 into lines with the narrator's pauses. Writes UNITS_JSON.done when finished, UNITS_JSON.failed (the error) if not.
 Uses the release's plain-PyTorch reference decoder (scripts/s2_serve_controls.ServeSession): no CUDA, no Triton."""
 import json, os, sys, time, traceback
@@ -31,11 +31,20 @@ try:
     mimi = MimiModel.from_pretrained(r["mimi_dir"]).eval()
     packer = PackerV2(model.backbone.tokenizer, model.backbone.token_ids, max_tokens=8192)
     prior = S.load_prior(str(src / "configs/text_frames_prior.json"))
-    reg = VoiceRegistry(); load_named_voices(reg, r["voices_json"]); v = reg.get("Kayal")
-    use_icl, use_mem = MODES[v.mode]
-    refs = np.asarray(v.ecapa, np.float32).reshape(1, 192) if v.ecapa is not None else np.zeros((1, 192), np.float32)
-    with torch.inference_mode():
-        mem = model.depth.spk_memory(torch.as_tensor(refs)[None], "ecapa", null_mask=torch.tensor([not use_mem]))
+    reg = VoiceRegistry(); load_named_voices(reg, r["voices_json"])
+    ready = {}
+
+    def narrator(name):
+        """A built-in voice and its speaker memory, made once. The film names its narrator with each sentence."""
+        if name not in ready:
+            v = reg.get(name)
+            use_icl, use_mem = MODES[v.mode]
+            refs = np.asarray(v.ecapa, np.float32).reshape(1, 192) if v.ecapa is not None else np.zeros((1, 192), np.float32)
+            with torch.inference_mode():
+                ready[name] = (v, model.depth.spk_memory(torch.as_tensor(refs)[None], "ecapa", null_mask=torch.tensor([not use_mem])))
+        return ready[name]
+
+    narrator("Kayal")
     print(f"Kayal loaded in {time.monotonic() - t0:.0f}s", flush=True)
 
     end = time.monotonic() + 1800
@@ -46,6 +55,7 @@ try:
     for i, u in enumerate(json.loads(units_path.read_text())):
         t = time.monotonic()
         text = normalise_text(u["text"], "ta")
+        v, mem = narrator(u.get("voice") or "Kayal")
         with torch.inference_mode():
             prompt, _ = S.prompt_from_example((v.builder or DEFAULT_BUILDER).example(packer, v, text, "ta"), model, dev, dt, 32)
             ef, er = S.expected_frames(prior, "ta", len(text))
