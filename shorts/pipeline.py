@@ -760,6 +760,7 @@ def _gradio_image(space: str, prompt: str, seed: int, signed_in: bool) -> str:
 _poll_lock = threading.Lock()
 _poll_last = [0.0]
 POLL_GAP = 47  # Pollinations' free tier: one picture every 45 seconds per IP address
+POLL_BUSY = {402, 429, 500, 502, 503}  # "at its limit right now, retry": worth another try, any other code is not
 
 
 def _pollinations(prompt: str, seed: int, dest: Path) -> str:
@@ -775,7 +776,7 @@ def _pollinations(prompt: str, seed: int, dest: Path) -> str:
                     data = r.read()
                 break
             except urllib.error.HTTPError as e:
-                if e.code != 402 or attempt == 2:
+                if e.code not in POLL_BUSY or attempt == 2:  # busy or over its limit: the next slot may be free
                     raise
     if data[:2] != b"\xff\xd8" and data[:4] != b"\x89PNG":
         raise StepError("pollinations returned no picture")
@@ -790,33 +791,40 @@ def _pollinations(prompt: str, seed: int, dest: Path) -> str:
 SOURCES = [("Tongyi-MAI/Z-Image-Turbo", False), ("black-forest-labs/FLUX.1-schnell", False), ("pollinations", False),
            ("Tongyi-MAI/Z-Image-Turbo", True), ("black-forest-labs/FLUX.1-schnell", True)]
 QUOTA = re.compile(r"quota|exceeded|rate limit|too many", re.I)
+PICTURE_RETRY_WAIT = 60  # seconds before the second round
 
 
 def picture(prompt: str, seed: int, dest: Path, spent: set) -> str:
     """One 1152x2048 picture from the best source that still has free quota (`spent` is shared per run)."""
-    errors = []
-    for space, signed_in in SOURCES:
-        name = space.split("/")[-1] + ("" if signed_in or space == "pollinations" else " (guest)")
-        if name in spent or (signed_in and not _hf_token()):
-            continue
-        for attempt in range(2):
-            try:
-                if space == "pollinations":
-                    src = _pollinations(prompt, seed, dest)
-                else:
-                    src = _gradio_image(space, prompt, seed, signed_in)
-                crop = "crop=iw:ih*0.955:0:0," if space == "pollinations" else ""  # its watermark sits in the bottom strip
-                run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vf",
-                     f"{crop}scale=1152:2048:force_original_aspect_ratio=increase:flags=lanczos,crop=1152:2048,"
-                     "eq=contrast=1.05:saturation=1.08,unsharp=5:5:0.35", "-q:v", "3", str(dest)], "picture")
-                return name
-            except Exception as e:
-                errors.append(f"{name}: {str(e)[:140]}")
-                if QUOTA.search(str(e)):
-                    spent.add(name)  # no point asking again today
-                    break
-                time.sleep(4 * (attempt + 1))
-    raise StepError("no picture from any source: " + " | ".join(errors[-4:]))
+    errors = {}  # the last error of each source, so the report names every source and not only the last ones tried
+    for round_ in range(2):  # every source failed: most failures are "busy right now", so wait and go round once more
+        if round_:
+            time.sleep(PICTURE_RETRY_WAIT)
+        for space, signed_in in SOURCES:
+            name = space.split("/")[-1] + ("" if signed_in or space == "pollinations" else " (guest)")
+            if name in spent or (signed_in and not _hf_token()):
+                continue
+            for attempt in range(2):
+                try:
+                    if space == "pollinations":
+                        src = _pollinations(prompt, seed, dest)
+                    else:
+                        src = _gradio_image(space, prompt, seed, signed_in)
+                    crop = "crop=iw:ih*0.955:0:0," if space == "pollinations" else ""  # its watermark sits in the bottom strip
+                    run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vf",
+                         f"{crop}scale=1152:2048:force_original_aspect_ratio=increase:flags=lanczos,crop=1152:2048,"
+                         "eq=contrast=1.05:saturation=1.08,unsharp=5:5:0.35", "-q:v", "3", str(dest)], "picture")
+                    return name
+                except Exception as e:
+                    text = " ".join(str(e).split())
+                    refused = signed_in and "401" in text  # Hugging Face does not accept the saved token
+                    errors[name] = "the Hugging Face token was refused (401): make a new one" if refused else text[:140]
+                    print(f"picture source failed: {name}: {text[:300]}", flush=True)
+                    if refused or QUOTA.search(text):
+                        spent.add(name)  # no point asking again in this run
+                        break
+                    time.sleep(4 * (attempt + 1))
+    raise StepError("no picture from any source: " + " | ".join(f"{k}: {v}" for k, v in errors.items()))
 
 
 def pictures(film: dict, assets: Path, cache: Path) -> dict:
