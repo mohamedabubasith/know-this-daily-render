@@ -738,10 +738,11 @@ def _hf_token() -> str | None:
     return p.read_text().strip() if p.exists() else None
 
 
-def _gradio_image(space: str, prompt: str, seed: int, signed_in: bool) -> str:
+def _gradio_image(space: str, prompt: str, seed: int) -> str:
+    os.environ["HF_HUB_DISABLE_IMPLICIT_TOKEN"] = "1"  # always a guest: a token saved on this machine is never sent
     from gradio_client import Client  # imported here: only needed on the machine that makes pictures
 
-    c = Client(space, token=_hf_token() if signed_in else None, verbose=False)
+    c = Client(space, token=None, verbose=False)
     if "Z-Image" in space:
         res = c.predict(prompt=prompt, resolution="1152x2048 ( 9:16 )", seed=seed, random_seed=False, api_name="/generate")
     else:
@@ -785,11 +786,9 @@ def _pollinations(prompt: str, seed: int, dest: Path) -> str:
     return str(raw)
 
 
-# Picture sources in order. The free GPU keeps one daily quota per account and one per machine (guest). The
-# account's quota is kept for Kayal's voice (the only voice the owner accepts), so pictures use the guest quota
-# and Pollinations first and the account only as a last resort.
-SOURCES = [("Tongyi-MAI/Z-Image-Turbo", False), ("black-forest-labs/FLUX.1-schnell", False), ("pollinations", False),
-           ("Tongyi-MAI/Z-Image-Turbo", True), ("black-forest-labs/FLUX.1-schnell", True)]
+# Picture sources in order. Pictures never use the owner's Hugging Face account or its GPU credits (the owner's rule,
+# 2026-11-30): the two Spaces are asked as a guest, on the free quota each machine gets, and Pollinations needs no account.
+SOURCES = ["Tongyi-MAI/Z-Image-Turbo", "black-forest-labs/FLUX.1-schnell", "pollinations"]
 QUOTA = re.compile(r"quota|exceeded|rate limit|too many", re.I)
 PICTURE_RETRY_WAIT = 60  # seconds before the second round
 
@@ -800,16 +799,16 @@ def picture(prompt: str, seed: int, dest: Path, spent: set) -> str:
     for round_ in range(2):  # every source failed: most failures are "busy right now", so wait and go round once more
         if round_:
             time.sleep(PICTURE_RETRY_WAIT)
-        for space, signed_in in SOURCES:
-            name = space.split("/")[-1] + ("" if signed_in or space == "pollinations" else " (guest)")
-            if name in spent or (signed_in and not _hf_token()):
+        for space in SOURCES:
+            name = space.split("/")[-1] + ("" if space == "pollinations" else " (guest)")
+            if name in spent:
                 continue
             for attempt in range(2):
                 try:
                     if space == "pollinations":
                         src = _pollinations(prompt, seed, dest)
                     else:
-                        src = _gradio_image(space, prompt, seed, signed_in)
+                        src = _gradio_image(space, prompt, seed)
                     crop = "crop=iw:ih*0.955:0:0," if space == "pollinations" else ""  # its watermark sits in the bottom strip
                     run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vf",
                          f"{crop}scale=1152:2048:force_original_aspect_ratio=increase:flags=lanczos,crop=1152:2048,"
@@ -817,10 +816,9 @@ def picture(prompt: str, seed: int, dest: Path, spent: set) -> str:
                     return name
                 except Exception as e:
                     text = " ".join(str(e).split())
-                    refused = signed_in and "401" in text  # Hugging Face does not accept the saved token
-                    errors[name] = "the Hugging Face token was refused (401): make a new one" if refused else text[:140]
+                    errors[name] = text[:140]
                     print(f"picture source failed: {name}: {text[:300]}", flush=True)
-                    if refused or QUOTA.search(text):
+                    if QUOTA.search(text):
                         spent.add(name)  # no point asking again in this run
                         break
                     time.sleep(4 * (attempt + 1))

@@ -1,4 +1,4 @@
-"""The picture fallbacks: a busy source is asked again, a refused token is named, every source is in the report.
+"""The picture fallbacks: a busy source is asked again, every source is in the report, the account is never used.
   python tests/test_pictures.py"""
 import sys
 import tempfile
@@ -10,12 +10,12 @@ from shorts import pipeline as p
 
 p.time.sleep = lambda s: None  # no real waiting
 p.POLL_GAP = 0
-p._hf_token = lambda: "x"
+p._hf_token = lambda: "x"  # a saved token must change nothing: pictures are made as a guest only
 p.run = lambda *a, **k: None  # no ffmpeg
 
 
-def guest_then_account(space, prompt, seed, signed_in):
-    raise RuntimeError("401 Client Error. Repository Not Found" if signed_in else "You have exceeded your GPU quota")
+def no_quota(space, prompt, seed):
+    raise RuntimeError("You have exceeded your GPU quota")
 
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -35,11 +35,11 @@ with tempfile.TemporaryDirectory() as tmp:
             raise urllib.error.HTTPError("u", 503, "at its limit", {}, None)
         return Jpeg()
 
-    p._gradio_image = guest_then_account
+    p._gradio_image = no_quota
     p.urllib.request.urlopen = busy_twice
     assert p.picture("apple", 1, dest, set()) == "pollinations" and len(calls) == 3
 
-    # Nothing works: the report names all five sources and says plainly that the token was refused.
+    # Nothing works: the report names all three sources, and no source runs on the owner's account.
     def always_busy(req, timeout=0):
         raise urllib.error.HTTPError("u", 503, "at its limit", {}, None)
 
@@ -50,5 +50,6 @@ with tempfile.TemporaryDirectory() as tmp:
     except p.StepError as e:
         text = str(e)
         assert "Z-Image-Turbo (guest)" in text and "FLUX.1-schnell (guest)" in text and "pollinations" in text, text
-        assert text.count("token was refused (401)") == 2, text
+        assert text.count(" | ") == 2, text
+assert all(isinstance(s, str) for s in p.SOURCES) and len(p.SOURCES) == 3
 print("pictures ok")
