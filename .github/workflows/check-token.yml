@@ -1,0 +1,31 @@
+name: check token
+# Asks Hugging Face whether the saved HF_TOKEN is still accepted. Prints no secret and no account name.
+on: workflow_dispatch
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Ask Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          t = os.environ.get("HF_TOKEN", "")
+          print("token: length", len(t), "| starts with hf_:", t.startswith("hf_"), "| has spaces or new lines:", t != "".join(t.split()))
+          def ask(url, token):
+              req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"} if token else {})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return r.status, json.loads(r.read())
+              except urllib.error.HTTPError as e:
+                  return e.code, {"error": e.read().decode(errors="replace")[:200]}
+          code, d = ask("https://huggingface.co/api/whoami-v2", t.strip())
+          tok = (d.get("auth") or {}).get("accessToken") or {}
+          print("who am I:", code, "| token kind:", tok.get("role"), "| error:", d.get("error"))
+          for space in ("Tongyi-MAI/Z-Image-Turbo", "black-forest-labs/FLUX.1-schnell"):
+              print(space, "| with token:", ask(f"https://huggingface.co/api/spaces/{space}", t.strip())[0],
+                    "| without token:", ask(f"https://huggingface.co/api/spaces/{space}", "")[0])
+          PY
