@@ -1,0 +1,20 @@
+[
+ {
+  "name": "test_front",
+  "seed": 7,
+  "size": [
+   768,
+   960
+  ],
+  "prompt": "Use exactly the drawing style of image 1: a simple 2D stick-figure cartoon with a perfectly round white head, thick smooth black outlines, small black oval eyes, a simple mouth, a thin single black line for the body and arms, flat clean colours, soft pink plain background, the same line thickness and simplicity as image 1. Draw a NEW, different character (not the woman in image 1): a young man with short curly black hair drawn as a simple black cartoon shape, round thin glasses, wearing a dark grey headset with a small microphone, front view, head and upper body, calm friendly expression, mouth closed."
+ },
+ {
+  "name": "test_talk",
+  "seed": 7,
+  "size": [
+   768,
+   960
+  ],
+  "prompt": "Use exactly the drawing style of image 1: a simple 2D stick-figure cartoon with a perfectly round white head, thick smooth black outlines, small black oval eyes, a simple mouth, a thin single black line for the body and arms, flat clean colours, soft pink plain background, the same line thickness and simplicity as image 1. Draw a NEW, different character (not the woman in image 1): a young man with short curly black hair drawn as a simple black cartoon shape, round thin glasses, wearing a dark grey headset with a small microphone, front view, head and upper body, talking with his mouth open, one hand raised beside his face."
+ }
+]
