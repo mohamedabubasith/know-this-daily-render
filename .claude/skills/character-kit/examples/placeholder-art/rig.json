@@ -1,0 +1,5 @@
+{
+ "pivots": { "torso": [500, 1480], "head": [500, 690], "arm_l_upper": [500, 690], "arm_r_upper": [500, 690],
+  "arm_l_lower": [500, 1012], "arm_r_lower": [500, 1012] },
+ "angles": { "arm_l_upper": 27, "arm_l_lower": -2, "arm_r_upper": -27, "arm_r_lower": 2 }
+}

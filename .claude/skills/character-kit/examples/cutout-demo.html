@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Cut-out demo: the character and the backgrounds are ARTWORK FILES (here placeholders made by
+     placeholder-art/woman-layers.html); Claude only animates them. Swap in the artist's files with the same names
+     and this scene looks like the real art.  Check: node ../preview.cjs cutout-demo.html snaps -->
+<html>
+<head>
+<meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="../rig.js"></script>
+<script src="../cutout.js"></script>
+<style>
+  html, body { margin: 0; background: #000; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Montserrat, "Helvetica Neue", Arial, sans-serif; }
+  svg { position: absolute; inset: 0; }
+  #title { position: absolute; top: 360px; left: 156px; width: 768px; box-sizing: border-box; background: #000; color: #fff;
+           border-radius: 30px; padding: 28px 30px 32px; font-size: 66px; font-weight: 500; line-height: 1.12; text-align: center; }
+  #caps { position: absolute; top: 1500px; left: 30px; right: 30px; height: 110px; }
+  .cap-word { position: absolute; left: 0; right: 0; text-align: center; color: #fff; font-size: 68px; font-weight: 600;
+              -webkit-text-stroke: 15px #000; paint-order: stroke fill; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="cutoutdemo" data-width="1080" data-height="1920" data-duration="6">
+  <svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <image href="assets/backgrounds/call-bg.jpg" width="1080" height="1920"/>
+    <g id="cast"></g>
+    <image href="assets/backgrounds/call-fg.png" width="1080" height="1920"/>
+  </svg>
+  <div id="title">Annual performance reviews</div>
+  <div id="caps"></div>
+</div>
+<script>
+(async function () {
+  const K = CharacterKit, C = Cutout, $ = (s) => document.querySelector(s), D = 6;
+  // character.json is loaded inline here so the demo also opens from file://; in a project, fetch() it.
+  const maya = {"name":"maya","size":[1000,1500],"anchor":[500.0,1497],"parts":[{"id":"arm_l_lower","src":"parts/arm_l_lower.png","w":18,"h":291,"x":7,"y":329,"pivot":[9,7],"parent":"arm_l_upper","z":2,"angle":-2},{"id":"arm_l_upper","src":"parts/arm_l_upper.png","w":14,"h":336,"x":7,"y":7,"pivot":[7,7],"parent":"torso","z":2,"angle":27},{"id":"arm_r_lower","src":"parts/arm_r_lower.png","w":18,"h":291,"x":7,"y":329,"pivot":[9,7],"parent":"arm_r_upper","z":5,"angle":2},{"id":"arm_r_upper","src":"parts/arm_r_upper.png","w":14,"h":336,"x":7,"y":7,"pivot":[7,7],"parent":"torso","z":5,"angle":-27},{"id":"head","src":"parts/head.png","w":606,"h":546,"x":7,"y":7,"pivot":[303,533],"parent":"torso","z":4,"angle":0},{"id":"torso","src":"parts/torso.png","w":14,"h":814,"x":500,"y":1480,"pivot":[7,797],"parent":null,"z":3,"angle":0}],"swaps":{"eyes":{"part":"head","x":117,"y":201,"w":234,"h":86,"states":{"closed":"parts/eyes/closed.png","half":"parts/eyes/half.png","happy":"parts/eyes/happy.png","open":"parts/eyes/open.png","wide":"parts/eyes/wide.png"}},"mouth":{"part":"head","x":170,"y":368,"w":128,"h":96,"states":{"A":"parts/mouth/A.png","B":"parts/mouth/B.png","C":"parts/mouth/C.png","D":"parts/mouth/D.png","E":"parts/mouth/E.png","F":"parts/mouth/F.png","G":"parts/mouth/G.png","H":"parts/mouth/H.png","X":"parts/mouth/X.png","grin":"parts/mouth/grin.png","smile":"parts/mouth/smile.png"}}}};
+  const tl = gsap.timeline({ paused: true });
+  // place the character's anchor (between the feet / bottom of the body line) so her head centre lands at (537, 861)
+  const her = C.load($("#cast"), maya, "assets/characters/maya/", { x: 537, y: 1928, scale: 1 });
+
+  const W = (a) => a.map(([w, s, e]) => ({ w, s, e }));
+  const line1 = W([["you", .45, .6], ["did", .6, .8], ["the", .8, .9], ["work", .9, 1.25], ["of", 1.25, 1.4], ["three", 1.4, 1.75], ["people", 1.75, 2.15], ["this", 2.15, 2.4], ["year", 2.4, 2.9]]);
+  const line2 = W([["that's", 3.6, 3.85], ["why", 3.85, 4.1], ["we", 4.1, 4.25], ["let", 4.25, 4.45], ["the", 4.45, 4.55], ["other", 4.55, 4.85], ["two", 4.85, 5.1], ["go", 5.1, 5.5]]);
+  C.talk(tl, her, line1, "smile");
+  C.talk(tl, her, line2, "grin");
+  const caps = (ws, n) => { const out = []; for (let i = 0; i < ws.length; i += n) { const g = ws.slice(i, i + n); out.push({ w: g.map((x) => x.w).join(" "), s: g[0].s, e: g[g.length - 1].e }); } return out; };
+  K.wordCaptions(tl, $("#caps"), [].concat(caps(line1, 3), caps(line2, 3)));
+
+  // acting: eyes, head sway, the arm gesture on the explanation (joints come from the artwork's pivots)
+  C.eyes(tl, her, "happy", 2.45); C.eyes(tl, her, "open", 3.1);
+  K.sway(tl, her.joints.head, 2, 0.9, 0, D);
+  K.turn(tl, her.joints.arm_l_upper, 30, 0.35, 3.55, "back.out(1.4)"); K.turn(tl, her.joints.arm_l_lower, 85, 0.35, 3.55, "back.out(1.4)");
+  K.turn(tl, her.joints.arm_l_lower, 70, 0.3, 4.3); K.turn(tl, her.joints.arm_l_lower, 85, 0.3, 4.8);
+  C.eyes(tl, her, "happy", 5.2);
+  C.blinks(tl, her, 0, 2.4, 3);
+  tl.set({}, {}, D);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["cutoutdemo"] = tl;
+})();
+</script>
+</body>
+</html>

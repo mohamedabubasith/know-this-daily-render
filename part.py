@@ -27,6 +27,7 @@ from shorts import pipeline as p
 kind, job = sys.argv[1], Path(sys.argv[-1]).resolve()
 film = json.loads(gzip.decompress(base64.b64decode(os.environ["FILM_GZ_B64"])))
 LESSON = film.get("format") == "lesson"  # a 16:9 lesson with the 3D host: three.js stage, not HyperFrames
+CARTOON = film.get("format") == "cartoon"  # drawn and animated by Claude with the cartoon-shorts engine (shorts/cartoon.py)
 FPS = 24  # lessons too: 30 made the 1440p render miss GitHub's 60-minute job limit
 BLOCK = 24  # lesson frames per render block (1 second)
 p.INDIC_VOICE = p.narrator_key(film)  # each narrator has her own cached sentences and lines
@@ -39,6 +40,8 @@ work.mkdir(parents=True, exist_ok=True)
 def duration() -> float:
     if LESSON:
         return float(json.loads((project / "lesson.json").read_text())["dur"])
+    if CARTOON:
+        return float(json.loads((project / "timing.json").read_text())["duration"])
     return float(re.search(r'data-duration="([\d.]+)"', (project / "index.html").read_text()).group(1))
 
 
@@ -176,6 +179,15 @@ elif kind == "draw" and LESSON:
     (project / "usage.json").write_text(json.dumps(usage or {}))
     print(f"scenes drawn in {(time.monotonic() - t) / 60:.1f} min", flush=True)
 
+elif kind == "draw" and CARTOON:
+    # The cartoon, animated by Claude to estimated line lengths while the voice is made; every beat is keyed to its
+    # line, so prepare's real voice slots in and everything follows.
+    from shorts import cartoon
+    t = time.monotonic()
+    usage = cartoon.draft(film, project, lambda s: print("step:", s, flush=True))
+    (project / "usage.json").write_text(json.dumps(usage or {}))
+    print(f"cartoon animated in {(time.monotonic() - t) / 60:.1f} min", flush=True)
+
 elif kind == "draw":
     # The scenes read their clock from timing.json, so they are drawn now to estimated line lengths (voice G speaks
     # about 11 letters a second, plus each sentence's pause) and prepare rewrites timing.json with the real ones.
@@ -222,6 +234,14 @@ elif kind == "prepare":
                                                        "theme": "lesson", "prepare_minutes": round((time.monotonic() - t) / 60, 1)}))
         print(f"prepared: {dur:.1f}s lesson, {scenes} scenes, voice {engine}", flush=True)
         sys.exit(0)
+    if CARTOON:  # the engine mixes the voice with its own music and effects; the picture renders in stretches
+        from shorts import cartoon
+        dur, _ = cartoon.build(film, work, project, lambda s: print("step:", s, flush=True))
+        (job / "prepared.json").write_text(json.dumps({"voice": engine, "picture_sources": {"cartoon": film.get("cartoon_style")},
+                                                       "shots": len(film["shots"]), "theme": "cartoon",
+                                                       "prepare_minutes": round((time.monotonic() - t) / 60, 1)}))
+        print(f"prepared: {dur:.1f}s cartoon ({film.get('cartoon_style')}), voice {engine}", flush=True)
+        sys.exit(0)
     plan_t = p.timeline(film, lengths)
     if film.get("format") == "explainer":  # drawn by Claude to the finished voice
         p.author_film(film, plan_t, work, project, lambda s: print("step:", s, flush=True))
@@ -246,6 +266,15 @@ elif kind == "chunk" and LESSON:
     t = time.monotonic()
     p.run([sys.executable, str(Path(__file__).parent / "lesson" / "capture.py"), str(project), "chunk", str(job), *mine], "3D render")
     print(f"runner {k + 1}: {len(mine)} blocks rendered in {(time.monotonic() - t) / 60:.1f} min", flush=True)
+
+elif kind == "chunk" and CARTOON:
+    from shorts import cartoon
+    k, n = int(sys.argv[2]), int(sys.argv[3])
+    a, b = cartoon.stretch(project, k, n)
+    print(f"cartoon stretch {k + 1}/{n}: frames {a} to {b}", flush=True)
+    t = time.monotonic()
+    cartoon.render_frames(project, a, b, job / f"chunk-{k}.mp4")
+    print(f"stretch {k + 1}: {p.probe(job / f'chunk-{k}.mp4'):.2f}s rendered in {(time.monotonic() - t) / 60:.1f} min", flush=True)
 
 elif kind == "chunk":
     k, n = int(sys.argv[2]), int(sys.argv[3])

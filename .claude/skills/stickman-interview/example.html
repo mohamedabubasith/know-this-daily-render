@@ -1,0 +1,164 @@
+<!doctype html>
+<!-- Example for the stickman-interview skill: a farm street-interview gag, locked camera, 13 s, 1080x1920.
+     Layout and sizes follow the reference measurements in SKILL.md.
+     Check frames: node ../character-kit/preview.cjs example.html snaps -->
+<html>
+<head>
+<meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="../character-kit/rig.js"></script>
+<script src="person.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,800&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #000; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  svg { position: absolute; inset: 0; }
+  #caps { position: absolute; top: 1186px; left: 0; right: 0; height: 90px; }
+  .cap-word { position: absolute; left: 0; right: 0; text-align: center; font: italic 800 58px Montserrat, "Arial Black", Arial, sans-serif;
+              color: #fff; -webkit-text-stroke: 10px #1a1a1a; paint-order: stroke fill; letter-spacing: 0.5px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="farmtalk" data-width="1080" data-height="1920" data-duration="13">
+  <svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6edf0"/><stop offset="1" stop-color="#f4f2e6"/></linearGradient>
+      <linearGradient id="field" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8c897"/><stop offset="1" stop-color="#c6d2a6"/></linearGradient>
+      <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6caa6"/><stop offset="1" stop-color="#a3bb93"/></linearGradient>
+      <radialGradient id="leaf" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#a4b98c"/><stop offset="1" stop-color="#7c9467"/></radialGradient>
+      <linearGradient id="cowW" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stop-color="#f8f5ef"/><stop offset="1" stop-color="#d9d4ca"/></linearGradient>
+      <linearGradient id="cowB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a50"/><stop offset="1" stop-color="#2c2c31"/></linearGradient>
+      <filter id="soft"><feGaussianBlur stdDeviation="1.2"/></filter>
+    </defs>
+    <rect width="1080" height="1920" fill="url(#sky)"/>
+    <!-- background: soft, thin grey-green outlines, slightly blurred -->
+    <g filter="url(#soft)" stroke="#8e9a84" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M0 610 C160 560 300 590 420 560 C560 520 700 470 860 450 C960 440 1030 455 1080 470 L1080 700 L0 700 Z" fill="url(#hillFar)"/>
+      <path d="M0 650 C200 610 380 640 560 620 C760 600 900 620 1080 600 L1080 720 L0 720 Z" fill="#a9c095"/>
+      <!-- barn -->
+      <path d="M172 645 L172 545 L250 492 L372 492 L450 545 L450 645 Z" fill="#ad6a5d"/>
+      <path d="M160 552 L250 486 L372 486 L462 552" fill="none" stroke="#8e8984" stroke-width="12" stroke-linecap="round"/>
+      <path d="M270 645 L270 570 L352 570 L352 645 M270 570 L352 645 M352 570 L270 645" fill="#b67366" stroke="#ece4d8" stroke-width="5"/>
+      <!-- trees -->
+      <g fill="url(#leaf)"><circle cx="60" cy="470" r="70"/><circle cx="125" cy="505" r="62"/><circle cx="28" cy="540" r="52"/><circle cx="508" cy="565" r="40"/><circle cx="540" cy="580" r="34"/><circle cx="1030" cy="520" r="44"/></g>
+      <!-- distant trees on the hills and a bush line along the far fence -->
+      <g fill="#8fa77a"><circle cx="640" cy="560" r="22"/><circle cx="672" cy="566" r="18"/><circle cx="760" cy="540" r="20"/><circle cx="905" cy="500" r="18"/><circle cx="940" cy="505" r="14"/></g>
+      <path d="M440 640 C470 615 500 630 520 618 C560 600 600 628 640 612 C690 598 740 624 790 610 C850 596 920 618 1080 600 L1080 650 L440 650 Z" fill="#94ad80"/>
+      <g fill="#7a5b3f"><path d="M54 540 L50 660 L68 660 L66 540 Z"/><path d="M118 560 L116 650 L130 650 L128 560 Z"/><path d="M516 600 L514 660 L524 660 L522 600 Z"/></g>
+    </g>
+    <rect x="0" y="650" width="1080" height="1270" fill="url(#field)"/>
+    <!-- fence going away to the right -->
+    <g stroke="#7d6046" stroke-width="9" stroke-linecap="round" fill="none">
+      <path d="M0 700 L690 655"/><path d="M0 760 L690 700"/>
+      <path d="M18 668 L18 800 M150 662 L150 782 M282 655 L282 768 M410 650 L410 752 M534 646 L534 736 M650 642 L650 722"/>
+    </g>
+    <g id="cows"></g>
+    <!-- grass tufts -->
+    <g stroke="#94ad73" stroke-width="4" fill="none" stroke-linecap="round">
+      <path d="M58 1290 l6 -26 l6 20 l6 -24 l5 26"/><path d="M640 1240 l5 -18 l5 14"/><path d="M990 1270 l7 -30 l6 24 l8 -28 l4 30"/>
+      <path d="M150 1560 l6 -20 l6 16"/><path d="M60 1640 l8 -34 l7 26 l8 -30 l5 34"/><path d="M930 1590 l8 -32 l6 26 l8 -30"/></g>
+    <g id="people"></g>
+  </svg>
+  <div id="caps"></div>
+</div>
+
+<script>
+(function () {
+  const K = CharacterKit, P = StickmanProps, $ = (s) => document.querySelector(s), D = 13;
+  const tl = gsap.timeline({ paused: true });
+
+  // --- a grazing cow: barrel body with a dipped back, tapered legs with hooves, lowered head, udder, tail tuft
+  function cow(parent, x, y, s, dark, faceLeft) {
+    const g = K.el(parent, "g", { transform: `translate(${x} ${y}) scale(${faceLeft ? -s : s} ${s})` });
+    const fill = dark ? "url(#cowB)" : "url(#cowW)", line = dark ? "#1e1e22" : "#6f6a62", hoof = dark ? "#1b1b1e" : "#56514a";
+    const tail = K.el(g, "g", { transform: "rotate(-8 -150 -40)" }); // swishes about its root (attr tween)
+    K.el(tail, "path", { d: "M-150 -40 C-178 0 -176 60 -168 110", fill: "none", stroke: line, "stroke-width": 7, "stroke-linecap": "round" });
+    K.el(tail, "path", { d: "M-176 104 C-186 130 -160 140 -160 112 Z", fill: dark ? "#222" : "#8d877d" });
+    for (const [lx, back] of [[-120, 1], [-80, 0], [60, 1], [100, 0]]) {
+      K.el(g, "path", { d: `M${lx} 20 L${lx + 30} 20 L${lx + 26} 150 L${lx + 4} 150 Z`, fill: back ? (dark ? "#2a2a2e" : "#e6e1d7") : fill, stroke: line, "stroke-width": 3 });
+      K.el(g, "rect", { x: lx + 2, y: 146, width: 26, height: 16, rx: 4, fill: hoof });
+    }
+    K.el(g, "path", { d: "M-160 -50 C-150 -90 -60 -78 0 -70 C60 -62 120 -96 160 -60 C190 -30 180 50 140 66 C60 90 -80 92 -140 70 C-178 50 -176 -20 -160 -50 Z", fill, stroke: line, "stroke-width": 3 });
+    if (false) for (const d of ["M-60 -60 C-20 -70 10 -40 -10 -10 C-40 10 -80 -20 -60 -60 Z", "M70 -30 C100 -40 120 -10 100 10 C80 20 60 0 70 -30 Z"]) K.el(g, "path", { d, fill: "#3a3a3f", opacity: 0.85 });
+    K.el(g, "path", { d: "M-100 80 C-110 108 -60 112 -64 80 Z", fill: "#eba7b5", stroke: line, "stroke-width": 2.5 });
+    const head = K.el(g, "g", { transform: "translate(40 26) scale(0.78)" }); // lowered, grazing
+    K.el(head, "path", { d: "M150 -40 C200 -20 220 60 222 120 C224 160 170 168 160 130 C150 90 120 30 130 -10 Z", fill, stroke: line, "stroke-width": 3 });
+    K.el(head, "path", { d: "M158 104 C150 150 226 160 226 118 C226 100 160 92 158 104 Z", fill: dark ? "#d99aa8" : "#eda9b6", stroke: line, "stroke-width": 2.5 });
+    K.el(head, "path", { d: "M150 -26 C120 -40 112 -16 136 -6 Z", fill, stroke: line, "stroke-width": 2.5 });
+    K.el(head, "circle", { cx: 188, cy: 40, r: 6, fill: "#151515" });
+    return { g, head, tail };
+  }
+  const cowDark = cow($("#cows"), 545, 770, 0.72, true, false);
+  const cowWhite = cow($("#cows"), 800, 950, 1.12, false, true);
+
+  // --- characters (head centres and radii measured from the reference)
+  const host = Stickman($("#people"), { x: 277, y: 705, R: 142, shirt: "#8cc4e8", pants: "#273246",
+    face: { shiftX: 49, eyeDX: 27, mouthW: 60 }, arms: { l: [8, -2], r: [-30, -70] } });
+  const farmer = Stickman($("#people"), { x: 817, y: 695, R: 128, bot: 312, leg: 296, shirt: "#8b5e3c", sleeves: "rolled", overalls: "#4c6584",
+    face: { shiftX: -40, eyeDX: 26, mouthW: 50 }, arms: { l: [10, 6], r: [-8, -4] } });
+  const mic = P.microphone(host.hand("r"), 0);
+  const shades = P.pixelShades(farmer.hc, -40);
+  gsap.set(shades, { y: -900 });
+
+  // mic hand positions on screen; IK turns them into arm angles
+  const SH = host.shoulder("r");
+  const angles = (X, Y, bend) => { const [x, y] = host.local(X, Y); return K.reach(SH[0], SH[1], 100, 98, x, y, bend); };
+  // for a hand near the face, take whichever IK solution puts the elbow lower (forearm comes UP to the mouth)
+  const lowElbow = (X, Y) => { const A = angles(X, Y, 1), B = angles(X, Y, -1), ey = (q) => Math.sin((q[0] + 90) * Math.PI / 180);
+    return ey(A) >= ey(B) ? 1 : -1; };
+  // own mouth: elbow down at the side (bend 1); toward the guest: arm out, elbow below (bend -1)
+  const micTo = (X, Y, at, dur, bend) => { const [a1, a2] = angles(X, Y, bend); K.pose(tl, host.arms.r, a1, a2, dur, at, "power3.inOut"); };
+  const SELF = [398, 905], GUEST = [535, 958];  // own mic: hand just under the chin, elbow down, mic up to the mouth
+  const SELF_BEND = lowElbow(...SELF);
+  { const [a1, a2] = angles(...SELF, SELF_BEND); K.setTurn(host.arms.r.upper, a1); K.setTurn(host.arms.r.lower, a2); }
+
+  // --- script: [speaker, [[word, start, end], ...]]
+  const lines = [
+    ["h", [["Which", .5, .75], ["cow", .75, 1.0], ["gives", 1.0, 1.25], ["more", 1.25, 1.5], ["milk?", 1.5, 1.95]]],
+    ["f", [["The", 2.45, 2.6], ["black", 2.6, 2.95], ["one.", 2.95, 3.35]]],
+    ["h", [["And", 3.85, 4.0], ["which", 4.0, 4.25], ["one", 4.25, 4.45], ["eats", 4.45, 4.7], ["more?", 4.7, 5.1]]],
+    ["f", [["The", 5.55, 5.7], ["black", 5.7, 6.0], ["one.", 6.0, 6.4]]],
+    ["h", [["Why", 6.9, 7.15], ["is", 7.15, 7.3], ["that?", 7.3, 7.7]]],
+    ["f", [["Because", 8.3, 8.7], ["it's", 8.7, 8.9], ["mine.", 8.9, 9.4]]],
+    ["h", [["And", 9.95, 10.1], ["the", 10.1, 10.2], ["white", 10.2, 10.5], ["one?", 10.5, 10.9]]],
+    ["f", [["Also", 11.4, 11.75], ["mine.", 11.75, 12.2]]],
+  ];
+  const all = [];
+  for (const [who, ws] of lines) {
+    const words = ws.map(([w, s, e]) => ({ w, s, e }));
+    all.push(...words);
+    const sp = who === "h" ? host : farmer;
+    K.talk(tl, sp.face, words, who === "h" ? "smile" : "rest");
+    micTo(...(who === "h" ? SELF : GUEST), words[0].s - 0.4, 0.35, who === "h" ? SELF_BEND : -1);
+    K.turn(tl, sp.headJ, (who === "h" ? 1 : -1) * 3, 0.2, words[words.length - 1].s);
+    K.turn(tl, sp.headJ, 0, 0.25, words[words.length - 1].e);
+  }
+  K.wordCaptions(tl, $("#caps"), all, { upper: true, pop: true });
+  K.mouth(tl, host.face, "smile", 0);
+
+  // --- acting beats
+  K.brows(tl, farmer.face, "skeptic", 0.2, 2.2);
+  K.brows(tl, host.face, "up", 0.2, 6.85);
+  tl.to(shades, { y: 0, duration: 0.6, ease: "steps(6)" }, 7.75);
+  K.mouth(tl, farmer.face, "flat", 8.2);
+  { const sh = farmer.shoulder("l"), [x, y] = farmer.local(800, 960), [a1, a2] = K.reach(sh[0], sh[1], 100, 98, x, y, 1);
+    K.pose(tl, farmer.arms.l, a1, a2, 0.3, 8.85, "back.out(1.5)"); }
+  K.pose(tl, farmer.arms.l, 10, 6, 0.35, 9.6);
+  K.brows(tl, host.face, "angry", 0.2, 12.3); K.mouth(tl, host.face, "flat", 12.3); K.eyes(tl, host.face, "half", 12.3);
+  K.eyes(tl, host.face, "closed", 12.65); K.eyes(tl, host.face, "half", 12.8);
+
+  // --- idle life
+  K.blinks(tl, host.face, 0, 12.2, 11); K.blinks(tl, farmer.face, 0, 7.7, 4);
+  K.amb(tl, cowDark.head, { y: 6 }, 1.3, 0, D);
+  K.amb(tl, cowWhite.head, { y: 7 }, 1.6, 0.4, D);
+  K.amb(tl, cowDark.tail, { attr: { transform: "rotate(9 -150 -40)" } }, 0.7, 0, D);
+  K.amb(tl, cowWhite.tail, { attr: { transform: "rotate(9 -150 -40)" } }, 0.8, 0.2, D);
+  K.sway(tl, host.body, 1, 1.1, 0, D); K.sway(tl, farmer.body, 0.8, 1.3, 0.5, D);
+  tl.set({}, {}, D);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["farmtalk"] = tl;
+})();
+</script>
+</body>
+</html>

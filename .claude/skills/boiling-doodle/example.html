@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- Example for the boiling-doodle skill: a bear shopkeeper and a cat customer, 3 shots, 9 s, 1080x1920.
+     Check frames: node ../character-kit/preview.cjs example.html snaps   (and --strip 1.0:12 to see the line boil) -->
+<html>
+<head>
+<meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="../character-kit/rig.js"></script>
+<script src="doodle.js"></script>
+<style>
+  html, body { margin: 0; background: #000; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  svg { position: absolute; inset: 0; }
+  /* thin, light italic text that fades in and out: quiet, like handwriting on the frame */
+  .say { position: absolute; left: 0; right: 0; text-align: center; color: #f2efd8; opacity: 0;
+         font: italic 300 76px "Helvetica Neue", "Avenir Next", Arial, sans-serif; letter-spacing: 1px;
+         text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="quickq" data-width="1080" data-height="1920" data-duration="9">
+  <svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <g id="defsHere"></g>
+    <!-- the whole frame is textured "grass paper"; lines are drawn on top -->
+    <rect width="1080" height="1920" fill="#7a8a52" filter="url(#texGrass)"/>
+    <rect width="1080" height="1920" fill="url(#straw)"/>
+    <g id="shotA"><g id="bearA"></g></g>
+    <g id="shotB" opacity="0"><g id="catB"></g>
+      <g filter="url(#boil)"><path d="M-20 1500C300 1480 700 1490 1100 1470L1100 1960L-20 1960Z" fill="#5c5446"/><path d="M-20 1500C300 1480 700 1490 1100 1470L1100 1960L-20 1960Z" fill="url(#strawFine)"/>
+        <path d="M-20 1500C300 1480 700 1490 1100 1470" fill="none" stroke="#151515" stroke-width="11" stroke-linecap="round"/></g>
+    </g>
+    <g id="shotC" opacity="0">
+      <!-- room as marker lines in perspective, with a patch of brighter light on the back wall -->
+      <g filter="url(#boil)" fill="none" stroke="#151515" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0 160L260 520L820 520L1080 160M260 520L260 1220M820 520L820 1220M0 1700L260 1220L820 1220L1080 1700"/>
+        <rect x="320" y="600" width="180" height="200" fill="#c5d93f" opacity="0.4"/><rect x="580" y="600" width="180" height="200" fill="#c5d93f" opacity="0.4"/>
+      </g>
+      <g id="catC"></g><g id="bearC"></g>
+      <g filter="url(#boil)">
+        <path d="M380 1060L700 1060L760 1600L340 1600Z" fill="#55623a"/><path d="M380 1060L700 1060L760 1600L340 1600Z" fill="url(#strawFine)"/>
+        <path d="M380 1060L700 1060L760 1600L340 1600ZM350 1180L740 1180" fill="none" stroke="#151515" stroke-width="11" stroke-linejoin="round"/>
+        <path d="M470 960L530 1040L500 1060L440 990Z" fill="#3b8de0" stroke="#151515" stroke-width="9" stroke-linejoin="round"/>
+        <path d="M560 1000L650 1000L660 1060L550 1060Z M575 1015L640 1015M575 1035L645 1035" fill="#8d9a6a" stroke="#151515" stroke-width="7"/>
+        <path d="M110 1300L150 1660M250 1300L220 1660M80 1300L280 1300M120 1520L240 1520" fill="none" stroke="#151515" stroke-width="10" stroke-linecap="round"/>
+      </g>
+    </g>
+  </svg>
+  <div id="t1" class="say" style="top:300px">It's just a</div>
+  <div id="t2" class="say" style="top:300px">quick question...</div>
+  <div id="t3" class="say" style="top:1640px">Sounds good</div>
+  <div id="t4" class="say" style="top:1640px">Ahh. No, that's it</div>
+</div>
+
+<script>
+(function () {
+  const K = CharacterKit, Dd = Doodle, $ = (s) => document.querySelector(s), D = 9;
+  const tl = gsap.timeline({ paused: true });
+  const { boilTurb } = K.doodleDefs($("#svg"), { boilAmp: 6, boilFreq: "0.02", roughAmp: 3.5, strawCount: 620, strawLight: "#b9c28f", strawDark: "#43502c" });
+
+  // characters: the same two drawn per shot at the size that shot needs
+  const bearA = Dd.Bear($("#bearA"), { x: 520, y: 1440, scale: 2.1 });
+  const catB = Dd.Cat($("#catB"), { x: 540, y: 1180, scale: 2.4 });
+  const catC = Dd.Cat($("#catC"), { x: 190, y: 1130, scale: 0.75 });
+  const bearC = Dd.Bear($("#bearC"), { x: 860, y: 1250, scale: 0.85 });
+
+  // shots (hard cuts)
+  const cuts = [["#shotA", 0], ["#shotB", 3.2], ["#shotC", 5.2]];
+  for (let i = 1; i < cuts.length; i++) { tl.set(cuts[i - 1][0], { opacity: 0 }, cuts[i][1]); tl.set(cuts[i][0], { opacity: 1 }, cuts[i][1]); }
+
+  // the boil: a new drawing of every line 12 times a second, cycling 3 drawings
+  K.boil(tl, boilTurb, D, 12, 3);
+
+  // text: fade in, hold, fade out (no word-by-word: this style shows a whole short phrase)
+  const say = (sel, a, b) => { tl.to(sel, { opacity: 1, duration: 0.25 }, a); tl.to(sel, { opacity: 0, duration: 0.2 }, b - 0.2); };
+  say("#t1", 0.4, 1.7); say("#t2", 1.85, 3.1); say("#t3", 5.6, 6.8); say("#t4", 7.2, 8.7);
+
+  // ACTING. Limited animation: poses change on twos (steps easing), then HOLD. The boil keeps held frames alive.
+  const hold = (dur) => K.stepsEase(dur, 12);
+  // shot A: the bear is awkward. glance away, brows worry, small head tilt, fidgeting arm
+  Dd.bearEyes(tl, bearA, "side", 0.9); Dd.bearEyes(tl, bearA, "calm", 1.6);
+  bearA.brows.forEach((b) => K.turn(tl, b, b._s * 14, 0.17, 1.8, hold(0.17)));   // inner ends up: worried
+  K.turn(tl, bearA.headJ, -5, 0.25, 1.8, hold(0.25));
+  K.turn(tl, bearA.fore, -70, 0.17, 2.3, hold(0.17)); K.turn(tl, bearA.fore, -80, 0.17, 2.6, hold(0.17));
+  Dd.bearEyes(tl, bearA, "closed", 2.9); Dd.bearEyes(tl, bearA, "calm", 3.0);
+  // shot B: the cat stares, sips, blinks slowly, eyes go to the bear
+  Dd.catLook(tl, catB, 0, 2, 3.2);
+  K.turn(tl, catB.paw, -8, 0.25, 3.5, hold(0.25));
+  Dd.catLids(tl, catB, 0.45, 3.9); Dd.catLids(tl, catB, 1, 4.0); Dd.catLids(tl, catB, 0.45, 4.1); Dd.catLids(tl, catB, 0, 4.2);
+  Dd.catLook(tl, catB, 10, 0, 4.6);
+  // shot C: wide. The bear types on the register (arm hits on twos), the cat keeps sipping, then the bear deadpans
+  for (let k = 0; k < 6; k++) K.turn(tl, bearC.fore, k % 2 ? -95 : -110, 0.08, 5.5 + k * 0.33, hold(0.08));
+  Dd.bearEyes(tl, bearC, "side", 6.6);
+  Dd.catLids(tl, catC, 0.35, 7.0); Dd.catLook(tl, catC, 12, 0, 7.0);
+  Dd.bearEyes(tl, bearC, "calm", 7.4); bearC.brows.forEach((b) => K.turn(tl, b, -b._s * 10, 0.17, 7.4, hold(0.17)));  // inner ends down: flat annoyance
+  K.turn(tl, catC.paw, -6, 0.17, 8.0, hold(0.17));
+  tl.set({}, {}, D);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["quickq"] = tl;
+})();
+</script>
+</body>
+</html>

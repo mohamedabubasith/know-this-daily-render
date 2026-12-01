@@ -36,7 +36,10 @@ Format (field `format`), how it is made; pick the one that tells it best:
 - "facts": cinematic AI pictures plus a few animated graphics. Best for places, history, animals, nature, people,
   mysteries and things that need to be seen.
 - "story": a storybook film for children (kids stories only).
-If the owner names a format ("make it an explainer", "with pictures"), use it.
+- "cartoon": a cartoon short: drawn cartoon characters act the story out in scenes, with comic sound words, music
+  and sound effects (comic, painted, anime, manga or paper look). Best for funny or dramatic moments, a person's
+  turning point, sport, everyday life, fables and "what happened when" stories that need characters more than diagrams.
+If the owner names a format ("make it an explainer", "with pictures", "make it a cartoon"), use it.
 
 Subtitles (field `subtitles`), the language of the words shown on screen (the voice is always Tamil):
 - "ta": Tamil subtitles in Tamil script. Use it when the owner asks for Tamil text, and whenever the audience is
