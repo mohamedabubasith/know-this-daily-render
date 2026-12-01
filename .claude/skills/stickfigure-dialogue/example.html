@@ -1,0 +1,148 @@
+<!doctype html>
+<!-- Example for the stickfigure-dialogue skill: an office video call, 5 shots, 12.5 s, 1080x1920.
+     Open in a browser, or check frames: node ../character-kit/preview.cjs example.html snaps -->
+<html>
+<head>
+<meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="../character-kit/rig.js"></script>
+<script src="person.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #000; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Montserrat, Arial, sans-serif; }
+  svg { position: absolute; inset: 0; }
+  /* title pill: fixed for the whole film, top third */
+  #title { position: absolute; top: 360px; left: 50%; transform: translateX(-50%); background: #000; color: #fff; border-radius: 26px;
+           padding: 18px 40px 22px; font-size: 58px; font-weight: 500; line-height: 1.12; text-align: center; width: 720px; }
+  /* captions: one word (or short phrase) at a time, white with a black edge, lower middle */
+  #caps { position: absolute; top: 1500px; left: 60px; right: 60px; height: 160px; }
+  .cap-word { position: absolute; left: 0; right: 0; text-align: center; color: #fff; font-size: 66px; font-weight: 600;
+              -webkit-text-stroke: 10px #000; paint-order: stroke fill; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="callreview" data-width="1080" data-height="1920" data-duration="12.5">
+  <svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <defs>
+      <linearGradient id="wallPink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c2dd"/><stop offset="1" stop-color="#f1b0d2"/></linearGradient>
+      <linearGradient id="wallTan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9ab7c"/><stop offset="1" stop-color="#ddc59b"/></linearGradient>
+      <linearGradient id="shaft" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity="0.55"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient>
+      <filter id="soft"><feGaussianBlur stdDeviation="5"/></filter>
+    </defs>
+
+    <!-- SHOT A: her face on the laptop screen (close-up) -->
+    <g id="shotA">
+      <rect width="1080" height="1920" fill="url(#wallPink)"/>
+      <g filter="url(#soft)" opacity="0.5" fill="none" stroke="#c98bb0" stroke-width="10">
+        <rect x="40" y="120" width="230" height="420" rx="8"/><line x1="40" y1="260" x2="270" y2="260"/><line x1="40" y1="400" x2="270" y2="400"/>
+        <rect x="800" y="180" width="220" height="300" rx="8"/>
+      </g>
+      <g id="her"></g>
+      <!-- laptop: bezel edge + keyboard deck in the foreground -->
+      <rect x="0" y="1360" width="1080" height="34" fill="#9b9ba3"/>
+      <g id="callBtns" transform="translate(540 1440)">
+        <circle cx="-160" r="26" fill="#3f7fe0"/><circle cx="-80" r="26" fill="#6c6c74"/><circle cx="0" r="26" fill="#3fbf77"/><circle cx="80" r="26" fill="#f0a030"/><circle cx="160" r="26" fill="#e04848"/>
+      </g>
+      <path d="M0 1394 L1080 1394 L1080 1920 L0 1920 Z" fill="#7d7f88"/>
+      <g id="keys"></g>
+    </g>
+
+    <!-- SHOT B: wide, him at the desk, side view -->
+    <g id="shotB" opacity="0">
+      <rect width="1080" height="1920" fill="url(#wallTan)"/>
+      <rect x="0" y="1480" width="1080" height="440" fill="#a88a62"/>
+      <rect x="720" y="300" width="300" height="560" fill="#9fc6dd" stroke="#6e5638" stroke-width="16"/>
+      <path d="M760 760 C800 680 860 690 900 640 C940 600 980 620 1004 600 L1004 844 L736 844 Z" fill="#7fae6a"/>
+      <polygon points="720,300 1020,300 560,1480 120,1480" fill="url(#shaft)"/>
+      <g id="bookcase" stroke="#6e5638" stroke-width="10" fill="#b8956a"><rect x="40" y="520" width="160" height="960"/><line x1="40" y1="760" x2="200" y2="760"/><line x1="40" y1="1000" x2="200" y2="1000"/><line x1="40" y1="1240" x2="200" y2="1240"/></g>
+      <!-- chair back behind him, desk in front -->
+      <g stroke="#5c4630" stroke-width="10" stroke-linejoin="round"><rect x="250" y="880" width="46" height="420" rx="10" fill="#c99d6b"/><rect x="250" y="1250" width="290" height="46" rx="10" fill="#d8ad79"/><line x1="270" y1="1296" x2="270" y2="1480"/><line x1="520" y1="1296" x2="520" y2="1480"/></g>
+      <g id="himWide"></g>
+      <g stroke="#5c4630" stroke-width="10"><rect x="600" y="1130" width="460" height="40" fill="#d8ad79"/><line x1="640" y1="1170" x2="640" y2="1480"/><line x1="1020" y1="1170" x2="1020" y2="1480"/></g>
+      <g id="laptopB"><path d="M760 1130 L840 940 L1000 960 L940 1130 Z" fill="#c7c7cf" stroke="#3a3a3a" stroke-width="8" stroke-linejoin="round"/><path d="M790 1100 L850 966 L974 982 L926 1100 Z" fill="#f2b8d7"/><rect x="700" y="1122" width="260" height="16" rx="4" fill="#9a9aa3" stroke="#3a3a3a" stroke-width="6"/></g>
+    </g>
+
+    <!-- SHOT C: medium on him (same room, pushed in) -->
+    <g id="shotC" opacity="0">
+      <rect width="1080" height="1920" fill="url(#wallTan)"/>
+      <rect x="560" y="0" width="520" height="420" fill="#9fc6dd" stroke="#6e5638" stroke-width="16"/>
+      <polygon points="560,0 1080,0 700,1920 0,1920" fill="url(#shaft)"/>
+      <g stroke="#5c4630" stroke-width="12"><rect x="10" y="900" width="70" height="1020" rx="14" fill="#c99d6b"/></g>
+      <g id="himClose"></g>
+      <g stroke="#5c4630" stroke-width="12"><rect x="640" y="1500" width="460" height="60" fill="#d8ad79"/></g>
+    </g>
+  </svg>
+  <div id="title">Annual performance reviews</div>
+  <div id="caps"></div>
+</div>
+
+<script>
+(function () {
+  const K = CharacterKit, $ = (s) => document.querySelector(s), D = 12.5;
+  const tl = gsap.timeline({ paused: true });
+
+  // keyboard keys (static texture)
+  const kg = $("#keys");
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 12; c++)
+    K.el(kg, "rect", { x: 40 + c * 84 + r * 10, y: 1520 + r * 92, width: 70, height: 74, rx: 10, fill: "#55575f" });
+
+  // --- characters (each drawn once, reused across shots) ---
+  // her, close-up: big head, body cut by the screen edge
+  const her = StickPerson($("#her"), { x: 540, y: 1700, scale: 2.0, hair: "bob", lashes: true, headset: "right",
+    arms: { l: [24, -10], r: [-24, 10] } });
+  // him, wide: seated, facing right, grey shaded head
+  const himW = StickPerson($("#himWide"), { x: 420, y: 1240, scale: 0.72, seated: true, lean: 6, headFill: ["#f4f4f4", "#c4c4c4"],
+    headset: "left", look: 0.7, arms: { l: [-40, -50], r: [-34, -58] }, legs: { l: [-84, 82], r: [-88, 86] } });
+  // him, medium: same man, bigger, skeptical
+  const himC = StickPerson($("#himClose"), { x: 470, y: 1480, scale: 1.75, lean: 4, headFill: ["#f4f4f4", "#c4c4c4"],
+    headset: "left", look: 0.6, arms: { l: [-14, -20], r: [-8, -26] } });
+  K.brows(tl, himW.face, "neutral", 0, 0); K.brows(tl, himC.face, "skeptic", 0, 0);
+
+  // --- shots (hard cuts): [group, start, end]
+  const shots = [["#shotA", 0, 3.6], ["#shotB", 3.6, 5.4], ["#shotC", 5.4, 7.6], ["#shotA", 7.6, 10.9], ["#shotC", 10.9, D]];
+  gsap.set(["#shotB", "#shotC"], { opacity: 0 });
+  for (let i = 1; i < shots.length; i++) { tl.set(shots[i - 1][0], { opacity: 0 }, shots[i][1]); tl.set(shots[i][0], { opacity: 1 }, shots[i][1]); }
+
+  // --- dialogue: word timings drive mouths and captions
+  const herL1 = [["You", .45, .6], ["did", .6, .8], ["the", .8, .9], ["work", .9, 1.25], ["of", 1.25, 1.4], ["three", 1.4, 1.75], ["people", 1.75, 2.15], ["this", 2.15, 2.4], ["year", 2.4, 2.9]];
+  const himL1 = [["So...", 4.25, 4.75]];
+  const himL2 = [["a", 5.85, 6.0], ["raise?", 6.0, 6.6]];
+  const herL2 = [["Noo", 7.95, 8.45], ["that's", 8.9, 9.12], ["why", 9.12, 9.35], ["we", 9.35, 9.5], ["let", 9.5, 9.7], ["the", 9.7, 9.8], ["other", 9.8, 10.1], ["two", 10.1, 10.35], ["go", 10.35, 10.8]];
+  const W = (a) => a.map(([w, s, e]) => ({ w, s, e }));
+  K.talk(tl, her.face, W(herL1), "smile");
+  K.talk(tl, himW.face, W(himL1), "flat");
+  K.talk(tl, himC.face, W(himL2), "rest");
+  K.talk(tl, her.face, W(herL2), "grin");
+  K.wordCaptions(tl, $("#caps"), W([].concat(herL1, himL1, himL2, herL2)));
+
+  // --- acting (face first, then small body accents). Every beat is tied to a word time.
+  // her: polite smile, eyes close with the grin on "this year", brows unseen (fringe)
+  K.mouth(tl, her.face, "smile", 0);
+  K.eyes(tl, her.face, "happy", 2.45); K.eyes(tl, her.face, "open", 3.1);
+  K.sway(tl, her.headJ, 2.5, 0.9, 0, 3.6);
+  // him wide: tiny nod on "So"
+  K.turn(tl, himW.headJ, 6, 0.25, 4.2); K.turn(tl, himW.headJ, 0, 0.3, 4.8);
+  // him medium: hopeful on "raise" (brows up, eyes wide), holds
+  K.brows(tl, himC.face, "up", 0.15, 5.8); K.eyes(tl, himC.face, "wide", 5.95);
+  K.turn(tl, himC.headJ, -4, 0.3, 5.9);
+  // her: "Noo" with sad brows-equivalent (eyes half), then cheerful explanation with a hand gesture
+  K.eyes(tl, her.face, "half", 7.95); K.eyes(tl, her.face, "open", 8.6);
+  K.pose(tl, her.arms.l, 115, -95, 0.35, 8.8, "back.out(1.6)");     // hand comes up into frame
+  K.pose(tl, her.arms.l, 105, -70, 0.3, 9.6, "sine.inOut");
+  K.pose(tl, her.arms.l, 115, -95, 0.3, 10.1, "sine.inOut");
+  K.eyes(tl, her.face, "happy", 10.4);
+  // him medium again: deadpan. Brows flat-angry, mouth flat, one slow blink
+  K.brows(tl, himC.face, "angry", 0, 10.9); K.eyes(tl, himC.face, "half", 10.9); K.mouth(tl, himC.face, "flat", 10.9);
+  K.eyes(tl, himC.face, "closed", 11.7); K.eyes(tl, himC.face, "half", 11.95);
+
+  // idle life: blinks everywhere eyes are not acting
+  K.blinks(tl, her.face, 0, 2.4, 3); K.blinks(tl, himC.face, 6.7, 7.6, 5, []);
+  tl.set({}, {}, D); // pin the length
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["callreview"] = tl;
+})();
+</script>
+</body>
+</html>
