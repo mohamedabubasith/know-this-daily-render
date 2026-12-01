@@ -1,15 +1,22 @@
 # Character video skills
 
-Three Claude Code skills for vertical (1080x1920) cartoon shorts with properly built characters: clean edges,
-joints that never come apart, faces that act, lip-sync from word timings, and deterministic timelines that
-HyperFrames (or any renderer that seeks a GSAP timeline) renders frame-exactly. Everything is drawn in code
-(inline SVG + GSAP), so there are no AI-image artefacts and the same character looks identical in every shot.
+Three Claude Code skills for vertical (1080x1920) cartoon shorts: Claude directs and animates (lip-sync from word
+timings, blinks, poses on joints, cuts, captions) on deterministic timelines that HyperFrames (or any renderer that
+seeks a GSAP timeline) renders frame-exactly. The characters and backgrounds are artwork drawn once (see below); the
+same character looks identical in every video.
 
 | Skill | Style | Example |
 |---|---|---|
 | `stickfigure-dialogue` | White-head stick figures, face-only acting, office / video-call skits, title pill + word captions | `stickfigure-dialogue/example.html` |
 | `stickman-interview` | Dressed stickmen with mitten hands, locked two-shot interview, mic back-and-forth, prop gag, bold caps word captions | `stickman-interview/example.html` |
 | `boiling-doodle` | Hand-drawn marker lines that boil on twos, grass/paper textured fills, animal characters, held poses, italic phrases | `boiling-doodle/example.html` |
+
+**Characters are artwork, animated by Claude.** Code-drawn characters cannot reach the drawing quality of the
+reference reels (they are made with AI image models), so the skills animate artwork drawn once by an artist or the
+user: `character-kit/ARTWORK.md` is the brief to send them, `character-kit/tools/parts2character.py` imports the
+exported layers, `character-kit/cutout.js` animates them (lip-sync with the standard 9 mouth shapes, blinks, poses on
+pivots), and `character-kit/examples/cutout-demo.html` shows a full scene. The code-drawn characters in each skill
+remain as placeholders for drafts.
 
 Shared kit in `character-kit/`: `rig.js` (the character API), `CHARACTERS.md` (the craft rules every skill
 follows) and `preview.cjs` (renders frames to look at: `node .claude/skills/character-kit/preview.cjs <html> <outdir>`).

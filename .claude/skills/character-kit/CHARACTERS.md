@@ -4,6 +4,7 @@ The three character skills (`stickfigure-dialogue`, `stickman-interview`, `boili
 
 | File | What |
 |---|---|
+| `cutout.js`, `ARTWORK.md`, `tools/` | ARTWORK characters (preferred): load drawn parts from `character.json`, swap eyes/mouths, rotate parts on their pivots. `ARTWORK.md` is the brief for the artist; `tools/parts2character.py` imports exported layers; `tools/render_layers.cjs` / `tools/export_bg.cjs` make placeholder art from SVG |
 | `rig.js` | `window.CharacterKit` (call it `K`): joints, two-bone limbs, IK (`reach`), faces with mouth shapes, eyes, brows, lip-sync (`talk`), blinks, idle loops, the hand-drawn boil and textures, word captions |
 | `preview.cjs` | renders frames of a composition so you can look at them: `node preview.cjs scene.html outdir [--times a,b] [--frames N] [--strip START:N]` |
 | this file | how to draw and move characters so they look made by an animator, not generated |

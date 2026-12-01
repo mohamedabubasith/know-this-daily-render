@@ -11,6 +11,20 @@ characters barely move: eyes, brows and a few held poses carry it.
 
 Read `../character-kit/CHARACTERS.md` first, then this file. Working example: `example.html` (9 s, 3 shots).
 
+## Characters come from artwork (use this first)
+
+The characters and backgrounds are ARTWORK drawn once (by an artist or the user), animated by you. Look for
+`assets/characters/<name>/character.json` and `assets/backgrounds/` in the project:
+- load a character with `Cutout.load(group, json, "assets/characters/<name>/", { x, y, scale })` (script
+  `../character-kit/cutout.js` after `rig.js`); animate joints with `K.turn(tl, ch.joints.<part>, deg, dur, t)`,
+  faces with `Cutout.talk / eyes / brows / mouth / blinks`. Full example: `../character-kit/examples/cutout-demo.html`.
+- backgrounds: `<image href="assets/backgrounds/<shot>-bg...">` behind the cast group, `<shot>-fg.png` in front.
+- if the art is missing or incomplete, tell the user exactly which layers are needed (`../character-kit/ARTWORK.md`
+  is the brief to send their artist) and use the code-drawn character below only as a labelled placeholder draft.
+- new art arrives as exported layers: `python3 ../character-kit/tools/parts2character.py <layers> assets/characters/<name>`.
+
+Everything below (look, framing, timing, acting) applies to artwork characters too: it is the direction of the style.
+
 ## The look (measured from the reference, 1080x1920)
 
 | Part | Spec |
@@ -23,7 +37,7 @@ Read `../character-kit/CHARACTERS.md` first, then this file. Working example: `e
 | Worlds | A room is a few marker lines in one-point perspective over the grass paper, a brighter accent patch for window light, furniture as outlines with darker textured fills. |
 | Text | Thin light italic sans (Helvetica Neue Light Italic / Avenir), cream `#f2efd8`, soft shadow, whole short phrases that fade in and out; top for the setup, bottom for replies. |
 
-## Build the characters
+## Placeholder characters (code-drawn, for drafts only)
 
 `doodle.js` gives the primitives and two example characters:
 - `Doodle.shape(g, d, fill, { tex: 'straw' (default) | 'paper' | null, w })`: fill + texture + marker outline from one path.

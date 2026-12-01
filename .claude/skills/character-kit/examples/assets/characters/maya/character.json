@@ -1,0 +1,139 @@
+{
+ "name": "maya",
+ "size": [
+  1000,
+  1500
+ ],
+ "anchor": [
+  500.0,
+  1497
+ ],
+ "parts": [
+  {
+   "id": "arm_l_lower",
+   "src": "parts/arm_l_lower.png",
+   "w": 18,
+   "h": 291,
+   "x": 7,
+   "y": 329,
+   "pivot": [
+    9,
+    7
+   ],
+   "parent": "arm_l_upper",
+   "z": 2,
+   "angle": -2
+  },
+  {
+   "id": "arm_l_upper",
+   "src": "parts/arm_l_upper.png",
+   "w": 14,
+   "h": 336,
+   "x": 7,
+   "y": 7,
+   "pivot": [
+    7,
+    7
+   ],
+   "parent": "torso",
+   "z": 2,
+   "angle": 27
+  },
+  {
+   "id": "arm_r_lower",
+   "src": "parts/arm_r_lower.png",
+   "w": 18,
+   "h": 291,
+   "x": 7,
+   "y": 329,
+   "pivot": [
+    9,
+    7
+   ],
+   "parent": "arm_r_upper",
+   "z": 5,
+   "angle": 2
+  },
+  {
+   "id": "arm_r_upper",
+   "src": "parts/arm_r_upper.png",
+   "w": 14,
+   "h": 336,
+   "x": 7,
+   "y": 7,
+   "pivot": [
+    7,
+    7
+   ],
+   "parent": "torso",
+   "z": 5,
+   "angle": -27
+  },
+  {
+   "id": "head",
+   "src": "parts/head.png",
+   "w": 606,
+   "h": 546,
+   "x": 7,
+   "y": 7,
+   "pivot": [
+    303,
+    533
+   ],
+   "parent": "torso",
+   "z": 4,
+   "angle": 0
+  },
+  {
+   "id": "torso",
+   "src": "parts/torso.png",
+   "w": 14,
+   "h": 814,
+   "x": 500,
+   "y": 1480,
+   "pivot": [
+    7,
+    797
+   ],
+   "parent": null,
+   "z": 3,
+   "angle": 0
+  }
+ ],
+ "swaps": {
+  "eyes": {
+   "part": "head",
+   "x": 117,
+   "y": 201,
+   "w": 234,
+   "h": 86,
+   "states": {
+    "closed": "parts/eyes/closed.png",
+    "half": "parts/eyes/half.png",
+    "happy": "parts/eyes/happy.png",
+    "open": "parts/eyes/open.png",
+    "wide": "parts/eyes/wide.png"
+   }
+  },
+  "mouth": {
+   "part": "head",
+   "x": 170,
+   "y": 368,
+   "w": 128,
+   "h": 96,
+   "states": {
+    "A": "parts/mouth/A.png",
+    "B": "parts/mouth/B.png",
+    "C": "parts/mouth/C.png",
+    "D": "parts/mouth/D.png",
+    "E": "parts/mouth/E.png",
+    "F": "parts/mouth/F.png",
+    "G": "parts/mouth/G.png",
+    "H": "parts/mouth/H.png",
+    "X": "parts/mouth/X.png",
+    "grin": "parts/mouth/grin.png",
+    "smile": "parts/mouth/smile.png"
+   }
+  }
+ }
+}

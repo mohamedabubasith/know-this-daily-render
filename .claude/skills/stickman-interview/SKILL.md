@@ -11,6 +11,20 @@ deadpan faces and one prop gag (pixel sunglasses dropping in).
 
 Read `../character-kit/CHARACTERS.md` first, then this file. Working example: `example.html` (13 s farm interview).
 
+## Characters come from artwork (use this first)
+
+The characters and backgrounds are ARTWORK drawn once (by an artist or the user), animated by you. Look for
+`assets/characters/<name>/character.json` and `assets/backgrounds/` in the project:
+- load a character with `Cutout.load(group, json, "assets/characters/<name>/", { x, y, scale })` (script
+  `../character-kit/cutout.js` after `rig.js`); animate joints with `K.turn(tl, ch.joints.<part>, deg, dur, t)`,
+  faces with `Cutout.talk / eyes / brows / mouth / blinks`. Full example: `../character-kit/examples/cutout-demo.html`.
+- backgrounds: `<image href="assets/backgrounds/<shot>-bg...">` behind the cast group, `<shot>-fg.png` in front.
+- if the art is missing or incomplete, tell the user exactly which layers are needed (`../character-kit/ARTWORK.md`
+  is the brief to send their artist) and use the code-drawn character below only as a labelled placeholder draft.
+- new art arrives as exported layers: `python3 ../character-kit/tools/parts2character.py <layers> assets/characters/<name>`.
+
+Everything below (look, framing, timing, acting) applies to artwork characters too: it is the direction of the style.
+
 ## The look (measured from the reference, 1080x1920)
 
 | Part | Spec |
@@ -24,7 +38,7 @@ Read `../character-kit/CHARACTERS.md` first, then this file. Working example: `e
 | World | Pale hazy sky, layered soft green hills with distant trees, a muted red barn with a grey roof, bush line, wooden fence going away in perspective, grazing cows (head down, udder, tail swish), grey-yellow-green ground with small tufts. Background slightly blurred with thin grey-green outlines. |
 | Text | One word at a time, UPPERCASE heavy italic 58 px, white with a dark 10 px edge, centred at y ~ 1220, small pop. |
 
-## Build the characters
+## Placeholder characters (code-drawn, for drafts only)
 
 ```js
 const host = Stickman(group, { x: 277, y: 705, R: 142, shirt: "#8cc4e8", pants: "#273246", face: { shiftX: 49, eyeDX: 27, mouthW: 60 } });
