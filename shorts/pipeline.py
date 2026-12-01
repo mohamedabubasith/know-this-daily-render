@@ -68,7 +68,7 @@ should_stop = lambda: False  # noqa: E731 - the API swaps in a check for the run
 
 # ---------------------------------------------------------------- Claude
 
-FORMATS = ["explainer", "facts", "story"]  # fully animated / pictures + some animation / kids storybook
+FORMATS = ["explainer", "facts", "story", "cartoon"]  # fully animated / pictures + some animation / kids storybook / cartoon short
 
 CATEGORIES = ["education", "entertainment", "kids", "inspiration"]
 YT_CATEGORY = {"education": "27", "entertainment": "24", "kids": "1", "inspiration": "22"}  # YouTube category ids
@@ -152,6 +152,15 @@ EXPLAINER_SCHEMA = {
         "shots": {"type": "array", "minItems": 6, "maxItems": 11, "items": EXPLAINER_SHOT},
     },
 }
+CARTOON_STYLES = ["comic", "painted", "anime", "manga", "paper"]  # the cartoon-shorts engine's looks (.claude/skills/cartoon-shorts)
+CARTOON_SCHEMA = {**EXPLAINER_SCHEMA,
+    "required": [*EXPLAINER_SCHEMA["required"], "cartoon_style"],
+    "properties": {**EXPLAINER_SCHEMA["properties"], "format": {"enum": ["cartoon"]}, "cartoon_style": {"enum": CARTOON_STYLES}}}
+CARTOON_RULE = ("\nThis film is a CARTOON SHORT: drawn cartoon characters acting out the story in scenes (a character, a place, "
+                "a moment), not diagrams. Write each shot's `picture` as what the cartoon shows: who is there, what they do, "
+                "their expression, the place. Pick `cartoon_style`: comic (bold cartoon, punchy, sport, comedy, surprises), "
+                "painted (soft, warm, cosy: food, family, places, gentle stories), anime (dramatic, emotional, big moments), "
+                "manga (black-and-white ink, tension, mystery), paper (cut-paper, calm, kids and fables).\n")
 POSES = ["open", "wide", "present", "point", "one", "chest", "think", "shrug", "wave", "rest"]
 LESSON_SHOT = {
     "type": "object", "additionalProperties": False,
@@ -360,6 +369,14 @@ def _lesson_prompt(lang: str) -> str:
     return (PROMPTS / "lesson.md").read_text() + ("\n\n" + (PROMPTS / "lesson-en.md").read_text() if lang == "en" else "")
 
 
+def _cartoon_shots(film: dict) -> dict:
+    """Cartoon shots: explainer-shaped lines, drawn later by the cartoon-shorts engine (shorts/cartoon.py)."""
+    style = film.get("cartoon_style") if film.get("cartoon_style") in CARTOON_STYLES else "comic"
+    film = _explainer_shots(film)
+    film["format"], film["cartoon_style"] = "cartoon", style
+    return film
+
+
 def write_film(plan: dict, previous: list[dict] | None = None) -> tuple[dict, dict]:
     prompt = f"Approved plan:\n{json.dumps(plan, ensure_ascii=False, indent=1)}\n\n"
     if plan.get("notes"):
@@ -373,6 +390,11 @@ def write_film(plan: dict, previous: list[dict] | None = None) -> tuple[dict, di
         film, usage = claude_json(_lesson_prompt(plan.get("lang", "ta")), prompt, LESSON_SCHEMA, "film")
         film["lang"] = plan.get("lang", "ta")  # the narration language: "en" = Kokoro voice, English captions and labels
         film = clean_film(_lesson_shots(film))
+        film["brief"] = {k: plan.get(k, "") for k in ("topic", "angle", "audience", "notes", "category", "series", "part", "subtitles", "lang")}
+    elif plan.get("format") == "cartoon":
+        film, usage = claude_json(_prompt("explainer.md", plan.get("lang", "ta")) + CARTOON_RULE, prompt, CARTOON_SCHEMA, "film")
+        film["lang"] = plan.get("lang", "ta")
+        film = clean_film(_cartoon_shots(film))
         film["brief"] = {k: plan.get(k, "") for k in ("topic", "angle", "audience", "notes", "category", "series", "part", "subtitles", "lang")}
     elif plan.get("format") == "explainer":
         film, usage = claude_json(_prompt("explainer.md", plan.get("lang", "ta")), prompt, EXPLAINER_SCHEMA, "film")
@@ -468,15 +490,17 @@ def _text_rule(subtitles: str) -> str:
 
 EDIT_INTENT_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["format", "subtitles"],
                       "properties": {"format": {"enum": FORMATS}, "subtitles": {"enum": ["ta", "en"]}}}
-EDIT_INTENT = """A video exists in one of three formats:
-- "explainer": drawn, illustrated motion graphics (cartoon-like drawn people and objects), no photos.
+EDIT_INTENT = """A video exists in one of four formats:
+- "explainer": drawn, illustrated motion graphics (diagrams, drawn people and objects), no photos.
+- "cartoon": a cartoon short, drawn cartoon characters acting out the story in scenes (comic, painted, anime, manga or paper look).
 - "facts": AI-generated pictures (realistic images/photos) with camera moves and a few animated graphics and text.
 - "story": storybook pictures for a children's story.
 Its on-screen text (subtitles and words on screen) is in "ta" (Tamil script) or "en" (English).
 The owner watched it and wrote a change request. Return the format and on-screen text language the video should
 have AFTER the change. Keep the current value unless the owner asks for something that needs the other: asking for
 images, pictures, photos or realistic visuals instead of drawings or characters means "facts" (or "story" for a
-kids story); asking for drawn, cartoon or fully animated instead of pictures means "explainer"; asking for Tamil
+kids story); asking for drawn or fully animated instead of pictures means "explainer"; asking for a cartoon, cartoon
+characters or a comic/anime look means "cartoon"; asking for Tamil
 or English text switches the language. Animated text over pictures is still "facts"."""
 
 
@@ -518,7 +542,15 @@ def revise_film(film: dict, change: str) -> tuple[dict, dict]:
                  "(ta, en) unless the change asks to change them." if switched else
                  "Return the full revised shot list. Keep every shot that the change does not touch exactly as it is, "
                  "word for word, so its picture and voice can be reused."))
-    if fmt == "explainer":
+    if fmt == "cartoon":
+        film2, usage = claude_json(_prompt("explainer.md", film.get("lang", "ta")) + CARTOON_RULE, prompt + (
+            "\nIf the change is only about how the cartoon looks or moves, return every line unchanged (keep cartoon_style "
+            "unless the owner asks for another look): the animator gets the owner's words too."), CARTOON_SCHEMA, "film-edit")
+        film2["lang"] = film.get("lang", "ta")
+        film2 = clean_film(_cartoon_shots(film2))
+        film2["brief"] = film.get("brief", {})
+        film2["author_change"] = change
+    elif fmt == "explainer":
         film2, usage = claude_json(_prompt("explainer.md", film.get("lang", "ta")), prompt + (
             "\nIf the change is only about how the film looks or moves (drawings, colours, animation, pacing of the "
             "picture), return every line unchanged: the illustrator gets the owner's words too."), EXPLAINER_SCHEMA, "film-edit")
@@ -1085,6 +1117,19 @@ def make_english(film: dict, job: Path, log=print) -> dict:
     log("english voice")
     lengths = english_voices(film, work_en, job.parent.parent / "cache" / "voice")
     film = {**film, "subtitles": "en"}
+    if film.get("format") == "cartoon":  # the same scenes, keyed to lines, on the English voice and captions
+        from shorts import cartoon
+        pen = job / "project-en"
+        if pen.exists():
+            shutil.rmtree(pen)
+        shutil.copytree(job / "project", pen, ignore=shutil.ignore_patterns("stills", "out", "cache"))
+        cartoon.build({**film, "lang": "en"}, work_en, pen, log)
+        log("english render")
+        tmp = job / "video_en.part.mp4"
+        seconds = cartoon.render(pen, tmp)
+        tmp.replace(job / "video_en.mp4")
+        preview(job / "video_en.mp4", job / "preview_en.mp4", seconds)
+        return {"seconds_en": round(seconds, 1), "build_minutes_en": round((time.monotonic() - t) / 60, 1)}
     plan_t = timeline(film, lengths)
     log("english render")
     if film.get("format") == "explainer":  # the scenes read their beats from timing.json: rebuild them on the English clock
@@ -1530,8 +1575,21 @@ def make_video(film: dict, job: Path, log=print) -> dict:
         voice_gpu_done.wait(240)  # the voice books the free GPU first; pictures have other free sources
         sources = pictures(film, work, job.parent.parent / "cache" / "pictures")
         lengths, voice_engine = voice_job.result()
-    plan_t = timeline(film, lengths)
     usage = None
+    if film.get("format") == "cartoon":  # animated by Claude with the cartoon-shorts engine, its own music and effects
+        from shorts import cartoon
+        _, usage = cartoon.build(film, work, job / "project", log)
+        log("render")
+        tmp = job / "video.part.mp4"
+        seconds = cartoon.render(job / "project", tmp)
+        tmp.replace(job / "video.mp4")
+        log("preview")
+        preview(job / "video.mp4", job / "preview.mp4", seconds)
+        return {**({"usage": usage} if usage else {}), "seconds": round(seconds, 1), "shots": len(film["shots"]),
+                "picture_sources": {"cartoon": film.get("cartoon_style")}, "voice": voice_engine,
+                "build_minutes": round((time.monotonic() - t) / 60, 1), "size_mb": round((job / "video.mp4").stat().st_size / 1e6, 1),
+                "preview_mb": round((job / "preview.mp4").stat().st_size / 1e6, 1)}
+    plan_t = timeline(film, lengths)
     if film.get("format") == "explainer":  # drawn by Claude to the finished voice, not assembled from the template
         usage = author_film(film, plan_t, work, job / "project", log)
         sources = {"drawn": len(film["shots"])}

@@ -133,18 +133,21 @@ if (mode === 'still') {
   rmSync(tmp, { recursive: true, force: true });
   console.log('sheet', ts.map((t, k) => `${k}=${t}s`).join(' '));
 } else if (mode === 'full') {
-  const fps = +(rest[0] || 30), n = Math.ceil(info.total * fps);
+  const fps = +(rest[0] || 30), all = Math.ceil(info.total * fps);
+  // FRAMES=a:b renders only frames a..b-1 (one stretch of a film split across machines); NOAUDIO=1 leaves the sound out
+  const [f0, f1] = process.env.FRAMES ? process.env.FRAMES.split(':').map(Number) : [0, all];
+  const n = Math.min(all, f1) - f0, noAudio = process.env.NOAUDIO === '1';
   const t0 = Date.now();
   // the other Chromes load the page while nothing else runs; every seek is a function of t alone, so any page can draw any frame
   if (WORKERS > 1) pages.push(...await Promise.all(Array.from({ length: WORKERS - 1 }, openPage)));
   console.log(`${pages.length} Chrome worker(s), ${n} frames`);
   mkdirSync(dirname(OUT), { recursive: true });
   const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
-    '-i', AUDIO, // master quality: lossless PNG frames, x264 CRF 10, BT.709 tags, AAC 320k (platforms re-encode, a rich source loses less)
+    ...(noAudio ? [] : ['-i', AUDIO]), // master quality: lossless PNG frames, x264 CRF 10, BT.709 tags, AAC 320k (platforms re-encode, a rich source loses less)
     '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv',
-    '-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-crf', '10', '-maxrate', '20M', '-bufsize', '40M', '-profile:v', 'high',
+    '-c:v', 'libx264', '-preset', process.env.PRESET || 'slow', '-tune', 'animation', '-crf', process.env.CRF || '10', '-maxrate', '20M', '-bufsize', '40M', '-profile:v', 'high',
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
-    '-c:a', 'aac', '-b:a', '320k', '-shortest', '-movflags', '+faststart', OUT], { stdio: ['pipe', 'inherit', 'inherit'] });
+    ...(noAudio ? ['-an'] : ['-c:a', 'aac', '-b:a', '320k', '-shortest']), '-movflags', '+faststart', OUT], { stdio: ['pipe', 'inherit', 'inherit'] });
 
   // workers take the next free frame; the writer hands frames to ffmpeg strictly in order
   const ready = new Map(), AHEAD = pages.length * 4;
@@ -155,7 +158,7 @@ if (mode === 'still') {
       while (next - written >= AHEAD) await new Promise(r => wakeWorkers.push(r)); // keep memory bounded
       const f = next++;
       if (f >= n) return;
-      ready.set(f, await p.shot(f / fps, 'png'));
+      ready.set(f, await p.shot((f0 + f) / fps, 'png'));
       ping();
     }
   };

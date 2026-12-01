@@ -28,6 +28,8 @@ crocodile-and-cat counter scene); the examples use their own drawings, character
 
 - `cartoon-shorts/` from [Matteoikarieth96/cartoon-shorts-skill](https://github.com/Matteoikarieth96/cartoon-shorts-skill):
   complete code-drawn cartoon shorts (5 styles, voice, music, captions, MP4). Its optional OpenAI voice needs your key.
+  Used by the Shorts "cartoon" format (shorts/cartoon.py). Local change: engine/render.mjs takes FRAMES=a:b, NOAUDIO=1,
+  CRF and PRESET, so one film renders in stretches on several machines.
 - `cartoon-motion/` from [Griff2325/cartoon-motion](https://github.com/Griff2325/cartoon-motion): character design,
   the finish recipe for code-drawn characters (cel shadow, rim light, tapered brows, grain), rigging and review.
 - `character-body-animation/` from [PuranThapa/character-body-animation-skill](https://github.com/PuranThapa/character-body-animation-skill):

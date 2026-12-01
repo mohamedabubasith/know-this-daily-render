@@ -253,7 +253,7 @@ jobs:
 
   draw:
     needs: [script, models]
-    if: ${{ !cancelled() && needs.script.result == 'success' && contains(fromJSON('["explainer","lesson"]'), needs.script.outputs.format) }}
+    if: ${{ !cancelled() && needs.script.result == 'success' && contains(fromJSON('["explainer","lesson","cartoon"]'), needs.script.outputs.format) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
@@ -319,6 +319,8 @@ jobs:
             job/${{ inputs.job_id }}/project/
             !job/${{ inputs.job_id }}/project/node_modules/
             !job/${{ inputs.job_id }}/project/still-*.jpg
+            !job/${{ inputs.job_id }}/project/episodes/*/stills/
+            !job/${{ inputs.job_id }}/project/episodes/*/out/
           retention-days: 1
           include-hidden-files: true
 
@@ -379,7 +381,7 @@ jobs:
           pattern: pictures-*
           path: cache/pictures
           merge-multiple: true
-      - name: Scenes drawn during the voice (explainer)
+      - name: Scenes drawn during the voice (explainer, lesson, cartoon)
         if: needs.draw.result == 'success'
         uses: actions/download-artifact@v4
         with:
@@ -414,6 +416,10 @@ jobs:
             job/${{ inputs.job_id }}/project/
             job/${{ inputs.job_id }}/prepared.json
             !job/${{ inputs.job_id }}/project/node_modules/
+            !job/${{ inputs.job_id }}/project/episodes/*/stills/
+            !job/${{ inputs.job_id }}/project/episodes/*/out/
+            !job/${{ inputs.job_id }}/project/episodes/*/audio/
+            !job/${{ inputs.job_id }}/project/episodes/*/cache/
           retention-days: 1
           include-hidden-files: false
 
