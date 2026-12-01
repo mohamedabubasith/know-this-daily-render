@@ -11,22 +11,22 @@ characters barely move: eyes, brows and a few held poses carry it.
 
 Read `../character-kit/CHARACTERS.md` first, then this file. Working example: `example.html` (9 s, 3 shots).
 
-## The look
+## The look (measured from the reference, 1080x1920)
 
 | Part | Spec |
 |---|---|
-| Lines | Marker ink `#151515`, width 10-11 at 1080 px, round caps and joins, slightly uneven. ALL line art (characters and the room) goes inside a group with `filter="url(#boil)"`. |
-| The boil | `K.doodleDefs(svg)` creates the filter; `K.boil(tl, boilTurb, D, 12, 3)` steps its noise seed every 1/12 s through 3 drawings. Amplitude 6-8 px (`boilAmp`): visible shimmer, shapes never melt. |
-| Fills | Flat muted colours with texture: `filter="url(#texGrass)"` (streaky fibre) or `url(#texPaper)` (speckle). The texture is on the fill only, never on the ink (edges stay black). Leave small gaps where a fill does not quite reach the line (no-outline patches: `{ w: 0 }`). |
-| Palette | Grass green ground `#6f8c48`, olive/brown animals `#8a7a5c`, off-white `#f2efe6`, ONE acid accent (`#c9de3c` apron, a cup band, a light patch) and one small pure colour (a blue screen). |
-| Characters | Simple silhouettes with personality: tall flat bear/crocodile with tiny vertical-line eyes, round cat with huge pale-blue eyes and a highlight dot. Faces small on big bodies. |
-| Worlds | Rooms are a few marker lines in one-point perspective over the textured background; furniture as outlines with darker textured fills. Very little detail. |
-| Text | Thin light italic sans (Helvetica Neue Light Italic, Avenir), cream `#f2efd8` with a soft shadow, a whole short phrase that fades in and out. Top for the setup, bottom for replies. |
+| Lines | Near-black marker `#0f0f0f`, ~19 px on a close-up and ~8 px in a wide shot (lines scale with the drawing), round caps and joins, rough inked edges. ALL line art (characters and the room) sits in a group with `filter="url(#boil)"`. |
+| The boil | `K.doodleDefs(svg, { boilAmp: 6, boilFreq: "0.02", roughAmp: 3.5 })` builds the filter (slow wobble + fine static roughness); `K.boil(tl, boilTurb, D, 12, 3)` steps the wobble every 1/12 s through 3 drawings. |
+| Ground | Muted olive `#7a8a52` with the `#texGrass` streak filter, then a straw-fibre overlay (`fill="url(#straw)"`, 600+ short light `#b9c28f` and dark `#43502c` strokes, mostly near-vertical). Everything sits on this "grass paper". |
+| Fills | Flat muted colour + the finer straw overlay (`url(#strawFine)`): greyish olive-brown animals `#8e896c`, darker counters `#55623a`, brown `#5c5446`. White fur uses the speckle texture (`#texPaper`) instead. ONE acid accent `#c5d93f` (strap/apron, window light) and one small pure colour (a blue screen). |
+| Faces | Small solid ink ovals for eyes with a short lower-lid tick, thick brow strokes that tilt to act, dot nostrils, small outlined teeth. Cats: big pale-blue eyes with black pupils and a white highlight, pink nose, thin whiskers, lids for blinks. |
+| Worlds | A room is a few marker lines in one-point perspective over the grass paper, a brighter accent patch for window light, furniture as outlines with darker textured fills. |
+| Text | Thin light italic sans (Helvetica Neue Light Italic / Avenir), cream `#f2efd8`, soft shadow, whole short phrases that fade in and out; top for the setup, bottom for replies. |
 
 ## Build the characters
 
 `doodle.js` gives the primitives and two example characters:
-- `Doodle.shape(g, d, fill, { tex: 'grass' | 'paper' | null, w })`: textured fill + marker outline from one path.
+- `Doodle.shape(g, d, fill, { tex: 'straw' (default) | 'paper' | null, w })`: fill + texture + marker outline from one path.
 - `Doodle.line(g, d, w)`: a marker stroke.
 - `Doodle.Bear(parent, { x, y, scale })` → `{ headJ, eyes, brows, mouth, arm, fore }`; `Doodle.bearEyes(tl, b,
   'calm' | 'side' | 'wide' | 'closed', t)`.

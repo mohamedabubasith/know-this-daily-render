@@ -11,37 +11,37 @@ deadpan faces and one prop gag (pixel sunglasses dropping in).
 
 Read `../character-kit/CHARACTERS.md` first, then this file. Working example: `example.html` (13 s farm interview).
 
-## The look
+## The look (measured from the reference, 1080x1920)
 
 | Part | Spec |
 |---|---|
-| Heads | Big circles (r 100 in character units, about 10% of frame width on screen), beige skin `#ece4c6`, ink outline 7. |
-| Faces | Small black oval dot eyes, short thin brows, small mouth shapes. Expressions are tiny changes: one brow up, half-closed eyes, a flat mouth. |
-| Bodies | Stick neck; clothes are flat shapes with an ink edge: a T-shirt trapezoid with short sleeves, overalls with bib, pocket and straps, trousers covering the whole leg. Bare forearms are ink sticks. |
-| Hands / feet | Black mitten hands (palm + thumb on the inner side), black rounded shoes pointing outward. |
-| Props | Handheld mic (dark grey head, ink outline) inside the hand group; gag props like pixel sunglasses (`StickmanProps.pixelShades`). |
-| World | Soft painted, low contrast, slight blur: pale sky, hills, a barn or buildings, a fence, simple animals or extras with idle loops. Grass tufts as light strokes on the ground. |
-| Framing | Locked wide two-shot: both full body, feet at y ~ 1500-1520, heads at y ~ 700-760, characters at x ~ 290 and ~ 800, a mid-ground subject (cows, a car, a shop) between and behind them. Lots of calm sky on top is part of the style. |
-| Text | One word at a time, UPPERCASE, heavy italic (Montserrat 800 italic or similar), white with a thick dark edge, centred around y 1200-1250, a small pop on each word. |
+| Pen | Screen-constant ink `#1b1b1b`: head 6.7 px, arm sticks 7.5 px, clothes outlines 5 px. |
+| Heads | Big circles: host R 142 px at (277, 705), guest R 128 px at (817, 695). Beige `#ece4c6` with a soft darker-beige shade toward the lower right. Faces turned to each other (`shiftX` +49 / -40). Small oval dot eyes (rx 6.3 / ry 8.4 units), thin brows (3.6 px), small mouth; teeth when talking. |
+| Bodies | In head units: neck 100-123, shirt 123-290, trouser legs 290-532, shoes below. A taller guest gets longer `bot`/`leg` so both stand on the same ground line (y ~ 1480). Legs splay 4 degrees (stance). |
+| Clothes | Boxy T-shirt with short flared sleeves that rotate with the arm; or a long-sleeve shirt rolled to the elbow with a cuff, under denim overalls (bib, pocket, straps with brass buttons, collar points). Trousers are rounded tubes with a hairline gap. |
+| Hands / feet | Black mittens (palm + thumb), arms drawn IN FRONT of the clothes so a hand at the chest stays visible. Wide rounded black shoes pointing outward. |
+| Props | Mic: black grip, grey band, dark ball, held so it continues the forearm toward the speaker's mouth. Gag props like pixel sunglasses centred on the eyes. |
+| World | Pale hazy sky, layered soft green hills with distant trees, a muted red barn with a grey roof, bush line, wooden fence going away in perspective, grazing cows (head down, udder, tail swish), grey-yellow-green ground with small tufts. Background slightly blurred with thin grey-green outlines. |
+| Text | One word at a time, UPPERCASE heavy italic 58 px, white with a dark 10 px edge, centred at y ~ 1220, small pop. |
 
 ## Build the characters
 
 ```js
-const host = Stickman(group, { x: 290, ground: 1520, scale: 1.08, shirt: "#86bde0", pants: "#283141", look: 0.45 });
-const guest = Stickman(group, { x: 800, ground: 1520, scale: 1.08, shirt: "#8a5a3a", overalls: "#4d6684", look: -0.45 });
+const host = Stickman(group, { x: 277, y: 705, R: 142, shirt: "#8cc4e8", pants: "#273246", face: { shiftX: 49, eyeDX: 27, mouthW: 60 } });
+const guest = Stickman(group, { x: 817, y: 695, R: 128, bot: 312, leg: 296, shirt: "#8b5e3c", sleeves: "rolled",
+  overalls: "#4c6584", face: { shiftX: -40, eyeDX: 26, mouthW: 50 } });
 const mic = StickmanProps.microphone(host.hand("r"), 0);
 ```
-`Stickman(parent, o)` (in `person.js`) returns `{ root, body, headJ, hc, face, arms, legs, hand(side), local(X, Y),
-shoulder(side) }`. The two face each other with `look` ±0.45. Give each character one clear colour story (blue tee,
-brown shirt + denim overalls) so they read apart at a glance.
+`Stickman(parent, o)` (in `person.js`): `x, y` = HEAD CENTRE, `R` = head radius px. Returns `{ root, body, headJ,
+hc, face, arms, hand(side), local(X, Y), shoulder(side) }`.
 
 ## Direct the scene
 
 1. Script as alternating lines with word timings. Interview rhythm: question 1-1.5 s, 0.4-0.5 s gap, short answer,
    repeat; the joke lands on a repeated answer pattern that breaks (or repeats one time too many).
 2. **The mic follows the speaker.** 0.4 s before each line, move the interviewer's mic hand with IK:
-   `K.reach(shoulder, L1 120, L2 118, target, bend -1)` to a point beside the speaker's mouth (example `micTo`).
-   Own mouth: hand just below and in front of the chin; guest: hand between them at chest height.
+   `K.reach(shoulder, L1 100, L2 98, target, bend -1)` to a point beside the speaker's mouth (example `micTo`).
+   Own mouth: hand in front of the chest, mic angled up to the mouth; guest: hand between them at chest height.
 3. Lip-sync every line with `K.talk`; the speaker gives a small head nod (2-3 degrees) on their last word.
 4. The guest's attitude is the brows: `skeptic` from the first answer, a flat mouth before the punchline.
 5. Prop gag before the punchline word: the sunglasses fall into place in steps

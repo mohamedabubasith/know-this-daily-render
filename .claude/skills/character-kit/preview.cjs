@@ -41,7 +41,8 @@ page.on("pageerror", (e) => errors.push(String(e)));
 page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
 log("goto");
 await page.goto("file://" + path.resolve(file), { waitUntil: "domcontentloaded", timeout: 20000 });
-await page.waitForFunction(() => window.__timelines && Object.keys(window.__timelines).length > 0, null, { timeout: 15000 });
+try { await page.waitForFunction(() => window.__timelines && Object.keys(window.__timelines).length > 0, null, { timeout: 15000 }); }
+catch (e) { console.error("No timeline registered (window.__timelines). Page errors:\n" + (errors.join("\n") || "none")); await browser.close(); process.exit(1); }
 log("timeline ready");
 const info = await page.evaluate(() => {
   const r = document.querySelector("[data-composition-id]");

@@ -1,6 +1,7 @@
 <!doctype html>
-<!-- Example for the stickfigure-dialogue skill: an office video call, 5 shots, 12.5 s, 1080x1920.
-     Open in a browser, or check frames: node ../character-kit/preview.cjs example.html snaps -->
+<!-- Example for the stickfigure-dialogue skill: a video-call performance review, 5 shots, 12.5 s, 1080x1920.
+     Shot layout, framing and sizes follow the reference style measurements in SKILL.md.
+     Check frames: node ../character-kit/preview.cjs example.html snaps -->
 <html>
 <head>
 <meta charset="utf-8">
@@ -10,67 +11,107 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
 <style>
   html, body { margin: 0; background: #000; }
-  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Montserrat, Arial, sans-serif; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Montserrat, "Helvetica Neue", Arial, sans-serif; }
   svg { position: absolute; inset: 0; }
-  /* title pill: fixed for the whole film, top third */
-  #title { position: absolute; top: 360px; left: 50%; transform: translateX(-50%); background: #000; color: #fff; border-radius: 26px;
-           padding: 18px 40px 22px; font-size: 58px; font-weight: 500; line-height: 1.12; text-align: center; width: 720px; }
-  /* captions: one word (or short phrase) at a time, white with a black edge, lower middle */
-  #caps { position: absolute; top: 1500px; left: 60px; right: 60px; height: 160px; }
-  .cap-word { position: absolute; left: 0; right: 0; text-align: center; color: #fff; font-size: 66px; font-weight: 600;
-              -webkit-text-stroke: 10px #000; paint-order: stroke fill; }
+  #title { position: absolute; top: 360px; left: 156px; width: 768px; box-sizing: border-box; background: #000; color: #fff;
+           border-radius: 30px; padding: 28px 30px 32px; font-size: 66px; font-weight: 500; line-height: 1.12; text-align: center; }
+  #caps { position: absolute; top: 1500px; left: 30px; right: 30px; height: 110px; }
+  .cap-word { position: absolute; left: 0; right: 0; text-align: center; color: #fff; font-size: 68px; font-weight: 600;
+              -webkit-text-stroke: 15px #000; paint-order: stroke fill; white-space: nowrap; }
 </style>
 </head>
 <body>
 <div id="root" data-composition-id="callreview" data-width="1080" data-height="1920" data-duration="12.5">
   <svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920">
     <defs>
-      <linearGradient id="wallPink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c2dd"/><stop offset="1" stop-color="#f1b0d2"/></linearGradient>
-      <linearGradient id="wallTan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9ab7c"/><stop offset="1" stop-color="#ddc59b"/></linearGradient>
-      <linearGradient id="shaft" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity="0.55"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient>
-      <filter id="soft"><feGaussianBlur stdDeviation="5"/></filter>
+      <linearGradient id="pink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c7dd"/><stop offset="1" stop-color="#f2b6d3"/></linearGradient>
+      <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9d9da4"/><stop offset="1" stop-color="#85858c"/></linearGradient>
+      <linearGradient id="wallBack" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfb685"/><stop offset="1" stop-color="#d9c191"/></linearGradient>
+      <linearGradient id="wallSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ddc697"/><stop offset="1" stop-color="#cfb581"/></linearGradient>
+      <linearGradient id="beam" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe8" stop-opacity="0.38"/><stop offset="1" stop-color="#fffbe8" stop-opacity="0"/></linearGradient>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb9dc"/><stop offset="1" stop-color="#c4dcec"/></linearGradient>
+      <filter id="bgSoft"><feGaussianBlur stdDeviation="0.8"/></filter>
     </defs>
 
-    <!-- SHOT A: her face on the laptop screen (close-up) -->
+    <!-- SHOT A: her, on the laptop screen -->
     <g id="shotA">
-      <rect width="1080" height="1920" fill="url(#wallPink)"/>
-      <g filter="url(#soft)" opacity="0.5" fill="none" stroke="#c98bb0" stroke-width="10">
-        <rect x="40" y="120" width="230" height="420" rx="8"/><line x1="40" y1="260" x2="270" y2="260"/><line x1="40" y1="400" x2="270" y2="400"/>
-        <rect x="800" y="180" width="220" height="300" rx="8"/>
+      <rect width="1080" height="360" fill="#d8c79f"/>
+      <rect x="0" y="342" width="1080" height="26" fill="#3d3d42"/>
+      <rect x="0" y="368" width="1080" height="1030" fill="url(#pink)"/>
+      <!-- her room, pink on pink: shelf with books (left), framed picture (right) -->
+      <g fill="#f7d3e4" stroke="#e3a8c4" stroke-width="4" stroke-linejoin="round">
+        <rect x="-10" y="628" width="150" height="20"/><rect x="8" y="488" width="30" height="140"/><rect x="40" y="500" width="28" height="128"/><rect x="70" y="510" width="26" height="118"/>
+        <path d="M100 628 L118 500 L140 503 L124 628 Z"/>
+        <rect x="962" y="560" width="140" height="350"/><rect x="980" y="580" width="110" height="310" fill="#f3c4da"/>
+        <path d="M985 820 L1020 760 L1045 790 L1070 740 L1090 800 L1090 885 L985 885 Z" fill="#efb6d0"/>
       </g>
       <g id="her"></g>
-      <!-- laptop: bezel edge + keyboard deck in the foreground -->
-      <rect x="0" y="1360" width="1080" height="34" fill="#9b9ba3"/>
-      <g id="callBtns" transform="translate(540 1440)">
-        <circle cx="-160" r="26" fill="#3f7fe0"/><circle cx="-80" r="26" fill="#6c6c74"/><circle cx="0" r="26" fill="#3fbf77"/><circle cx="80" r="26" fill="#f0a030"/><circle cx="160" r="26" fill="#e04848"/>
+      <rect x="0" y="1392" width="1080" height="128" fill="#3a3a3f"/>
+      <g id="callBtns">
+        <circle cx="352" cy="1478" r="30" fill="#4a90e2"/><rect x="345" y="1462" width="14" height="22" rx="7" fill="#fff"/><path d="M341 1478 Q352 1494 363 1478 M352 1490 L352 1497" fill="none" stroke="#fff" stroke-width="3.5"/>
+        <circle cx="437" cy="1478" r="30" fill="#8a8a92"/><rect x="420" y="1468" width="24" height="20" rx="4" fill="#fff"/><path d="M445 1474 L456 1468 L456 1488 L445 1482 Z" fill="#fff"/>
+        <circle cx="522" cy="1478" r="30" fill="#3fb39b"/><rect x="505" y="1468" width="24" height="20" rx="4" fill="#fff"/><path d="M530 1474 L541 1468 L541 1488 L530 1482 Z" fill="#fff"/>
+        <circle cx="607" cy="1478" r="30" fill="#f0a23e"/><rect x="592" y="1466" width="30" height="24" rx="4" fill="none" stroke="#fff" stroke-width="4"/>
+        <circle cx="692" cy="1478" r="30" fill="#e5483d"/><path d="M676 1484 Q692 1468 708 1484" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
       </g>
-      <path d="M0 1394 L1080 1394 L1080 1920 L0 1920 Z" fill="#7d7f88"/>
+      <path d="M0 1520 L1080 1520 L1080 1920 L0 1920 Z" fill="url(#deck)"/>
       <g id="keys"></g>
     </g>
 
-    <!-- SHOT B: wide, him at the desk, side view -->
+    <!-- SHOT B: wide room, him at the desk -->
     <g id="shotB" opacity="0">
-      <rect width="1080" height="1920" fill="url(#wallTan)"/>
-      <rect x="0" y="1480" width="1080" height="440" fill="#a88a62"/>
-      <rect x="720" y="300" width="300" height="560" fill="#9fc6dd" stroke="#6e5638" stroke-width="16"/>
-      <path d="M760 760 C800 680 860 690 900 640 C940 600 980 620 1004 600 L1004 844 L736 844 Z" fill="#7fae6a"/>
-      <polygon points="720,300 1020,300 560,1480 120,1480" fill="url(#shaft)"/>
-      <g id="bookcase" stroke="#6e5638" stroke-width="10" fill="#b8956a"><rect x="40" y="520" width="160" height="960"/><line x1="40" y1="760" x2="200" y2="760"/><line x1="40" y1="1000" x2="200" y2="1000"/><line x1="40" y1="1240" x2="200" y2="1240"/></g>
-      <!-- chair back behind him, desk in front -->
-      <g stroke="#5c4630" stroke-width="10" stroke-linejoin="round"><rect x="250" y="880" width="46" height="420" rx="10" fill="#c99d6b"/><rect x="250" y="1250" width="290" height="46" rx="10" fill="#d8ad79"/><line x1="270" y1="1296" x2="270" y2="1480"/><line x1="520" y1="1296" x2="520" y2="1480"/></g>
+      <g filter="url(#bgSoft)">
+        <rect width="1080" height="1920" fill="url(#wallBack)"/>
+        <path d="M810 112 L1080 0 L1080 1500 L810 1410 Z" fill="url(#wallSide)"/>
+        <path d="M0 105 L810 112 L1080 0" fill="none" stroke="#6d5a42" stroke-width="3"/>
+        <line x1="810" y1="112" x2="810" y2="1410" stroke="#6d5a42" stroke-width="3"/>
+        <path d="M0 1410 L810 1410 L1080 1500 L1080 1920 L0 1920 Z" fill="#a99a83"/>
+        <path d="M40 1500 L980 1480 L1080 1700 L1080 1920 L170 1920 Z" fill="#bab0a0" stroke="#968a78" stroke-width="3"/>
+        <!-- window on the side wall, blue sky and a tree -->
+        <path d="M878 195 L1080 120 L1080 1030 L878 1000 Z" fill="url(#sky)" stroke="#6d5a42" stroke-width="4"/>
+        <path d="M878 600 C930 560 960 610 1000 560 C1040 520 1060 560 1080 540 L1080 1030 L878 1000 Z" fill="#8bab6d"/>
+        <path d="M878 195 L1080 120 M878 1000 L1080 1030" stroke="#efe2c4" stroke-width="18"/>
+        <path d="M922 590 L1080 560" stroke="#efe2c4" stroke-width="14"/>
+        <!-- poster, bookshelf -->
+        <rect x="393" y="316" width="293" height="300" fill="#7aa8d4" stroke="#6d5a42" stroke-width="3"/>
+        <rect x="-10" y="540" width="138" height="900" fill="#b48f63" stroke="#6d5a42" stroke-width="3"/>
+        <g stroke="#6d5a42" stroke-width="3"><line x1="0" y1="790" x2="128" y2="790"/><line x1="0" y1="1020" x2="128" y2="1020"/><line x1="0" y1="1240" x2="128" y2="1240"/></g>
+        <g stroke="#5b4a38" stroke-width="2.5"><rect x="4" y="620" width="26" height="170" fill="#7f9a72"/><rect x="34" y="606" width="28" height="184" fill="#c27a64"/><rect x="66" y="630" width="24" height="160" fill="#8a9ab8"/>
+          <rect x="6" y="880" width="26" height="140" fill="#c9a24e"/><path d="M40 1020 L70 878 L96 884 L66 1020 Z" fill="#a46b5a"/></g>
+        <!-- sunlight on the floor, light beams from the window -->
+        <g fill="#fff8e0" opacity="0.45"><path d="M80 1540 L330 1530 L300 1620 L40 1630 Z"/><path d="M380 1520 L640 1512 L620 1600 L350 1610 Z"/><path d="M20 1720 L300 1705 L270 1810 L0 1830 Z"/><path d="M360 1700 L650 1690 L630 1790 L330 1800 Z"/></g>
+        <polygon points="878,195 1080,120 560,1500 120,1500" fill="url(#beam)"/>
+      </g>
+      <!-- chair (behind him) -->
+      <g stroke="#5b4630" stroke-width="5" stroke-linejoin="round">
+        <path d="M66 962 L130 955 L150 1680 L112 1684 Z" fill="#c7a074"/>
+        <path d="M120 1310 L450 1300 L460 1360 L130 1372 Z" fill="#d8b588"/>
+        <path d="M150 1372 L160 1700 M430 1360 L420 1650 M170 1372 L185 1560" fill="none"/>
+      </g>
       <g id="himWide"></g>
-      <g stroke="#5c4630" stroke-width="10"><rect x="600" y="1130" width="460" height="40" fill="#d8ad79"/><line x1="640" y1="1170" x2="640" y2="1480"/><line x1="1020" y1="1170" x2="1020" y2="1480"/></g>
-      <g id="laptopB"><path d="M760 1130 L840 940 L1000 960 L940 1130 Z" fill="#c7c7cf" stroke="#3a3a3a" stroke-width="8" stroke-linejoin="round"/><path d="M790 1100 L850 966 L974 982 L926 1100 Z" fill="#f2b8d7"/><rect x="700" y="1122" width="260" height="16" rx="4" fill="#9a9aa3" stroke="#3a3a3a" stroke-width="6"/></g>
+      <!-- desk + laptop (in front of his hands' depth) -->
+      <g stroke="#5b4630" stroke-width="5" stroke-linejoin="round">
+        <path d="M435 1118 L1080 1105 L1080 1160 L445 1222 Z" fill="#d6b07c"/><path d="M445 1222 L1080 1160 L1080 1200 L450 1260 Z" fill="#b98f5e"/>
+        <path d="M600 1250 L610 1760 L640 1758 L630 1246 Z" fill="#c69d6a"/><path d="M890 1220 L900 1590 L928 1588 L918 1216 Z" fill="#c69d6a"/>
+      </g>
+      <g stroke="#2e2e33" stroke-width="5" stroke-linejoin="round">
+        <path d="M585 1118 L880 1112 L870 1160 L600 1165 Z" fill="#6a6a72"/>
+        <path d="M818 1150 L905 905 L965 912 L885 1158 Z" fill="#55555c"/><path d="M828 1135 L908 922 L952 928 L878 1140 Z" fill="#f2b9d5"/>
+        <path d="M885 975 C878 960 900 950 905 968 C910 985 890 990 885 975 Z M893 985 L880 1040 M897 985 L905 1040" fill="none" stroke="#3a3a3f" stroke-width="3"/>
+      </g>
     </g>
 
-    <!-- SHOT C: medium on him (same room, pushed in) -->
+    <!-- SHOT C: medium on him -->
     <g id="shotC" opacity="0">
-      <rect width="1080" height="1920" fill="url(#wallTan)"/>
-      <rect x="560" y="0" width="520" height="420" fill="#9fc6dd" stroke="#6e5638" stroke-width="16"/>
-      <polygon points="560,0 1080,0 700,1920 0,1920" fill="url(#shaft)"/>
-      <g stroke="#5c4630" stroke-width="12"><rect x="10" y="900" width="70" height="1020" rx="14" fill="#c99d6b"/></g>
+      <g filter="url(#bgSoft)">
+        <rect width="1080" height="1920" fill="url(#wallBack)"/>
+        <rect x="530" y="-20" width="560" height="300" fill="url(#sky)" stroke="#6d5a42" stroke-width="5"/>
+        <polygon points="530,280 1080,0 1080,1920 0,1920" fill="url(#beam)" opacity="0.8"/>
+        <path d="M0 920 L80 925 L95 1920 L0 1920 Z" fill="#c7a074" stroke="#5b4630" stroke-width="6"/>
+      </g>
       <g id="himClose"></g>
-      <g stroke="#5c4630" stroke-width="12"><rect x="640" y="1500" width="460" height="60" fill="#d8ad79"/></g>
+      <g stroke="#5b4630" stroke-width="6" stroke-linejoin="round"><path d="M600 1230 L1100 1205 L1100 1290 L610 1310 Z" fill="#d6b07c"/>
+        <path d="M890 1225 L1100 1216 L1100 1245 L895 1252 Z" fill="#6a6a72" stroke="#2e2e33"/></g>
     </g>
   </svg>
   <div id="title">Annual performance reviews</div>
@@ -82,63 +123,72 @@
   const K = CharacterKit, $ = (s) => document.querySelector(s), D = 12.5;
   const tl = gsap.timeline({ paused: true });
 
-  // keyboard keys (static texture)
-  const kg = $("#keys");
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 12; c++)
-    K.el(kg, "rect", { x: 40 + c * 84 + r * 10, y: 1520 + r * 92, width: 70, height: 74, rx: 10, fill: "#55575f" });
+  // laptop keyboard in perspective: rows get wider toward the viewer; a few key letters
+  const kg = $("#keys"), rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+  for (let r = 0; r < 5; r++) {
+    const y = 1548 + r * (58 + r * 8), h = 44 + r * 8, w = 70 + r * 7, n = 13, x0 = 540 - (n * (w + 10)) / 2 + r * 4;
+    for (let c = 0; c < n; c++) {
+      K.el(kg, "rect", { x: x0 + c * (w + 10), y, width: w, height: h, rx: 9, fill: "#54545b", stroke: "#3c3c42", "stroke-width": 2 });
+      const L = rows[r - 1] && rows[r - 1][c - 1];
+      if (L) { const t = K.el(kg, "text", { x: x0 + c * (w + 10) + 12, y: y + 22 + r * 2, fill: "#a7a7ae", "font-size": 18 + r * 2, "font-family": "Arial" }); t.textContent = L; }
+    }
+  }
+  K.el(kg, "rect", { x: 330, y: 1820, width: 420, height: 160, rx: 18, fill: "#c9c9ce", stroke: "#9d9da3", "stroke-width": 3 });
 
-  // --- characters (each drawn once, reused across shots) ---
-  // her, close-up: big head, body cut by the screen edge
-  const her = StickPerson($("#her"), { x: 540, y: 1700, scale: 2.0, hair: "bob", lashes: true, headset: "right",
-    arms: { l: [24, -10], r: [-24, 10] } });
-  // him, wide: seated, facing right, grey shaded head
-  const himW = StickPerson($("#himWide"), { x: 420, y: 1240, scale: 0.72, seated: true, lean: 6, headFill: ["#f4f4f4", "#c4c4c4"],
-    headset: "left", look: 0.7, arms: { l: [-40, -50], r: [-34, -58] }, legs: { l: [-84, 82], r: [-88, 86] } });
-  // him, medium: same man, bigger, skeptical
-  const himC = StickPerson($("#himClose"), { x: 470, y: 1480, scale: 1.75, lean: 4, headFill: ["#f4f4f4", "#c4c4c4"],
-    headset: "left", look: 0.6, arms: { l: [-14, -20], r: [-8, -26] } });
-  K.brows(tl, himW.face, "neutral", 0, 0); K.brows(tl, himC.face, "skeptic", 0, 0);
+  // --- characters (positions and sizes measured from the reference frames)
+  const her = StickPerson($("#her"), { x: 537, y: 861, R: 230, hair: "bob", lashes: true, lips: "#a3a3a6", headset: "right", cups: 2,
+    face: { shiftX: -30, eyeDX: 32, eyeY: -10, rx: 8.7, ry: 11.5, mouthY: 58, mouthW: 92, brows: { y: -42, w: 22, px: 4.5 } },
+    arm: [140, 118], arms: { l: [27, -2], r: [-27, 2] } });
+  const manFace = { shiftX: 64, eyeDX: 20, eyeY: -10, rx: 6.6, ry: 10, mouthY: 52, mouthW: 44, brows: null };
+  const manHead = { headFill: ["#c9c9cd", "#86868c"], headset: "left", cupX: 64, bandRot: -28 };
+  const himW = StickPerson($("#himWide"), Object.assign({ x: 367, y: 840, R: 123, lw: 8.5, ow: 6,
+    face: manFace, torso: 280, lean: 3, seated: true, arm: [190, 180], leg: [190, 262], foot: 1,
+    legs: { l: [-85, 84], r: [-86, 94] } }, manHead));
+  const himC = StickPerson($("#himClose"), Object.assign({ x: 510, y: 750, R: 228,
+    face: Object.assign({}, manFace, { rx: 6.8, ry: 10.2, brows: { y: -30, w: 20, px: 9 } }), torso: 280, lean: 3, seated: true,
+    arm: [190, 180], leg: [190, 262], legs: { l: [-85, 84], r: [-86, 94] } }, manHead));
+  // hands rest on the knee: IK in hip coordinates (shoulder is at (0, -torso))
+  for (const p of [himW, himC]) {
+    // bend -1: elbows drop down and back, forearms come forward to the knee (reference pose)
+    const [a1, a2] = K.reach(0, -280, 190, 180, 160, 22, -1); K.setTurn(p.arms.l.upper, a1); K.setTurn(p.arms.l.lower, a2);
+    const [b1, b2] = K.reach(0, -280, 190, 180, 176, 16, -1); K.setTurn(p.arms.r.upper, b1); K.setTurn(p.arms.r.lower, b2);
+  }
+  K.brows(tl, himC.face, "skeptic", 0, 0);
 
-  // --- shots (hard cuts): [group, start, end]
-  const shots = [["#shotA", 0, 3.6], ["#shotB", 3.6, 5.4], ["#shotC", 5.4, 7.6], ["#shotA", 7.6, 10.9], ["#shotC", 10.9, D]];
-  gsap.set(["#shotB", "#shotC"], { opacity: 0 });
+  // --- shots (hard cuts)
+  const shots = [["#shotA", 0], ["#shotB", 3.6], ["#shotC", 5.4], ["#shotA", 7.6], ["#shotC", 10.9]];
   for (let i = 1; i < shots.length; i++) { tl.set(shots[i - 1][0], { opacity: 0 }, shots[i][1]); tl.set(shots[i][0], { opacity: 1 }, shots[i][1]); }
 
-  // --- dialogue: word timings drive mouths and captions
-  const herL1 = [["You", .45, .6], ["did", .6, .8], ["the", .8, .9], ["work", .9, 1.25], ["of", 1.25, 1.4], ["three", 1.4, 1.75], ["people", 1.75, 2.15], ["this", 2.15, 2.4], ["year", 2.4, 2.9]];
-  const himL1 = [["So...", 4.25, 4.75]];
-  const himL2 = [["a", 5.85, 6.0], ["raise?", 6.0, 6.6]];
-  const herL2 = [["Noo", 7.95, 8.45], ["that's", 8.9, 9.12], ["why", 9.12, 9.35], ["we", 9.35, 9.5], ["let", 9.5, 9.7], ["the", 9.7, 9.8], ["other", 9.8, 10.1], ["two", 10.1, 10.35], ["go", 10.35, 10.8]];
+  // --- dialogue (word timings drive mouths and captions)
   const W = (a) => a.map(([w, s, e]) => ({ w, s, e }));
-  K.talk(tl, her.face, W(herL1), "smile");
-  K.talk(tl, himW.face, W(himL1), "flat");
-  K.talk(tl, himC.face, W(himL2), "rest");
-  K.talk(tl, her.face, W(herL2), "grin");
-  K.wordCaptions(tl, $("#caps"), W([].concat(herL1, himL1, himL2, herL2)));
+  const herL1 = W([["you", .45, .6], ["did", .6, .8], ["the work", .8, 1.25], ["of three", 1.25, 1.75], ["people", 1.75, 2.15], ["this year", 2.15, 2.9]]);
+  const himL1 = W([["so...", 4.25, 4.75]]);
+  const himL2 = W([["a raise?", 5.85, 6.6]]);
+  const herL2 = W([["noo", 7.95, 8.45], ["that's why", 8.9, 9.35], ["we let the", 9.35, 9.8], ["other two go", 9.8, 10.8]]);
+  // lip-sync uses single words, captions show short phrases (2-3 words) like the reference
+  const split = (ws) => ws.flatMap(({ w, s, e }) => { const p = w.split(" "); return p.map((x, i) => ({ w: x, s: s + ((e - s) * i) / p.length, e: s + ((e - s) * (i + 1)) / p.length })); });
+  K.talk(tl, her.face, split(herL1), "smile");
+  K.talk(tl, himW.face, split(himL1), "flat");
+  K.talk(tl, himC.face, split(himL2), "rest");
+  K.talk(tl, her.face, split(herL2), "grin");
+  K.wordCaptions(tl, $("#caps"), [].concat(herL1, himL1, himL2, herL2));
 
-  // --- acting (face first, then small body accents). Every beat is tied to a word time.
-  // her: polite smile, eyes close with the grin on "this year", brows unseen (fringe)
+  // --- acting
   K.mouth(tl, her.face, "smile", 0);
-  K.eyes(tl, her.face, "happy", 2.45); K.eyes(tl, her.face, "open", 3.1);
-  K.sway(tl, her.headJ, 2.5, 0.9, 0, 3.6);
-  // him wide: tiny nod on "So"
-  K.turn(tl, himW.headJ, 6, 0.25, 4.2); K.turn(tl, himW.headJ, 0, 0.3, 4.8);
-  // him medium: hopeful on "raise" (brows up, eyes wide), holds
-  K.brows(tl, himC.face, "up", 0.15, 5.8); K.eyes(tl, himC.face, "wide", 5.95);
-  K.turn(tl, himC.headJ, -4, 0.3, 5.9);
-  // her: "Noo" with sad brows-equivalent (eyes half), then cheerful explanation with a hand gesture
+  K.eyes(tl, her.face, "happy", 2.5); K.eyes(tl, her.face, "open", 3.1);
+  K.sway(tl, her.headJ, 2, 0.9, 0, 3.6);
+  K.turn(tl, himW.headJ, 5, 0.25, 4.2); K.turn(tl, himW.headJ, 0, 0.3, 4.8);
+  K.brows(tl, himC.face, "up", 0.15, 5.8); K.eyes(tl, himC.face, "wide", 5.95); K.turn(tl, himC.headJ, -3, 0.3, 5.9);
+  // her gesture on the explanation: the arm swings out to the side, forearm pointing out (reference pose)
   K.eyes(tl, her.face, "half", 7.95); K.eyes(tl, her.face, "open", 8.6);
-  K.pose(tl, her.arms.l, 115, -95, 0.35, 8.8, "back.out(1.6)");     // hand comes up into frame
-  K.pose(tl, her.arms.l, 105, -70, 0.3, 9.6, "sine.inOut");
-  K.pose(tl, her.arms.l, 115, -95, 0.3, 10.1, "sine.inOut");
+  K.pose(tl, her.arms.l, 30, 85, 0.35, 8.8, "back.out(1.4)");
+  K.pose(tl, her.arms.l, 34, 70, 0.3, 9.6, "sine.inOut");
+  K.pose(tl, her.arms.l, 30, 85, 0.3, 10.1, "sine.inOut");
   K.eyes(tl, her.face, "happy", 10.4);
-  // him medium again: deadpan. Brows flat-angry, mouth flat, one slow blink
   K.brows(tl, himC.face, "angry", 0, 10.9); K.eyes(tl, himC.face, "half", 10.9); K.mouth(tl, himC.face, "flat", 10.9);
   K.eyes(tl, himC.face, "closed", 11.7); K.eyes(tl, himC.face, "half", 11.95);
-
-  // idle life: blinks everywhere eyes are not acting
-  K.blinks(tl, her.face, 0, 2.4, 3); K.blinks(tl, himC.face, 6.7, 7.6, 5, []);
-  tl.set({}, {}, D); // pin the length
+  K.blinks(tl, her.face, 0, 2.4, 3); K.blinks(tl, himC.face, 6.7, 7.6, 5);
+  tl.set({}, {}, D);
 
   window.__timelines = window.__timelines || {};
   window.__timelines["callreview"] = tl;

@@ -12,30 +12,34 @@ Almost all motion is in the faces.
 Read `../character-kit/CHARACTERS.md` first (edges, joints, acting, timing rules), then this file. A complete
 working example is `example.html` (5 shots, 12.5 s): copy its structure.
 
-## The look
+## The look (measured from the reference, 1080x1920)
 
 | Part | Spec |
 |---|---|
-| Heads | Perfect circles, white (`#fff`), or white-to-light-grey radial shade on one side (`headFill: ['#f4f4f4', '#c4c4c4']`). Outline ink `#141414`, 8 at head r 100. |
-| Bodies | ONE straight line hip to neck; arms and legs are two-bone lines from the shoulder/hip, same ink and width (9). Hands are small ink blobs, feet short ink strokes. No clothes. |
-| Faces | Black oval eyes (lashes on some characters), short curved brows, mouth as one ink shape: rest curve, smile, teeth (`E`, white with an ink line), small dark `O`, open oval. Features sit low-middle of the head. |
-| Hair / props | Hair is a white bob with an ink outline and two grey strands; headsets are dark grey with a thick ink edge, ear cup on the side away from the camera direction, mic beside the mouth (never over it). |
-| Worlds | Painted, soft, muted: pink wall with blurred shelves (call), tan room, wooden chair and desk, window with a pale light shaft. Background lines thinner and browner than the characters. |
-| Framing | Close-up: head about 40% of frame width, centred at y ~ 600-900, body cut by the bottom. Wide: whole figure about 45% of frame height. Medium: head r ~ 160 px at y ~ 700. |
-| Text | Black rounded pill with the topic near the top third (white, medium weight, 2 lines max), the same for the whole video. Captions one word (or two short words) at a time, white with a thick black edge, lower middle (y ~ 1500). |
+| Pen | Screen-constant ink `#141414`: body/limbs 10 px (8.5 in wide shots), head and hair outline 7.5 px, face lines 5 px. Round caps everywhere. |
+| Heads | Circles. Her: white. Him: shaded grey, light from the upper right (`headFill: ['#c9c9cd', '#86868c']`). Close-up/medium head R 228-230 px; wide R ~123 px. |
+| Bodies | One line from chin to hip; arms leave it just under the chin (+113 head units); limbs are thin lines, hands small ink blobs, feet short strokes. No clothes. Seated: thigh horizontal, shin nearly vertical, hands resting on the knees with elbows dropped back (IK, bend -1). |
+| Faces | Turned toward the other person: features shifted (`shiftX` -30 for her facing left, +64 for him facing right). Black oval eyes (her rx 8.7 / ry 11.5 units with three lashes; him 6.6 / 10), thin arched brows (her) or thick short brows (him, 9 px), mouth shapes with grey lips on her (`lips: '#a3a3a6'`), white teeth when talking. |
+| Hair | White centre-parted bob: M-shaped fringe from the parting to the temples, straight side curtains to +116 units, grey shadow on the inner lower curtains. |
+| Headset | Dark grey band over the top, ear cup(s) with an inner lighter pad, thin black boom to a black mic BESIDE the mouth. Front-facing: both cups at ±98 units. Head turned to profile: one cup inside the outline toward the back (`cupX: 64, bandRot: -28`). |
+| Call close-up | Beige wall above a dark laptop bezel (y 342-368), pink screen with pink-on-pink shelf and picture, thick dark bottom bezel (y 1392-1520) carrying the call buttons (blue mic, grey camera, teal, orange, red hang-up), grey keyboard deck in perspective with key letters and a trackpad. Her head centre (537, 861), R 230. |
+| Room wide | Corner of a tan room (back wall + side wall in perspective, thin brown outlines, slight blur), window on the side wall with sky and a tree, blue poster, bookshelf, grey-beige floor with a rug and sunlight patches, soft light beams. Wooden chair behind him, desk with a laptop showing the pink call. His head centre (367, 840), R 123. |
+| Medium | Same room pushed in: window top right, chair post at the left edge, desk edge on the right. Head centre (510, 750), R 228. |
+| Text | Black rounded title pill, top 360, width 768, 66 px medium, same for the whole film. Captions: 2-3 word lowercase phrases, white 68 px semibold with a thick black edge, centred at y ~ 1550. |
 
 ## Build the characters
 
 ```js
-const her = StickPerson(svgGroup, { x: 540, y: 1700, scale: 2.0, hair: "bob", lashes: true, headset: "right" });
-const him = StickPerson(svgGroup, { x: 420, y: 1240, scale: 0.72, seated: true, lean: 6,
-  headFill: ["#f4f4f4", "#c4c4c4"], headset: "left", look: 0.7,
-  arms: { l: [-40, -50], r: [-34, -58] }, legs: { l: [-84, 82], r: [-88, 86] } });
+const her = StickPerson(group, { x: 537, y: 861, R: 230, hair: "bob", lashes: true, lips: "#a3a3a6", headset: "right", cups: 2,
+  face: { shiftX: -30, eyeDX: 32, eyeY: -10, rx: 8.7, ry: 11.5, mouthY: 58, mouthW: 92, brows: { y: -42, w: 22, px: 4.5 } },
+  arm: [140, 118], arms: { l: [27, -2], r: [-27, 2] } });
+const him = StickPerson(group, { x: 367, y: 840, R: 123, lw: 8.5, ow: 6, headFill: ["#c9c9cd", "#86868c"],
+  headset: "left", cupX: 64, bandRot: -28, face: { shiftX: 64, eyeDX: 20, rx: 6.6, ry: 10, mouthW: 44, brows: null },
+  torso: 280, lean: 3, seated: true, arm: [190, 180], leg: [190, 262], legs: { l: [-85, 84], r: [-86, 94] } });
 ```
-`StickPerson(parent, o)` (in `person.js`) returns `{ root, body, headJ, face, arms: {l, r}, legs: {l, r} }`.
-`x, y` is the hip on screen. `look` turns the face (-1 left .. 1 right): a character facing someone off-screen right
-uses about 0.6-0.7. Seated legs: thigh about -85 deg, shin back about +85. Draw the same person again per shot size
-(close, medium, wide) instead of scaling one drawing with a camera: each shot then has the right line weight.
+`StickPerson(parent, o)` (in `person.js`): `x, y` is the HEAD CENTRE on screen, `R` the head radius in px; the
+body is laid out in head units below it. Returns `{ root, body, headJ, face, arms: {l, r}, legs: {l, r} }`.
+Draw the same person once per shot size with the measured head size; the pen stays the same automatically.
 
 ## Direct the scene
 

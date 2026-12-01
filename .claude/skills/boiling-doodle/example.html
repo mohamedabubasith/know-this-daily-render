@@ -22,21 +22,22 @@
   <svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920">
     <g id="defsHere"></g>
     <!-- the whole frame is textured "grass paper"; lines are drawn on top -->
-    <rect width="1080" height="1920" fill="#6f8c48" filter="url(#texGrass)"/>
+    <rect width="1080" height="1920" fill="#7a8a52" filter="url(#texGrass)"/>
+    <rect width="1080" height="1920" fill="url(#straw)"/>
     <g id="shotA"><g id="bearA"></g></g>
     <g id="shotB" opacity="0"><g id="catB"></g>
-      <g filter="url(#boil)"><path d="M-20 1500C300 1480 700 1490 1100 1470L1100 1960L-20 1960Z" fill="#5c5446" filter="url(#texGrass)"/>
+      <g filter="url(#boil)"><path d="M-20 1500C300 1480 700 1490 1100 1470L1100 1960L-20 1960Z" fill="#5c5446"/><path d="M-20 1500C300 1480 700 1490 1100 1470L1100 1960L-20 1960Z" fill="url(#strawFine)"/>
         <path d="M-20 1500C300 1480 700 1490 1100 1470" fill="none" stroke="#151515" stroke-width="11" stroke-linecap="round"/></g>
     </g>
     <g id="shotC" opacity="0">
       <!-- room as marker lines in perspective, with a patch of brighter light on the back wall -->
       <g filter="url(#boil)" fill="none" stroke="#151515" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
         <path d="M0 160L260 520L820 520L1080 160M260 520L260 1220M820 520L820 1220M0 1700L260 1220L820 1220L1080 1700"/>
-        <rect x="320" y="600" width="180" height="200" fill="#c9de3c" filter="url(#texGrass)" opacity="0.55"/><rect x="580" y="600" width="180" height="200" fill="#c9de3c" filter="url(#texGrass)" opacity="0.55"/>
+        <rect x="320" y="600" width="180" height="200" fill="#c5d93f" opacity="0.4"/><rect x="580" y="600" width="180" height="200" fill="#c5d93f" opacity="0.4"/>
       </g>
       <g id="catC"></g><g id="bearC"></g>
       <g filter="url(#boil)">
-        <path d="M380 1060L700 1060L760 1600L340 1600Z" fill="#4c5a33" filter="url(#texGrass)"/>
+        <path d="M380 1060L700 1060L760 1600L340 1600Z" fill="#55623a"/><path d="M380 1060L700 1060L760 1600L340 1600Z" fill="url(#strawFine)"/>
         <path d="M380 1060L700 1060L760 1600L340 1600ZM350 1180L740 1180" fill="none" stroke="#151515" stroke-width="11" stroke-linejoin="round"/>
         <path d="M470 960L530 1040L500 1060L440 990Z" fill="#3b8de0" stroke="#151515" stroke-width="9" stroke-linejoin="round"/>
         <path d="M560 1000L650 1000L660 1060L550 1060Z M575 1015L640 1015M575 1035L645 1035" fill="#8d9a6a" stroke="#151515" stroke-width="7"/>
@@ -54,7 +55,7 @@
 (function () {
   const K = CharacterKit, Dd = Doodle, $ = (s) => document.querySelector(s), D = 9;
   const tl = gsap.timeline({ paused: true });
-  const { boilTurb } = K.doodleDefs($("#svg"), { boilAmp: 7, boilFreq: "0.022" });
+  const { boilTurb } = K.doodleDefs($("#svg"), { boilAmp: 6, boilFreq: "0.02", roughAmp: 3.5, strawCount: 620, strawLight: "#b9c28f", strawDark: "#43502c" });
 
   // characters: the same two drawn per shot at the size that shot needs
   const bearA = Dd.Bear($("#bearA"), { x: 520, y: 1440, scale: 2.1 });

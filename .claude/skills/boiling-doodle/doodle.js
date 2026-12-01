@@ -3,42 +3,48 @@
 // seed is stepped 12 times a second), so every line shimmers like redrawn paper animation while nothing moves.
 (function (root) {
   const K = root.CharacterKit;
-  const INK = "#151515", W = 11;
+  const INK = "#0f0f0f", W = 10; // ~19 px on a close-up (scale ~2.1), ~8 px in a wide shot: lines scale with the drawing
 
   // A filled, outlined shape: texture-filtered fill underneath, marker stroke on top (stroke never filtered by the
   // texture, so edges stay crisp and black). tex: 'grass' | 'paper' | null.
+  // tex: 'straw' (default: flat colour + straw-fibre overlay, the reference look), 'paper' (speckled, for white fur),
+  //      null (flat colour only).
   function shape(g, d, fill, o) {
     o = o || {};
-    if (fill && fill !== "none") K.el(g, "path", { d, fill, filter: o.tex === null ? "" : `url(#${o.tex === "paper" ? "texPaper" : "texGrass"})` });
+    if (fill && fill !== "none") {
+      K.el(g, "path", { d, fill, filter: o.tex === "paper" ? "url(#texPaper)" : "" });
+      if (o.tex === undefined || o.tex === "straw") K.el(g, "path", { d, fill: "url(#strawFine)", opacity: 0.8 });
+    }
     if (o.w !== 0) K.el(g, "path", { d, fill: "none", stroke: o.ink || INK, "stroke-width": o.w || W, "stroke-linecap": "round", "stroke-linejoin": "round" });
   }
   const line = (g, d, w, ink) => K.el(g, "path", { d, fill: "none", stroke: ink || INK, "stroke-width": w || W, "stroke-linecap": "round", "stroke-linejoin": "round" });
 
   // ------------------------------------------------------------- Bear (tall, deadpan shopkeeper)
   // Eyes are short vertical marks that change to glances, closes and wide-eyed by rewriting `d`.
+  // eyes: small solid ink ovals with a short lower-lid tick (as in the reference); rewritten per state
   const BEAR_EYES = {
-    calm: (s) => `M${s * 34} -18L${s * 34} 12`,
-    side: (s) => `M${s * 34 - 12} -10L${s * 34 - 12} 14`,          // glance left
-    wide: (s) => K.ellipseD(s * 34, -2, 11, 15),
+    calm: (s) => K.ellipseD(s * 34, -2, 8, 14) + `M${s * 34 - 9} 18L${s * 34 + 9} 18`,
+    side: (s) => K.ellipseD(s * 34 - 9, 0, 7, 13) + `M${s * 34 - 18} 18L${s * 34} 18`,      // glance left
+    wide: (s) => K.ellipseD(s * 34, -2, 11, 17),
     closed: (s) => `M${s * 34 - 14} 2Q${s * 34} 12 ${s * 34 + 14} 2`,
   };
   function Bear(parent, o) {
     const g = K.el(parent, "g", { transform: `translate(${o.x} ${o.y}) scale(${o.scale || 1})`, filter: "url(#boil)" });
-    const fur = o.fur || "#8a7a5c", apron = o.apron || "#c9de3c";
+    const fur = o.fur || "#8e896c", apron = o.apron || "#c5d93f";
     // body (origin at the belly button, body goes up to the neck ~ -420)
     shape(g, "M-150 260C-170 60 -150 -180 -120 -330C-110 -380 110 -380 120 -330C150 -180 170 60 150 260Z", fur);
-    shape(g, "M-80 -40L80 -40L96 250L-96 250Z", apron, { tex: "paper" });
+    shape(g, "M-80 -40L80 -40L96 250L-96 250Z", apron, { tex: null });
     line(g, "M-80 -40C-70 -150 -40 -250 -20 -330M80 -40C70 -150 40 -250 20 -330", 9);
     // head on a joint at the neck (tilts are stepped on twos)
     const headJ = K.joint(g, 0, -340, 0);
     shape(headJ, "M-118 -40C-128 -150 -60 -230 0 -230C60 -230 128 -150 118 -40C112 30 60 60 0 60C-60 60 -112 30 -118 -40Z", fur);
     shape(headJ, "M-108 -170C-150 -190 -150 -250 -100 -250C-70 -250 -60 -220 -66 -200Z", fur);
     shape(headJ, "M108 -170C150 -190 150 -250 100 -250C70 -250 60 -220 66 -200Z", fur);
-    shape(headJ, "M-56 -20C-56 -70 56 -70 56 -20C56 20 -56 20 -56 -20Z", "#cbb994", { tex: "paper" });   // muzzle
+    shape(headJ, "M-56 -20C-56 -70 56 -70 56 -20C56 20 -56 20 -56 -20Z", "#b3ab8a");   // muzzle
     shape(headJ, "M-16 -46C-16 -58 16 -58 16 -46C16 -36 -16 -36 -16 -46Z", INK, { tex: null });          // nose
     const face = K.el(headJ, "g", { transform: "translate(0 -110)" });
-    const eyes = [-1, 1].map((s) => line(face, BEAR_EYES.calm(s), 10));
-    const brows = [-1, 1].map((s) => { const j = K.joint(face, s * 36, -40, 0); line(j, "M-20 0L20 0", 9); j._s = s; return j; });
+    const eyes = [-1, 1].map((s) => K.el(face, "path", { d: BEAR_EYES.calm(s), fill: INK, stroke: INK, "stroke-width": 5, "stroke-linecap": "round" }));
+    const brows = [-1, 1].map((s) => { const j = K.joint(face, s * 36, -36, s * -14); line(j, "M-22 0L22 0", 13); j._s = s; return j; });
     const mouth = line(headJ, "M-20 6Q0 14 20 6", 8);
     // arm folded across the chest: shoulder joint + forearm joint, moved in held poses
     const arm = K.joint(g, -110, -280, -20);
@@ -48,7 +54,7 @@
     line(fore, "M-6 158L-2 176M10 162L14 178", 7);
     return { root: g, headJ, eyes, brows, mouth, arm, fore };
   }
-  function bearEyes(tl, b, state, at) { b.eyes.forEach((e, i) => tl.set(e, { attr: { d: BEAR_EYES[state](i ? 1 : -1), fill: state === "wide" ? INK : "none" } }, at)); }
+  function bearEyes(tl, b, state, at) { b.eyes.forEach((e, i) => tl.set(e, { attr: { d: BEAR_EYES[state](i ? 1 : -1), fill: state === "closed" ? "none" : INK } }, at)); }
 
   // ------------------------------------------------------------- Cat (small, round, huge eyes)
   function Cat(parent, o) {

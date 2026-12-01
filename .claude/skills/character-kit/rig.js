@@ -55,16 +55,16 @@
     const upper = joint(parent, x, y, o.a1 || 0);
     const c = o.cover;
     // a covered bone: ink outline line underneath, coloured line on top, so the cloth gets a clean ink edge
-    if (c) { line(upper, o.L1 * (c.len === "full" ? 1 : c.len || 1), ink, c.w + w * 0.9); }
+    if (c) { line(upper, o.L1 * (c.len === "full" ? 1 : c.len || 1), ink, c.w + w * 0.9).setAttribute("data-scale-stroke", "1"); }
     else line(upper, o.L1, ink, w);
-    if (c) line(upper, o.L1 * (c.len === "full" ? 1 : c.len || 1), c.color, c.w);
+    if (c) line(upper, o.L1 * (c.len === "full" ? 1 : c.len || 1), c.color, c.w).setAttribute("data-scale-stroke", "1");
     if (c && c.len !== "full" && (c.len || 1) < 1) line(upper, o.L1, ink, w); // bare forearm-side of the upper bone
     const lower = joint(upper, 0, o.L1, o.a2 || 0);
-    if (c && c.len === "full") { line(lower, o.L2, ink, c.w + w * 0.9); line(lower, o.L2, c.color, c.w); }
+    if (c && c.len === "full") { line(lower, o.L2, ink, c.w + w * 0.9).setAttribute("data-scale-stroke", "1"); line(lower, o.L2, c.color, c.w).setAttribute("data-scale-stroke", "1"); }
     else line(lower, o.L2, ink, w);
-    // round cap over the knee/elbow so the bend never shows a notch
-    if (!c || c.len !== "full") el(upper, "circle", { cx: 0, cy: f(o.L1), r: f(w / 2), fill: ink });
-    else el(upper, "circle", { cx: 0, cy: f(o.L1), r: f(c.w / 2), fill: c.color });
+    // two round-capped bones meeting at one point already make a seamless round joint; a covered limb needs a
+    // disc in the cloth colour so the sleeve/trouser bend has no notch
+    if (c && c.len === "full") el(upper, "circle", { cx: 0, cy: f(o.L1), r: f(c.w / 2), fill: c.color, "data-scale-stroke": "1" });
     let endEl = null;
     const r = o.endR || w * 1.1, side = o.endSide || 1, fill = o.endFill || ink;
     const endG = el(lower, "g", { transform: `translate(0 ${f(o.L2)})` });
@@ -122,7 +122,7 @@
   function face(parent, o) {
     const ink = o.ink || "#111", w = o.w || 6;
     const g = el(parent, "g", { transform: `translate(${f(o.x)} ${f(o.y)})` });
-    const look = el(g, "g", { transform: `translate(${f((o.look || 0) * (o.eyeDX || 30) * 0.6)} 0)` });
+    const look = el(g, "g", { transform: `translate(${f(o.shiftX !== undefined ? o.shiftX : (o.look || 0) * (o.eyeDX || 30) * 0.6)} 0)` });
     const fc = { root: g, lookG: look, ink, w, o, mouths: MOUTH(o.mouthW || 50), eyes: [], brows: [] };
     const ex = o.eyeDX || 30, ey = o.eyeY || 0, rx = o.eyeRX || 9, ry = o.eyeRY || 12;
     for (const s of [-1, 1]) {
@@ -137,13 +137,15 @@
         fc.brows.push(bj);
       }
     }
+    // lips: a soft grey band drawn under the mouth ink, same shape, rewritten with it
+    if (o.lips) fc.lip = el(look, "path", { transform: `translate(0 ${f(o.mouthY || 40)})`, fill: "none", stroke: o.lips, "stroke-width": f(o.lipW || w * 2.4), "stroke-linecap": "round", "stroke-linejoin": "round" });
     fc.mouth = el(look, "path", { transform: `translate(0 ${f(o.mouthY || 40)})`, stroke: ink, "stroke-width": f(w * 0.75), "stroke-linecap": "round", "stroke-linejoin": "round" });
     setEyes(fc, "open"); setMouth(fc, "rest");
     return fc;
   }
   function eyeD(fc, eye, state) {
     const o = fc.o, rx = o.eyeRX || 9, ry = o.eyeRY || 12, [cx, cy] = eye._c, s = Math.sign(cx);
-    const lash = o.lashes ? `M${f(cx + s * rx * 0.7)} ${f(cy - ry * 0.6)}l${f(s * rx * 0.75)} ${f(-ry * 0.45)}M${f(cx + s * rx * 0.95)} ${f(cy - ry * 0.1)}l${f(s * rx * 0.85)} ${f(-ry * 0.15)}` : "";
+    const lash = o.lashes ? `M${f(cx + s * rx * 0.35)} ${f(cy - ry * 0.92)}l${f(s * rx * 0.35)} ${f(-ry * 0.45)}M${f(cx + s * rx * 0.78)} ${f(cy - ry * 0.68)}l${f(s * rx * 0.55)} ${f(-ry * 0.38)}M${f(cx + s * rx * 0.98)} ${f(cy - ry * 0.3)}l${f(s * rx * 0.62)} ${f(-ry * 0.2)}` : "";
     if (state === "closed") return { d: `M${f(cx - rx * 1.2)} ${f(cy)}Q${f(cx)} ${f(cy + ry * 0.8)} ${f(cx + rx * 1.2)} ${f(cy)}` + lash, fill: "none" };
     if (state === "half") return { d: `M${f(cx - rx)} ${f(cy)}A${f(rx)} ${f(ry * 0.55)} 0 0 0 ${f(cx + rx)} ${f(cy)}Z` + lash, fill: fc.ink };
     if (state === "happy") return { d: `M${f(cx - rx * 1.2)} ${f(cy + ry * 0.3)}Q${f(cx)} ${f(cy - ry * 0.9)} ${f(cx + rx * 1.2)} ${f(cy + ry * 0.3)}` + lash, fill: "none" };
@@ -152,8 +154,8 @@
   }
   function setEyes(fc, state) { for (const e of fc.eyes) { const v = eyeD(fc, e, state); e.setAttribute("d", v.d); e.setAttribute("fill", v.fill); } }
   function eyes(tl, fc, state, at) { for (const e of fc.eyes) tl.set(e, { attr: eyeD(fc, e, state) }, at); }
-  function setMouth(fc, shape) { const v = fc.mouths[shape]; fc.mouth.setAttribute("d", v.d); fc.mouth.setAttribute("fill", v.fill); }
-  function mouth(tl, fc, shape, at) { tl.set(fc.mouth, { attr: fc.mouths[shape] }, at); }
+  function setMouth(fc, shape) { const v = fc.mouths[shape]; fc.mouth.setAttribute("d", v.d); fc.mouth.setAttribute("fill", v.fill); if (fc.lip) fc.lip.setAttribute("d", v.d); }
+  function mouth(tl, fc, shape, at) { tl.set(fc.mouth, { attr: fc.mouths[shape] }, at); if (fc.lip) tl.set(fc.lip, { attr: { d: fc.mouths[shape].d } }, at); }
 
   // Brows: moods as [dy, inner-tilt degrees]. Positive tilt lowers the inner end (angry).
   const BROW = { neutral: [0, 0], up: [-10, 0], angry: [4, 18], sad: [-4, -16], worried: [-8, -12], skeptic: [[-12, -4], [4, 14]] };
@@ -224,7 +226,10 @@
     const defs = el(svg, "defs", {});
     const fb = el(defs, "filter", { id: o.boilId || "boil", x: "-5%", y: "-5%", width: "110%", height: "110%" });
     const turb = el(fb, "feTurbulence", { type: "fractalNoise", baseFrequency: o.boilFreq || "0.022", numOctaves: 2, seed: 1, result: "n" });
-    el(fb, "feDisplacementMap", { in: "SourceGraphic", in2: "n", scale: o.boilAmp || 7, xChannelSelector: "R", yChannelSelector: "G" });
+    el(fb, "feDisplacementMap", { in: "SourceGraphic", in2: "n", scale: o.boilAmp || 7, xChannelSelector: "R", yChannelSelector: "G", result: "b" });
+    // marker roughness: a fine, static jitter on top of the slow boil, so edges look inked, not vector-clean
+    el(fb, "feTurbulence", { type: "fractalNoise", baseFrequency: o.roughFreq || "0.35", numOctaves: 1, seed: 9, result: "r" });
+    el(fb, "feDisplacementMap", { in: "b", in2: "r", scale: o.roughAmp || 3, xChannelSelector: "R", yChannelSelector: "G" });
     // streaky grass/paper fibre texture multiplied into the fill, clipped to the fill's own shape
     const tex = (id, freq, oct, k) => {
       const ft = el(defs, "filter", { id, x: "0", y: "0", width: "100%", height: "100%" });
@@ -237,6 +242,21 @@
     };
     tex("texGrass", "0.9 0.035", 2, 1.4);
     tex("texPaper", "0.55", 3, 0.9);
+    // straw fibres: short light and dark strokes, mostly near-vertical, tiled. Use as an OVERLAY fill
+    // (fill="url(#straw)") on top of a flat colour, for the ground and inside characters.
+    const straw = (id, n, seed, light, dark) => {
+      const pt = el(defs, "pattern", { id, width: 420, height: 420, patternUnits: "userSpaceOnUse" });
+      const r = rng(seed);
+      for (let i = 0; i < n; i++) {
+        const x = r() * 420, y = r() * 420, L = 10 + r() * 34, a = ((r() - 0.5) * 70 + (r() < 0.25 ? 90 : 0)) * Math.PI / 180;
+        const dx = Math.sin(a) * L, dy = Math.cos(a) * L, isL = r() < 0.62;
+        for (const [ox, oy] of [[0, 0], [-420, 0], [0, -420], [420, 0], [0, 420]])
+          el(pt, "line", { x1: (x + ox).toFixed(1), y1: (y + oy).toFixed(1), x2: (x + ox + dx).toFixed(1), y2: (y + oy + dy).toFixed(1),
+            stroke: isL ? light : dark, "stroke-width": (0.9 + r() * 1.6).toFixed(1), "stroke-linecap": "round", opacity: (0.25 + r() * 0.45).toFixed(2) });
+      }
+    };
+    straw("straw", o.strawCount || 260, 5, o.strawLight || "#d8dcae", o.strawDark || "#3f4a2a");
+    straw("strawFine", 200, 11, "#e6dfc4", "#4a4436");
     return { boilTurb: turb };
   }
   // Step the line wobble on twos: a new drawing every 1/fps s, cycling through `cycle` drawings like hand-drawn
@@ -266,6 +286,12 @@
     });
   }
 
+  // Keep every ink line the same width ON SCREEN whatever the character's scale (how drawn cartoons look: a
+  // close-up and a wide shot use the same pen). Elements marked data-scale-stroke (cloth, straps) keep scaling.
+  function screenStrokes(rootEl) {
+    rootEl.querySelectorAll("[stroke]").forEach((e) => { if (!e.hasAttribute("data-scale-stroke")) e.setAttribute("vector-effect", "non-scaling-stroke"); });
+  }
+
   root.CharacterKit = { el, rng, ellipseD, joint, setTurn, turn, limb, pose, reach, face, setEyes, eyes, setMouth, mouth,
-    brows, look, blinks, talk, amb, sway, doodleDefs, boil, stepsEase, wordCaptions };
+    brows, look, blinks, talk, amb, sway, doodleDefs, boil, stepsEase, wordCaptions, screenStrokes };
 })(typeof window !== "undefined" ? window : globalThis);

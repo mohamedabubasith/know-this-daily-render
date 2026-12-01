@@ -12,9 +12,10 @@ Read the skill for the style first; come here for the craft rules and the kit AP
 
 ## 1. Edges (what makes a character look clean)
 
-1. **One ink weight per character size.** Pick the line width from the head size and never mix: limbs and outlines
-   about 8-9% of the head radius (head r 100 → width 8-9). A character drawn at 2x keeps the same ratio because the
-   whole figure is scaled with one `scale()`, never redrawn at a new size with new widths.
+1. **One pen per style.** Each style has a measured line width and it never varies within a shot. For the two
+   stick-figure styles the pen is the same ON SCREEN in every shot (close-up and wide alike: ~10 px limbs, ~7 px
+   outlines at 1080 px): build the character at any scale, then call `K.screenStrokes(group)`. For the hand-drawn
+   doodle style the lines scale with the drawing (thick on close-ups, thin in wide shots), so no screenStrokes.
 2. **Round caps and round joins on every stroke** (`stroke-linecap="round" stroke-linejoin="round"`). Square ends
    and mitred corners are the first thing that looks wrong on a cartoon.
 3. **Outline on top of fill.** Draw the fill shape, then the same path again as a stroke (or one path with both):
@@ -86,7 +87,18 @@ Scripts: GSAP 3 (`https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js`), t
 character file. In a HyperFrames project, copy `rig.js` and the skill's character file into the project's
 `assets/` and point the `<script src>` at them.
 
-## 6. Look at your frames (always)
+## 6. Match the reference (when the user gives one)
+
+Accuracy comes from measuring, not from memory. When there is a reference video:
+1. Pull stills: `ffmpeg -ss <t> -i ref.mp4 -frames:v 1 ref-<t>.png` for every shot type (close-up, medium, wide).
+2. Measure in the 1080x1920 frame: head centre and radius, line widths, where shoulders/hips/feet land, feature
+   positions in head units, colours (sample them), caption size and position. Write the numbers into the scene.
+3. Render the same moment and put them side by side:
+   `ffmpeg -i ref.png -i snaps/frame-<t>.png -filter_complex "[0]scale=540:960[a];[1]scale=540:960[b];[a][b]hstack" cmp.png`
+4. Read `cmp.png`, list every difference (size, proportion, colour, line weight, missing detail), fix, repeat until
+   the two read as the same show. Each skill's SKILL.md lists the numbers already measured for its style.
+
+## 7. Look at your frames (always)
 
 ```
 node .claude/skills/character-kit/preview.cjs path/to/scene.html snaps/scene            # 8 frames + sheet.png
