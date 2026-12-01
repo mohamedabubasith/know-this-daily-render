@@ -62,20 +62,37 @@
       fill = `url(#${id}-shade)`;
     }
     const F = Object.assign({ shiftX: 0, eyeDX: 30, eyeY: -10, rx: 8, ry: 11, mouthY: 55, mouthW: 48, brows: { y: -42, w: 24, px: 4.5 } }, o.face || {});
-    // hair, back layer: crown + curtains silhouette, a little wider than the head
+    // FINISH (cartoon-motion recipe): fills are cel-shaded, outlines are brush ribbons (thicker in the middle,
+    // tapered ends) instead of one-width strokes. owL = outline width in head units so it stays ~ow px on screen.
+    const owL = ow / k, shadeOf = Array.isArray(o.headFill) ? o.headFill : null;
+    const ink = (d, w, taper) => K.brush(hc, d, { w: w || owL, taper: taper ?? 0.45, ink: INK, seed: d.length });
+    const HAIR_BACK = "M-129 116L-129 -12C-129 -150 129 -150 129 -12L129 116L82 116C90 60 96 20 97 -10L-97 -10C-96 20 -90 60 -82 116Z";
     if (o.hair === "bob") {
-      K.el(hc, "path", { d: "M-129 116L-129 -12C-129 -150 129 -150 129 -12L129 116L82 116C90 60 96 20 97 -10L-97 -10C-96 20 -90 60 -82 116Z", fill: "#ffffff", stroke: INK, "stroke-width": ow, "stroke-linejoin": "round" });
+      K.shaded(hc, HAIR_BACK, { fill: "#ffffff", shade: "#dcdce1", light: [0, -1], depth: 26, soft: 8 });
+      ink(HAIR_BACK, owL * 1.05);
     }
-    K.el(hc, "circle", { cx: 0, cy: 0, r: R, fill, stroke: INK, "stroke-width": ow });
+    const HEAD = "M-100 0A100 100 0 1 0 100 0A100 100 0 1 0 -100 0Z";
+    if (shadeOf) {
+      // grey head lit from the upper right: soft shadow crescent lower left, highlight upper right
+      K.shaded(hc, HEAD, { fill: shadeOf[0], shade: shadeOf[1], light: [0.62, -0.78], depth: 34, soft: 10, hi: { x: 34, y: -50, rx: 30, ry: 20, o: 0.7, soft: 9 }, grain: 0.05 });
+    } else {
+      K.shaded(hc, HEAD, { fill: "#ffffff", shade: "#e7e7eb", light: [0.3, -0.95], depth: 12, soft: 6 });
+    }
+    ink(HEAD, owL);
     if (o.hair === "bob") {
-      // front curtains cover the sides of the head; their inner edge is the visible face edge
       for (const s of [-1, 1]) {
-        K.el(hc, "path", { d: `M${s * 129} -12L${s * 129} 116L${s * 82} 116C${s * 90} 60 ${s * 97} 18 ${s * 97} -14C${s * 108} -18 ${s * 120} -16 ${s * 129} -12Z`, fill: "#ffffff", stroke: INK, "stroke-width": ow, "stroke-linejoin": "round" });
-        // soft grey shadow on the inner lower part of each curtain
-        K.el(hc, "path", { d: `M${s * 84} 112C${s * 90} 70 ${s * 95} 40 ${s * 96} 10L${s * 108} 14C${s * 106} 50 ${s * 100} 86 ${s * 98} 112Z`, fill: "#cfcfd2" });
+        const C = `M${s * 129} -12L${s * 129} 116L${s * 82} 116C${s * 87} 60 ${s * 86} 4 ${s * 80} -30C${s * 98} -34 ${s * 116} -26 ${s * 129} -12Z`;
+        // curtain: white, shading toward the inner lower edge (under the head)
+        K.shaded(hc, C, { fill: "#ffffff", shade: "#c9c9ce", light: [s * 1, -0.35], depth: 16, soft: 5 });
+        ink(C, owL);
+        // strand lines: thin, tinted grey (inner detail lines are never full black)
+        ink(`M${s * 112} -4C${s * 116} 34 ${s * 116} 72 ${s * 113} 104`, owL * 0.45, 0.1).setAttribute("fill", "#b4b4ba");
       }
-      // centre-parted fringe: two arcs from the parting down to the temples
-      K.el(hc, "path", { d: "M-97 -14C-92 -58 -48 -86 -3 -94M97 -14C92 -58 48 -86 3 -94M-3 -94L0 -86L3 -94", fill: "none", stroke: INK, "stroke-width": ow, "stroke-linecap": "round", "stroke-linejoin": "round" });
+      // centre-parted fringe: two brush arcs from the parting to the temples + two soft strands near the parting
+      ink("M-80 -30C-72 -58 -30 -78 -3 -92", owL * 1.1, 0.3);
+      ink("M80 -30C72 -58 30 -78 3 -92", owL * 1.1, 0.3);
+      ink("M-3 -92L0 -84L3 -92", owL * 0.8, 0.6);
+      for (const s of [-1, 1]) ink(`M${s * 6} -84C${s * 26} -72 ${s * 46} -58 ${s * 62} -40`, owL * 0.4, 0.1).setAttribute("fill", "#c2c2c8");
     }
     const face = K.face(hc, { x: 0, y: 0, ink: INK, w: fw, shiftX: F.shiftX, eyeDX: F.eyeDX, eyeY: F.eyeY, eyeRX: F.rx, eyeRY: F.ry, lashes: !!o.lashes,
       browY: F.brows ? F.brows.y : undefined, browW: F.brows ? F.brows.w : 0, browW2: F.brows ? F.brows.px : 0, mouthY: F.mouthY, mouthW: F.mouthW, lips: o.lips, lipW: fw * 2.6 });
@@ -83,15 +100,21 @@
     if (o.headset) {
       const s = o.headset === "left" ? -1 : 1;
       const rot = o.bandRot || 0, cx = o.cupX || 98;
-      K.el(hc, "path", { d: band(101, 116, 196 + rot, 344 + rot), fill: "#4b4b4f", stroke: INK, "stroke-width": ow * 0.8, "stroke-linejoin": "round" });
+      const B = band(103, 113, 200 + rot, 340 + rot);
+      K.shaded(hc, B, { fill: "#5a5a60", shade: "#323236", light: [0, -1], depth: 5, soft: 2 });
+      ink(B, owL * 0.8, 0.8);
       const cups = o.cups === 2 ? [-1, 1] : [s];
       for (const c of cups) {
-        K.el(hc, "rect", { x: c * cx - 17, y: -44, width: 34, height: 66, rx: 15, fill: "#3b3b3f", stroke: INK, "stroke-width": ow * 0.8 });
-        K.el(hc, "rect", { x: c * cx - 8, y: -34, width: 16, height: 46, rx: 8, fill: "#57575c" });
+        const ccx = c * cx, cy = o.cupY ?? 4, CUP = `M${ccx - 25} ${cy}A25 34 0 1 0 ${ccx + 25} ${cy}A25 34 0 1 0 ${ccx - 25} ${cy}Z`;
+        K.shaded(hc, CUP, { fill: "#4c4c52", shade: "#26262a", light: [0.4, -0.9], depth: 12, soft: 4, hi: { x: ccx + 6, y: cy - 18, rx: 6, ry: 13, o: 0.4, soft: 3 } });
+        ink(CUP, owL * 0.9, 0.8);
+        K.el(hc, "ellipse", { cx: ccx + c * 3, cy: cy + 2, rx: 13, ry: 22, fill: "#646469", opacity: 0.85 });
       }
-      const mx = F.shiftX + s * (F.mouthW * 0.55 + 12), my = F.mouthY + 8;
-      K.el(hc, "path", { d: `M${s * cx} 20C${s * cx} 64 ${(s * cx + mx) / 2} ${my + 14} ${mx + s * 6} ${my}`, fill: "none", stroke: INK, "stroke-width": 3.4, "stroke-linecap": "round", "data-scale-stroke": "1" });
-      K.el(hc, "ellipse", { cx: mx, cy: my, rx: 10, ry: 6.5, fill: INK, transform: `rotate(${s * -18} ${mx} ${my})` });
+      const mx = F.shiftX + s * (F.mouthW * 0.5 + 16), my = F.mouthY + 12;
+      const BOOM = `M${s * cx} ${(o.cupY ?? 4) + 30}C${s * cx - s * 2} 74 ${(s * cx + mx) / 2} ${my + 18} ${mx + s * 10} ${my}`;
+      K.brush(hc, BOOM, { w: 5.5, taper: 0.8, ink: INK });
+      K.el(hc, "ellipse", { cx: mx, cy: my, rx: 15, ry: 9, fill: "#1b1b1e", transform: `rotate(${s * -18} ${mx} ${my})` });
+      K.el(hc, "ellipse", { cx: mx - s * 3, cy: my - 3, rx: 5, ry: 2.5, fill: "#5a5a60", transform: `rotate(${s * -18} ${mx} ${my})` });
     }
     K.screenStrokes(g);
     return { root: g, body, headJ, face, arms, legs };

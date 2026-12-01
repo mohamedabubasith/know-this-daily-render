@@ -34,6 +34,13 @@ Read the skill for the style first; come here for the craft rules and the kit AP
 7. **Characters are sharper than the world.** The background is softer: thinner, browner outlines, a little blur or
    lower contrast, fewer details. The eye goes to the characters because they have the blackest, cleanest lines.
 
+8. **Finish, not flat fills** (from the bundled `cartoon-motion` skill's finish recipe): `K.shaded(parent, d, { fill,
+   shade, light, depth, soft, hi, grain })` gives every surface a soft cel shadow away from the light and a
+   highlight; `K.brush(parent, d, { w, taper })` draws outlines as ink ribbons (thicker in the middle, tapered
+   ends) instead of one-width strokes; inner detail lines (folds, seams, strands) are a darker tint of the surface
+   colour, never full black. Limbs and bodies follow the bundled `character-body-animation` skill (continuous
+   tapered limbs, elbows out and down, shoulders blended into the sleeve).
+
 ## 2. Joints and rigs (why nothing comes apart)
 
 - Every movable part is `K.joint(parent, x, y, angle)`: a group translated to the pivot, with an inner group that

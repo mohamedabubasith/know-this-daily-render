@@ -140,12 +140,12 @@
     face: { shiftX: -30, eyeDX: 32, eyeY: -10, rx: 8.7, ry: 11.5, mouthY: 58, mouthW: 92, brows: { y: -42, w: 22, px: 4.5 } },
     arm: [140, 118], arms: { l: [27, -2], r: [-27, 2] } });
   const manFace = { shiftX: 64, eyeDX: 20, eyeY: -10, rx: 6.6, ry: 10, mouthY: 52, mouthW: 44, brows: null };
-  const manHead = { headFill: ["#c9c9cd", "#86868c"], headset: "left", cupX: 64, bandRot: -28 };
+  const manHead = { headFill: ["#c9c9cd", "#86868c"], headset: "left", cupX: 64, cupY: -10, bandRot: -28 };
   const himW = StickPerson($("#himWide"), Object.assign({ x: 367, y: 840, R: 123, lw: 8.5, ow: 6,
     face: manFace, torso: 280, lean: 3, seated: true, arm: [190, 180], leg: [190, 262], foot: 1,
     legs: { l: [-85, 84], r: [-86, 94] } }, manHead));
   const himC = StickPerson($("#himClose"), Object.assign({ x: 510, y: 750, R: 228,
-    face: Object.assign({}, manFace, { rx: 6.8, ry: 10.2, brows: { y: -30, w: 20, px: 9 } }), torso: 280, lean: 3, seated: true,
+    face: Object.assign({}, manFace, { rx: 6.8, ry: 10.2, brows: { y: -30, w: 22, px: 13 } }), torso: 280, lean: 3, seated: true,
     arm: [190, 180], leg: [190, 262], legs: { l: [-85, 84], r: [-86, 94] } }, manHead));
   // hands rest on the knee: IK in hip coordinates (shoulder is at (0, -torso))
   for (const p of [himW, himC]) {

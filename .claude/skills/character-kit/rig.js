@@ -292,6 +292,69 @@
     rootEl.querySelectorAll("[stroke]").forEach((e) => { if (!e.hasAttribute("data-scale-stroke")) e.setAttribute("vector-effect", "non-scaling-stroke"); });
   }
 
+  // ---------------------------------------------------------------- finish (from the cartoon-motion "finish recipe"
+  // and character-body-animation rules): brush lines and cel shading, so shapes stop looking computed.
+  let _fid = 0;
+  function defsOf(node) { const svg = node.ownerSVGElement || node; return svg.querySelector("defs") || el(svg, "defs", {}); }
+  function blurFilter(node, std) {
+    const id = "kblur" + String(std).replace(".", "_"), defs = defsOf(node);
+    if (!defs.querySelector("#" + id)) { const fl = el(defs, "filter", { id, x: "-30%", y: "-30%", width: "160%", height: "160%" }); el(fl, "feGaussianBlur", { stdDeviation: std }); }
+    return `url(#${id})`;
+  }
+  // Brush line: the path drawn as a filled ribbon whose width swells in the middle and tapers at the ends (open
+  // paths), or breathes gently around a closed path, like an ink pen. o: { w (width in this group's units),
+  // taper (0..1, end width as a fraction of w; 0.35), ink, vary (closed paths: +-fraction; 0.18), seed }.
+  function brush(parent, d, o) {
+    o = o || {};
+    const w = o.w || 8, ink = o.ink || "#141414", taper = o.taper ?? 0.35, vary = o.vary ?? 0.18;
+    const tmp = el(parent, "path", { d, fill: "none" });
+    const L = tmp.getTotalLength(), closed = /z\s*$/i.test(d.trim());
+    const n = Math.max(12, Math.ceil(L / 3)), pts = [];
+    for (let i = 0; i <= n; i++) { const q = tmp.getPointAtLength((L * i) / n); pts.push([q.x, q.y]); }
+    tmp.remove();
+    const ph = (o.seed || 1) * 1.7;
+    const width = (u) => closed ? w * (1 + vary * (0.6 * Math.sin(2 * Math.PI * u * 2 + ph) + 0.4 * Math.sin(2 * Math.PI * u * 3 + ph * 2)))
+      : w * (taper + (1 - taper) * Math.pow(Math.sin(Math.PI * u), 0.6));
+    const left = [], right = [];
+    for (let i = 0; i <= n; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)];
+      let tx = b[0] - a[0], ty = b[1] - a[1]; const m = Math.hypot(tx, ty) || 1; tx /= m; ty /= m;
+      const hw = width(i / n) / 2;
+      left.push([pts[i][0] - ty * hw, pts[i][1] + tx * hw]); right.push([pts[i][0] + ty * hw, pts[i][1] - tx * hw]);
+    }
+    const P = (q) => q[0].toFixed(1) + " " + q[1].toFixed(1);
+    let out;
+    if (closed) out = "M" + left.map(P).join("L") + "Z M" + right.reverse().map(P).join("L") + "Z";
+    else {
+      const r0 = width(0) / 2, r1 = width(1) / 2;
+      out = "M" + left.map(P).join("L") + `A${r1.toFixed(1)} ${r1.toFixed(1)} 0 0 1 ` + P(right[n]) + "L" + right.slice().reverse().map(P).join("L") + `A${r0.toFixed(1)} ${r0.toFixed(1)} 0 0 1 ` + P(left[0]) + "Z";
+    }
+    return el(parent, "path", { d: out, fill: ink, "fill-rule": "evenodd" });
+  }
+  // Cel-shaded fill of a closed path: base colour, a soft shadow crescent on the side away from the light, an
+  // optional highlight and grain. o: { fill, shade, light: [lx, ly] (direction TO the light, default upper left),
+  // depth (shadow width in units), soft (blur), hi: { x, y, rx, ry, o } highlight, grain (0..1) }. Returns the group.
+  function shaded(parent, d, o) {
+    o = o || {};
+    const id = "kclip" + (_fid++), defs = defsOf(parent);
+    el(el(defs, "clipPath", { id }), "path", { d });
+    const g = el(parent, "g", { "clip-path": `url(#${id})` });
+    const [lx, ly] = o.light || [-0.7, -0.7], dep = o.depth ?? 14, soft = o.soft ?? 3;
+    el(g, "path", { d, fill: o.shade || "#cfcfcf" });
+    el(g, "path", { d, fill: o.fill || "#ffffff", transform: `translate(${(lx * dep).toFixed(1)} ${(ly * dep).toFixed(1)})`, filter: blurFilter(parent, soft) });
+    if (o.hi) el(g, "ellipse", { cx: o.hi.x, cy: o.hi.y, rx: o.hi.rx, ry: o.hi.ry, fill: "#ffffff", opacity: o.hi.o ?? 0.55, filter: blurFilter(parent, o.hi.soft ?? 4) });
+    if (o.grain) {
+      const fid = "kgrain", defsG = defsOf(parent);
+      if (!defsG.querySelector("#" + fid)) {
+        const fl = el(defsG, "filter", { id: fid, x: 0, y: 0, width: "100%", height: "100%" });
+        el(fl, "feTurbulence", { type: "fractalNoise", baseFrequency: "0.9", numOctaves: 2, seed: 4, result: "t" });
+        el(fl, "feColorMatrix", { in: "t", type: "matrix", values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 -0.3" });
+      }
+      el(g, "rect", { x: -2000, y: -2000, width: 4000, height: 4000, filter: `url(#${fid})`, opacity: o.grain });
+    }
+    return g;
+  }
+
   root.CharacterKit = { el, rng, ellipseD, joint, setTurn, turn, limb, pose, reach, face, setEyes, eyes, setMouth, mouth,
-    brows, look, blinks, talk, amb, sway, doodleDefs, boil, stepsEase, wordCaptions, screenStrokes };
+    brows, look, blinks, talk, amb, sway, doodleDefs, boil, stepsEase, wordCaptions, screenStrokes, brush, shaded };
 })(typeof window !== "undefined" ? window : globalThis);

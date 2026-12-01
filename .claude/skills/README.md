@@ -24,6 +24,16 @@ follows) and `preview.cjs` (renders frames to look at: `node .claude/skills/char
 The three styles were studied from reference reels (an office video-call skit, a farm street-interview gag, a
 crocodile-and-cat counter scene); the examples use their own drawings, characters and lines.
 
+## Bundled third-party skills (MIT)
+
+- `cartoon-shorts/` from [Matteoikarieth96/cartoon-shorts-skill](https://github.com/Matteoikarieth96/cartoon-shorts-skill):
+  complete code-drawn cartoon shorts (5 styles, voice, music, captions, MP4). Its optional OpenAI voice needs your key.
+- `cartoon-motion/` from [Griff2325/cartoon-motion](https://github.com/Griff2325/cartoon-motion): character design,
+  the finish recipe for code-drawn characters (cel shadow, rim light, tapered brows, grain), rigging and review.
+- `character-body-animation/` from [PuranThapa/character-body-animation-skill](https://github.com/PuranThapa/character-body-animation-skill):
+  natural joints, limbs and body language for code-drawn characters.
+Each folder keeps its licence. The character kit's `K.shaded` / `K.brush` apply their techniques to our styles.
+
 ## Prior art looked at
 
 The kit is written from scratch, but these open projects shaped it:
