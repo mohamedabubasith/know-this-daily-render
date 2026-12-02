@@ -34,6 +34,10 @@ crocodile-and-cat counter scene); the examples use their own drawings, character
   the finish recipe for code-drawn characters (cel shadow, rim light, tapered brows, grain), rigging and review.
 - `character-body-animation/` from [PuranThapa/character-body-animation-skill](https://github.com/PuranThapa/character-body-animation-skill):
   natural joints, limbs and body language for code-drawn characters.
+- `yt-*` (11 skills) from [Jakeschincariol/youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill)
+  (commit a2feb21): YouTube scripts with scored hooks (`/yt-script`), title and thumbnail linting, edit lists, retention,
+  Shorts, chapters, SEO, comments, plans, audits and niche outliers. Standard-library Python tools only, no network.
+  They read a voice profile at `~/.claude/youtube/voice.md` (template: `yt-script/templates/voice.md`).
 Each folder keeps its licence. The character kit's `K.shaded` / `K.brush` apply their techniques to our styles.
 
 ## Prior art looked at
