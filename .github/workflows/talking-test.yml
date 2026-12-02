@@ -24,12 +24,10 @@ jobs:
           path: ~/.cache/huggingface
           key: talking-test-v1
           restore-keys: klein3-int4-ov-v1
-      - name: Two portraits (FLUX.3 Image Klein on this CPU)
-        run: |
-          git clone -q https://github.com/rupeshs/fastsdcpu ~/fastsd && git -C ~/fastsd checkout -q "$FASTSD_REV"
-          uv venv -q --python 3.12 ~/klein-env
-          uv pip install -q --python ~/klein-env "openvino==2026.2.0" "transformers==5.0.0" "numpy==1.26.4" pillow tqdm jinja2 "huggingface_hub>=1.0" hf_xet
-          ~/klein-env/bin/python -I story/talking_portraits.py "$HOME/fastsd" "$PWD/talk-out"
+      - name: The two portraits (made on a GitHub CPU by the first run of this test, kept to save 10 minutes)
+        run: mkdir -p talk-out && cp story/test-assets/portrait-*.png talk-out/
+      - name: System libraries the face finder needs
+        run: sudo apt-get update -qq || true; sudo apt-get install -y -qq --no-install-recommends libegl1 libgles2 libgl1 >/dev/null
       - name: Make them talk (ampixa/talkinghead on this CPU)
         run: |
           uv venv -q --python 3.11 ~/th-env
