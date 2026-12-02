@@ -1,0 +1,21 @@
+name: sample music
+# TEMPORARY (remove after the owner has judged the sample): the background music of the sample story, from shorts/music.py.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  music:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Compose it
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fluidsynth fluid-soundfont-gm ffmpeg >/dev/null
+          uv run -q --with mido==1.3.3 python -m shorts.music kids 30 music.wav 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sample-story-music
+          path: music.wav
+          retention-days: 7
