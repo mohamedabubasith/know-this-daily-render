@@ -928,8 +928,11 @@ GEMINI_MODEL = os.environ.get("SHORTS_GEMINI_IMAGE_MODEL", "gemini-2.5-flash-ima
 GEMINI_LABEL = "Gemini"
 
 
+_gemini_off = threading.Event()  # set once Google says the quota is used up (or the key is refused): no more waiting on it
+
+
 def gemini_key() -> str:
-    return "".join((os.environ.get("GEMINI_API_KEY") or "").split())
+    return "" if _gemini_off.is_set() else "".join((os.environ.get("GEMINI_API_KEY") or "").split())
 
 
 def gemini_draw(prompt: str, refs: list[Path], out: Path) -> bool:
@@ -963,8 +966,12 @@ def gemini_draw(prompt: str, refs: list[Path], out: Path) -> bool:
             print(f"Gemini drew nothing for {out.name}: {why}", flush=True)
             return False
         except urllib.error.HTTPError as e:
-            msg = e.read()[:300].decode(errors="replace")
-            print(f"Gemini failed ({e.code}) for {out.name}: {msg}", flush=True)
+            msg = " ".join(e.read()[:1500].decode(errors="replace").split())
+            print(f"Gemini failed ({e.code}) for {out.name}: {msg[:700]}", flush=True)
+            if e.code in (401, 403) or (e.code == 429 and re.search(r"exceeded your current quota|limit: 0|free_tier", msg)):
+                _gemini_off.set()  # no credits on this key's project, or a bad key: the rest of the run skips Gemini
+                print("Gemini switched off for this run: pictures go to FLUX.2 and the usual sources", flush=True)
+                return False
             if e.code not in (429, 500, 502, 503, 504):
                 return False
         except Exception as e:  # noqa: BLE001 - network: try again
