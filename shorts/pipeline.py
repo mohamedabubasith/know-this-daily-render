@@ -922,6 +922,57 @@ def flux_jobs(film: dict, cache: Path, mine: list[int]) -> list[dict]:
     return jobs
 
 
+# Gemini (Nano Banana, the owner's Google AI Pro credits) draws the cast and the shots first when GEMINI_API_KEY is
+# set: seconds a picture, several references at once. Whatever it cannot draw goes to FLUX.2, then the usual sources.
+GEMINI_MODEL = os.environ.get("SHORTS_GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image")
+GEMINI_LABEL = "Gemini"
+
+
+def gemini_key() -> str:
+    return "".join((os.environ.get("GEMINI_API_KEY") or "").split())
+
+
+def gemini_draw(prompt: str, refs: list[Path], out: Path) -> bool:
+    """One upright 9:16 picture from Gemini, with the reference pictures attached. False when it could not."""
+    key = gemini_key()
+    if not key:
+        return False
+    parts = [{"text": prompt + (" Keep every character exactly as in the attached reference pictures: same face, hair, "
+                                "clothes and colours." if refs else "")}]
+    for r in refs:
+        if r.exists():
+            parts.append({"inline_data": {"mime_type": "image/png", "data": base64.b64encode(r.read_bytes()).decode()}})
+    body = json.dumps({"contents": [{"role": "user", "parts": parts}],
+                       "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "9:16"}}}).encode()
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
+    for attempt in range(3):
+        req = urllib.request.Request(url, data=body, method="POST",
+                                     headers={"Content-Type": "application/json", "x-goog-api-key": key})
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                data = json.loads(r.read())
+            for p in ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts", []):
+                blob = p.get("inlineData") or p.get("inline_data")
+                if blob and blob.get("data"):
+                    tmp = out.with_suffix(".part.png")
+                    tmp.write_bytes(base64.b64decode(blob["data"]))
+                    tmp.replace(out)
+                    out.with_suffix(".src").write_text(GEMINI_LABEL)
+                    return True
+            why = ((data.get("candidates") or [{}])[0].get("finishReason") or str(data.get("promptFeedback") or "no picture"))[:200]
+            print(f"Gemini drew nothing for {out.name}: {why}", flush=True)
+            return False
+        except urllib.error.HTTPError as e:
+            msg = e.read()[:300].decode(errors="replace")
+            print(f"Gemini failed ({e.code}) for {out.name}: {msg}", flush=True)
+            if e.code not in (429, 500, 502, 503, 504):
+                return False
+        except Exception as e:  # noqa: BLE001 - network: try again
+            print(f"Gemini failed for {out.name}: {str(e)[:200]}", flush=True)
+        time.sleep(15 * (attempt + 1))
+    return False
+
+
 def flux_finish(cache: Path) -> int:
     """Each finished FLUX picture as the cached 1152x2048 JPG the film uses (same finish as the other sources)."""
     n = 0
@@ -948,7 +999,8 @@ def pictures(film: dict, assets: Path, cache: Path) -> dict:
             return "animated"
         if flux_on(film) and (cache / f"{flux_key(film, s)}.jpg").exists():
             shutil.copy(cache / f"{flux_key(film, s)}.jpg", assets / f"shot-{i}.jpg")
-            return FLUX_LABEL
+            src = cache / f"{flux_key(film, s)}.src"
+            return src.read_text().strip() if src.exists() else FLUX_LABEL
         prompt = f"{s['image']}. {film['style']}. vertical 9:16 composition, no text, no watermark"
         key = hashlib.sha1(prompt.encode()).hexdigest()[:16]
         cached = cache / f"{key}.jpg"

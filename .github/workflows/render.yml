@@ -248,6 +248,8 @@ jobs:
           echo "HF_HUB_DISABLE_IMPLICIT_TOKEN=1" >> "$GITHUB_ENV"  # a public model: never the owner's Hugging Face account
       - name: Draw the cast (machine 0; the others wait for it)
         if: steps.cast.outputs.cast == '1' && matrix.part == 0
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}  # Gemini first when set (the owner's Google AI Pro credits)
         run: .venv/bin/python part.py cast "job/$JOB_ID"
       - uses: actions/upload-artifact@v4
         if: steps.cast.outputs.cast == '1' && matrix.part == 0
@@ -273,11 +275,15 @@ jobs:
           done
           ls cache/pictures 2>/dev/null || true
       - name: Make the pictures
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: .venv/bin/python part.py pictures ${{ matrix.part }} 3 "job/$JOB_ID"
       - uses: actions/upload-artifact@v4
         with:
           name: pictures-${{ matrix.part }}
-          path: cache/pictures/*.jpg
+          path: |
+            cache/pictures/*.jpg
+            cache/pictures/f2-*.src
           retention-days: 1
           if-no-files-found: ignore
 

@@ -127,6 +127,20 @@ def stretch(k: int, n: int) -> tuple[float, float]:
     return a / FPS, b / FPS
 
 
+def gemini(jobs: list[dict], label: str) -> list[dict]:
+    """Gemini first, when GEMINI_API_KEY is set (seconds a picture, three at a time). Returns the jobs it could not
+    draw, for FLUX.2 and then the usual sources."""
+    if not jobs or not p.gemini_key():
+        return jobs
+    import concurrent.futures
+    t = time.monotonic()
+    with concurrent.futures.ThreadPoolExecutor(3) as pool:
+        done = list(pool.map(lambda j: p.gemini_draw(j["prompt"], [Path(r) for r in j.get("refs", [])], Path(j["out"])), jobs))
+    left = [j for j, ok in zip(jobs, done) if not ok]
+    print(f"Gemini {label}: {len(jobs) - len(left)}/{len(jobs)} pictures in {(time.monotonic() - t) / 60:.1f} min", flush=True)
+    return left
+
+
 def flux(jobs: list[dict], label: str) -> None:
     """FLUX.2-klein on this CPU (shorts/flux2.py in its own venv), when the workflow set it up. A failure only logs:
     the pictures it could not make come from the usual sources."""
@@ -166,7 +180,7 @@ elif kind == "voice":
 elif kind == "cast":
     # Picture machine 0, first: each recurring character once, full body (the other machines wait for these).
     (cache / "pictures").mkdir(parents=True, exist_ok=True)
-    flux(p.cast_jobs(film, cache / "pictures"), "cast")
+    flux(gemini(p.cast_jobs(film, cache / "pictures"), "cast"), "cast")
     print("cast:", [Path(j["out"]).name for j in p.cast_jobs(film, cache / "pictures") if Path(j["out"]).exists()], flush=True)
 
 elif kind == "pictures":
@@ -176,8 +190,9 @@ elif kind == "pictures":
         pics.mkdir(parents=True, exist_ok=True)
         refs = all(Path(j["out"]).exists() for j in p.cast_jobs(film, pics))
         if refs:  # without every character's reference the characters would not match: the usual sources draw instead
-            flux(p.flux_jobs(film, pics, [i for i in range(len(film["shots"])) if i % n == k]), f"shots-{k}")
-            print("FLUX.2 pictures ready:", p.flux_finish(pics), flush=True)
+            # Gemini, then FLUX.2 for what it could not draw; flux_finish makes every finished one the film's JPG
+            flux(gemini(p.flux_jobs(film, pics, [i for i in range(len(film["shots"])) if i % n == k]), f"shots-{k}"), f"shots-{k}")
+            print("character pictures ready:", p.flux_finish(pics), flush=True)
         else:
             print("no cast references: pictures from the usual sources", flush=True)
     # Other runners' shots count as animated here, so every shot keeps its own index and picture seed.
