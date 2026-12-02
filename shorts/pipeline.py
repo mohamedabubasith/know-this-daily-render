@@ -113,10 +113,11 @@ PLAN_SCHEMA = {
 }
 SHOT = {
     "type": "object", "additionalProperties": False,
-    "required": ["kind", "ta", "en", "image", "anim", "framing", "move", "transition", "mood", "overlay"],
+    "required": ["kind", "ta", "en", "image", "cast", "anim", "framing", "move", "transition", "mood", "overlay"],
     "properties": {
         "kind": {"enum": ["photo", "anim"]},
         "ta": {"type": "string"}, "en": {"type": "string"}, "image": {"type": "string"},
+        "cast": {"type": "array", "maxItems": 3, "items": {"type": "string"}},
         "anim": {
             "type": "object", "additionalProperties": False,
             "required": ["type", "title", "variant", "unit", "lat", "lon", "items"],
@@ -144,9 +145,12 @@ THUMB = {  # the thumbnail: its few big words, a supporting line (16:9 only) and
 FILM_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "required": ["thumb", "hook", "title", "description", "hashtags", "tags", "en_title", "en_description", "en_hashtags",
-                 "voice", "style", "for_kids", "shots"],
+                 "voice", "style", "for_kids", "cast", "shots"],
     "properties": {
         "for_kids": {"type": "boolean"},
+        "cast": {"type": "array", "maxItems": 3, "items": {  # recurring characters: drawn once, kept the same in every picture
+            "type": "object", "additionalProperties": False, "required": ["name", "look"],
+            "properties": {"name": {"type": "string"}, "look": {"type": "string"}}}},
         "hook": {"type": "string"}, "title": {"type": "string"}, "description": {"type": "string"},
         "hashtags": {"type": "array", "items": {"type": "string"}},
         "en_title": {"type": "string"}, "en_description": {"type": "string"},
@@ -655,6 +659,16 @@ def speakable(ta: str) -> str:
 
 def clean_film(film: dict) -> dict:
     """Guard the engine against small slips in Claude's JSON."""
+    if "cast" in film:
+        cast, seen = [], set()
+        for c in film.get("cast") or []:
+            name, look = str(c.get("name", "")).strip()[:30], " ".join(str(c.get("look", "")).split())[:400]
+            if name and look and name.lower() not in seen:
+                seen.add(name.lower())
+                cast.append({"name": name, "look": look})
+        film["cast"] = cast[:3]
+        for s in film.get("shots", []):
+            s["cast"] = [n for n in dict.fromkeys(str(x).strip() for x in s.get("cast") or []) if n.lower() in seen]
     tags = [h if h.startswith("#") else f"#{h}" for h in film.get("hashtags", [])]
     musts = ["#shorts", "#kidsstory", "#storiesforkids", "#knowthisdaily"] if film.get("for_kids") else \
         ["#shorts", "#tamil", "#knowthisdaily"]
@@ -856,6 +870,72 @@ def picture(prompt: str, seed: int, dest: Path, spent: set) -> str:
     raise StepError("no picture from any source: " + " | ".join(f"{k}: {v}" for k, v in errors.items()))
 
 
+# A film with a cast (its recurring characters) is drawn with FLUX.2-klein-4B on the picture machines' CPUs
+# (shorts/flux2.py): each character once as a full-body reference, then every shot with those references, so a
+# character looks the same in every picture. Those pictures land in the cache under flux_key; anything missing there
+# comes from the usual sources below, so a FLUX failure never stops a film.
+FLUX_LABEL = "FLUX.2 (CPU)"
+
+
+def _sha(text: str, n: int = 16) -> str:
+    return hashlib.sha1(text.encode()).hexdigest()[:n]
+
+
+def flux_on(film: dict) -> bool:
+    return bool(film.get("cast")) and film.get("format") in ("story", "facts", None, "")
+
+
+def cast_ref(film: dict, c: dict, cache: Path) -> Path:
+    return cache / f"cast-{_sha(f'{c['name']}|{c['look']}|{film.get('style', '')}', 12)}.png"
+
+
+def cast_jobs(film: dict, cache: Path) -> list[dict]:
+    """flux2.py jobs: each character once, full body on a plain background (the reference every shot uses)."""
+    return [{"out": str(cast_ref(film, c, cache)), "seed": 7 + i,
+             "prompt": f"Character reference on a plain cream background: {c['name']}, {c['look']}. One full-body front view, "
+                       f"neutral standing pose, the whole figure from head to feet, one character only. Upright picture. "
+                       f"{film.get('style', '')}"} for i, c in enumerate(film.get("cast") or [])]
+
+
+def flux_prompt(film: dict, s: dict) -> tuple[str, list[dict]]:
+    who = [c for c in film.get("cast") or [] if c["name"] in (s.get("cast") or [])]
+    looks = " ".join(f"{c['name']}: {c['look']}." for c in who)
+    same = " The same characters as in the reference pictures." if who else ""
+    return f"{s['image']}. {looks}{same} {film.get('style', '')}. Upright picture, no text, no watermark", who
+
+
+def flux_key(film: dict, s: dict) -> str:
+    prompt, who = flux_prompt(film, s)
+    return "f2-" + _sha(f"flux2|{prompt}|" + "|".join(cast_ref(film, c, Path()).name for c in who))
+
+
+def flux_jobs(film: dict, cache: Path, mine: list[int]) -> list[dict]:
+    """flux2.py jobs for these shots (PNG beside the cache; flux_finish turns each into the cached JPG)."""
+    jobs = []
+    for i in mine:
+        s = film["shots"][i]
+        if s.get("kind") in ("anim", "scene") or (cache / f"{flux_key(film, s)}.jpg").exists():
+            continue
+        prompt, who = flux_prompt(film, s)
+        jobs.append({"out": str(cache / f"{flux_key(film, s)}.png"), "prompt": prompt, "seed": 1000 + i * 97,
+                     "refs": [str(cast_ref(film, c, cache)) for c in who]})
+    return jobs
+
+
+def flux_finish(cache: Path) -> int:
+    """Each finished FLUX picture as the cached 1152x2048 JPG the film uses (same finish as the other sources)."""
+    n = 0
+    for png in cache.glob("f2-*.png"):
+        if png.name.endswith(".part.png"):
+            continue
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(png), "-vf",
+             "scale=1152:2048:force_original_aspect_ratio=increase:flags=lanczos,crop=1152:2048,eq=contrast=1.04:saturation=1.06,"
+             "unsharp=5:5:0.3", "-q:v", "3", str(png.with_suffix(".jpg"))], "picture")
+        png.unlink()
+        n += 1
+    return n
+
+
 def pictures(film: dict, assets: Path, cache: Path) -> dict:
     """A picture per shot, reused from the cache when the prompt did not change."""
     cache.mkdir(parents=True, exist_ok=True)
@@ -866,6 +946,9 @@ def pictures(film: dict, assets: Path, cache: Path) -> dict:
         i, s = i_shot
         if s.get("kind") in ("anim", "scene"):
             return "animated"
+        if flux_on(film) and (cache / f"{flux_key(film, s)}.jpg").exists():
+            shutil.copy(cache / f"{flux_key(film, s)}.jpg", assets / f"shot-{i}.jpg")
+            return FLUX_LABEL
         prompt = f"{s['image']}. {film['style']}. vertical 9:16 composition, no text, no watermark"
         key = hashlib.sha1(prompt.encode()).hexdigest()[:16]
         cached = cache / f"{key}.jpg"

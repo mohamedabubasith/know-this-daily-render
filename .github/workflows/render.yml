@@ -176,7 +176,9 @@ jobs:
 
   pictures:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120  # a film with a cast draws on this CPU (FLUX.2-klein: about 1.5 to 3 minutes a picture)
+    env:
+      FASTSD_REV: 10ed947f16cd35479a1d202be4e1309e243fd767
     strategy:
       matrix:
         part: [0, 1, 2]
@@ -200,6 +202,7 @@ jobs:
           enable-cache: true
           prune-cache: false  # keep the downloaded wheels (PyTorch and friends) for the next run
           cache-dependency-glob: "requirements*.lock"
+          cache-suffix: pictures-flux2  # keeps the FLUX.2 venv's wheels too
       - name: Python packages and token
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -223,6 +226,52 @@ jobs:
           done
           test -f film-in/film.json
           echo "FILM_GZ_B64=$(gzip -c film-in/film.json | base64 -w0)" >> "$GITHUB_ENV"
+      - name: Does the film have a cast? (recurring characters, drawn with FLUX.2-klein on this CPU)
+        id: cast
+        run: echo "cast=$(python3 -c "import json; f=json.load(open('film-in/film.json')); print(1 if f.get('cast') and f.get('format') in ('story','facts',None,'') else 0)")" >> "$GITHUB_OUTPUT"
+      - name: FLUX.2-klein model cache (4.6 GB, downloaded once)
+        if: steps.cast.outputs.cast == '1'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: klein-4b-int4-ov-v1
+      - name: FLUX.2-klein (FLUX.2-klein-4B int4 OpenVINO, Apache-2.0; FastSD CPU pipeline, MIT)
+        if: steps.cast.outputs.cast == '1'
+        continue-on-error: true  # without it the film still gets its pictures from the usual sources
+        run: |
+          git clone -q https://github.com/rupeshs/fastsdcpu ~/fastsd && git -C ~/fastsd checkout -q "$FASTSD_REV"
+          uv venv -q --python 3.12 ~/klein-env
+          uv pip install -q --python ~/klein-env "torch==2.8.0" --index-url https://download.pytorch.org/whl/cpu
+          uv pip install -q --python ~/klein-env "diffusers==0.37.0" "optimum-intel==2.0.0" "transformers==5.0.0" "openvino==2026.2.0" "accelerate==1.14.0" "numpy==1.26.4" pillow "huggingface_hub>=1.0" hf_xet
+          echo "SHORTS_FLUX2_PY=$HOME/klein-env/bin/python" >> "$GITHUB_ENV"
+          echo "SHORTS_FASTSD=$HOME/fastsd" >> "$GITHUB_ENV"
+          echo "HF_HUB_DISABLE_IMPLICIT_TOKEN=1" >> "$GITHUB_ENV"  # a public model: never the owner's Hugging Face account
+      - name: Draw the cast (machine 0; the others wait for it)
+        if: steps.cast.outputs.cast == '1' && matrix.part == 0
+        run: .venv/bin/python part.py cast "job/$JOB_ID"
+      - uses: actions/upload-artifact@v4
+        if: steps.cast.outputs.cast == '1' && matrix.part == 0
+        with:
+          name: cast
+          path: cache/pictures/cast-*.png
+          retention-days: 1
+          if-no-files-found: warn
+      - name: Wait for the cast
+        if: steps.cast.outputs.cast == '1' && matrix.part != 0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # up to 25 minutes; without it this machine's pictures come from the usual sources
+          for i in $(seq 1 300); do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=cast" -q '.total_count' | grep -qx 1; then
+              gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n cast -D cache/pictures && break
+            fi
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" -q '.jobs[] | select(.name == "pictures (0)") | .conclusion' | grep -qE 'failure|cancelled|success'; then
+              echo "machine 0 ended without the cast"; break
+            fi
+            sleep 5
+          done
+          ls cache/pictures 2>/dev/null || true
       - name: Make the pictures
         run: .venv/bin/python part.py pictures ${{ matrix.part }} 3 "job/$JOB_ID"
       - uses: actions/upload-artifact@v4

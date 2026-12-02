@@ -18,6 +18,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -126,6 +127,18 @@ def stretch(k: int, n: int) -> tuple[float, float]:
     return a / FPS, b / FPS
 
 
+def flux(jobs: list[dict], label: str) -> None:
+    """FLUX.2-klein on this CPU (shorts/flux2.py in its own venv), when the workflow set it up. A failure only logs:
+    the pictures it could not make come from the usual sources."""
+    py, src = os.environ.get("SHORTS_FLUX2_PY"), os.environ.get("SHORTS_FASTSD")
+    if not jobs or not py or not src:
+        return
+    (work / f"{label}.json").write_text(json.dumps(jobs, ensure_ascii=False))
+    t = time.monotonic()
+    r = subprocess.run([py, "-I", str(Path(__file__).parent / "shorts" / "flux2.py"), src, str(work / f"{label}.json")])
+    print(f"FLUX.2 {label}: {len(jobs)} pictures in {(time.monotonic() - t) / 60:.1f} min" + (" (some failed)" if r.returncode else ""), flush=True)
+
+
 if kind == "mine":
     print(1 if not EN and share(int(sys.argv[2]), int(sys.argv[3])) else 0)
 
@@ -150,8 +163,23 @@ elif kind == "voice":
     if missing:
         sys.exit(f"voice pieces missing: {missing[:3]}")
 
+elif kind == "cast":
+    # Picture machine 0, first: each recurring character once, full body (the other machines wait for these).
+    (cache / "pictures").mkdir(parents=True, exist_ok=True)
+    flux(p.cast_jobs(film, cache / "pictures"), "cast")
+    print("cast:", [Path(j["out"]).name for j in p.cast_jobs(film, cache / "pictures") if Path(j["out"]).exists()], flush=True)
+
 elif kind == "pictures":
     k, n = int(sys.argv[2]), int(sys.argv[3])
+    if p.flux_on(film):
+        pics = cache / "pictures"
+        pics.mkdir(parents=True, exist_ok=True)
+        refs = all(Path(j["out"]).exists() for j in p.cast_jobs(film, pics))
+        if refs:  # without every character's reference the characters would not match: the usual sources draw instead
+            flux(p.flux_jobs(film, pics, [i for i in range(len(film["shots"])) if i % n == k]), f"shots-{k}")
+            print("FLUX.2 pictures ready:", p.flux_finish(pics), flush=True)
+        else:
+            print("no cast references: pictures from the usual sources", flush=True)
     # Other runners' shots count as animated here, so every shot keeps its own index and picture seed.
     shots = [s if i % n == k else {**s, "kind": "anim"} for i, s in enumerate(film["shots"])]
     try:

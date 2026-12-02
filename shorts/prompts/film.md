@@ -30,6 +30,14 @@ Pictures (field `image`): a vivid English prompt for a photoreal cinematic film 
 - No text, letters, numbers, logos, flags of real brands, or watermarks in the picture.
 - No real, identifiable famous people: show them from behind, in silhouette, or as their tools, places, and objects.
 - Nothing gory, sexual, or frightening for children.
+Cast (field `cast`): the recurring characters, people or animals who appear in two or more shots (at most 3). Each
+has a short English `name` (e.g. "Meenu", "Raju the elephant") and a `look`: one sentence that fixes how they look,
+always the same: age or species, build, face, hair or fur, clothes and colours (e.g. "a 9-year-old Tamil girl with two
+short braids tied with yellow ribbons, big dark eyes, a mustard-yellow shirt, a long teal skirt and a red school
+backpack"). Each character is drawn once from this sentence and every picture keeps them the same, so never change it.
+A story always has a cast; a fact film with no recurring person or animal has `cast` []. Each shot's `cast` lists the
+names of the cast members visible in that picture ([] for none). In that shot's `image` call them by name and describe
+only what they do, where, the camera and the light: their look is added for you. At most two cast members in one shot.
 `style`: one shared look appended to every prompt, e.g. "cinematic film still, anamorphic lens, dramatic volumetric light, rich colour grade, shallow depth of field, ultra detailed, 35mm film grain".
 
 Children's films (the plan has for_kids true): set `for_kids` true. A children's fact film follows the rules below with
