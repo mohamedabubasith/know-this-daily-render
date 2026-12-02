@@ -1,0 +1,24 @@
+name: gemini check
+# TEMPORARY (remove after the check): one Gemini picture with the GEMINI_API_KEY secret. Prints results, never the key.
+on:
+  push:
+    branches: [claude/affectionate-archimedes-7ancq5]
+    paths: [.github/workflows/gemini-check.yml, story/gemini_check.py]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: "requirements*.lock"
+      - name: Check
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          uv venv -q --python 3.13 .venv && uv pip install -q --python .venv -r requirements.lock
+          .venv/bin/python story/gemini_check.py
