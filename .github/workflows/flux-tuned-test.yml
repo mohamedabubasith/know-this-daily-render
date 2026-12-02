@@ -1,6 +1,6 @@
 name: flux tuned test
 # TEMPORARY (remove after the owner has seen the result): FLUX.2-klein speed settings on one GitHub CPU, with the cast
-# and script of the test story render (run 46933190237). Runs when these files are pushed to the working branch.
+# and script of the test story render (run 46933190237); started once that render finished. Runs when these files are pushed to the working branch.
 on:
   push:
     branches: [claude/affectionate-archimedes-7ancq5]
