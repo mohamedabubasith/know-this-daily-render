@@ -24,7 +24,7 @@ jobs:
           key: klein-4b-int4-ov-v1
       - name: Make the pictures
         run: |
-          nproc; free -g | head -2; df -h / | tail -1
+          nproc; lscpu | grep -E 'Model name|Flags' | cut -c1-2000 | grep -oE 'Model name.*|avx512[a-z_0-9]*|avx_vnni|amx[a-z_0-9]*' | sort -u | tr '\n' ' '; echo; free -g | head -3; df -h / | tail -1
           git clone -q https://github.com/rupeshs/fastsdcpu ~/fastsd && git -C ~/fastsd checkout -q "$FASTSD_REV"
           uv venv -q --python 3.12 ~/klein-env
           uv pip install -q --python ~/klein-env "torch==2.8.0" --index-url https://download.pytorch.org/whl/cpu

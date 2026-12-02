@@ -31,28 +31,19 @@ SHEET = (f"Character reference sheet on a plain cream background: {GIRL}. Three 
          f"side view, back view, same girl, same clothes, neutral standing pose. {STYLE}.")
 BEACH = (f"{GIRL}, the same girl as in the reference sheet, walking along a beach towards an ancient stone temple at sunrise, "
          f"seen from behind and a little to the side, footprints in wet sand. One girl only, upright picture. {STYLE}.")
-from PIL import Image
-
-
-def upright_canvas(img):
-    """The wide sheet on an upright cream canvas, so a reference of the wanted shape goes in."""
-    c = Image.new("RGB", (576, 1024), (250, 244, 225))
-    c.paste(img.resize((576, 324)), (0, 350))
-    return c
-
-
-def shape(h, w):
-    pipe.reshape(batch_size=1, height=h, width=w, num_images_per_prompt=1)
-    pipe.compile()
-
-
-# (name, picture arguments, reference picture or None, what to do before it)
+FACE = (f"Close-up of the face of {GIRL}, the same girl as in the reference picture, looking up in wonder with her mouth a "
+        f"little open, carved stone wall behind her, soft morning light. One girl only, upright picture. {STYLE}.")
+# Third run. The second one showed: the model keeps the shape of its first picture (upright asked first gives 576 x 1024),
+# and setting another shape by hand needs more memory than the machine has (the process was killed). So every picture
+# here is upright, and the character reference is an upright one too.
+# (name, picture arguments, reference picture or None, nothing)
 JOBS = [
-    ("1-upright-first", dict(prompt=TEMPLE, width=576, height=1024), None, None),  # is the first shape the one that sticks?
-    ("2-sheet-wide", dict(prompt=SHEET, width=1024, height=576), None, None),  # does a second, different shape work?
-    ("3-upright-after-reshape", dict(prompt=TEMPLE, width=576, height=1024), None, lambda: shape(1024, 576)),
-    ("4-shot-upright-wide-ref", dict(prompt=BEACH, width=576, height=1024), "sheet", lambda: shape(1024, 576)),
-    ("5-shot-upright-canvas-ref", dict(prompt=BEACH, width=576, height=1024), "canvas", lambda: shape(1024, 576)),
+    ("1-temple", dict(prompt=TEMPLE, width=576, height=1024), None, None),
+    ("2-girl", dict(prompt=f"Character reference on a plain cream background: {GIRL}. One full-body front view, neutral "
+                           f"standing pose, whole figure in the picture from head to feet. Upright picture. {STYLE}.",
+                    width=576, height=1024), None, None),
+    ("3-shot-beach", dict(prompt=BEACH, width=576, height=1024), "girl", None),
+    ("4-shot-face", dict(prompt=FACE, width=576, height=1024), "girl", None),
 ]
 made = {}
 for i, (name, args, ref, before) in enumerate(JOBS):
@@ -62,10 +53,9 @@ for i, (name, args, ref, before) in enumerate(JOBS):
             before()
         extra = {}
         if ref:
-            sheet = made.get("2-sheet-wide")
-            if sheet is None:
-                raise RuntimeError("the sheet was not made")
-            extra = {"image": [sheet if ref == "sheet" else upright_canvas(sheet)]}
+            if "2-girl" not in made:
+                raise RuntimeError("the reference picture was not made")
+            extra = {"image": [made["2-girl"]]}
         img = pipe(num_inference_steps=4, guidance_scale=1.0, num_images_per_prompt=1,
                    generator=torch.Generator().manual_seed(100 + i), **args, **extra).images[0]
         img.save(out / f"{name}.png")
