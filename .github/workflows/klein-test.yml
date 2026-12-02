@@ -27,7 +27,7 @@ jobs:
           nproc; free -g | head -2; df -h / | tail -1
           git clone -q https://github.com/rupeshs/fastsdcpu ~/fastsd && git -C ~/fastsd checkout -q "$FASTSD_REV"
           uv venv -q --python 3.12 ~/klein-env
-          uv pip install -q --python ~/klein-env "openvino==2026.2.0" "transformers==5.0.0" "numpy==1.26.4" pillow tqdm "huggingface_hub>=1.0" hf_xet
+          uv pip install -q --python ~/klein-env "openvino==2026.2.0" "transformers==5.0.0" "numpy==1.26.4" pillow tqdm jinja2 "huggingface_hub>=1.0" hf_xet
           ~/klein-env/bin/python -I story/klein_cpu_test.py "$HOME/fastsd" "$PWD/klein-out"
       - uses: actions/upload-artifact@v4
         if: always()
