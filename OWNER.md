@@ -20,7 +20,9 @@ Track subscribers, views per video, watch time and follows every week, and steer
 ## How the channel runs (Dec 2026)
 
 - n8n (n8n.basivo.in) "Know This Daily: studio": 3 videos a day (9:00, 13:30, 19:00 IST): plan → video → YouTube upload → Instagram post.
-  Go to 4 a day only once a quality check before upload exists.
+  Quality check (qa.py, end of render.yml join job): Claude reviews frames + sound + script and answers the studio:
+  upload, one re-edit with a fix it chooses (format, look, pictures, words, language, music), or hold back.
+  Go to 4 a day once the check has proven itself for a week.
   Each step goes ahead on its own after 15 minutes unless Abu taps to edit or reject.
 - This repo: brain.py and shorts/prompts/ write the plans and scripts (Claude on GitHub Actions); render.py makes video.
 - Comments, near real time: n8n "KTD comments: watch" checks every 5 min and starts .github/workflows/comments.yml
