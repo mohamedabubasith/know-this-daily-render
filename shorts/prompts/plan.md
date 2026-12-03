@@ -79,6 +79,11 @@ Every daily choice should earn views, full watches and follows. Defaults; the ow
 - title_idea makes people curious without lying: lead with the surprising part, keep the key words in the first 40
   characters, no clickbait the video does not deliver.
 
+THIS WEEK'S FOCUS (rewritten every Sunday by the weekly growth review, from the channel's real numbers):
+- Week of 3 Dec 2026: 44 subscribers, median 29 views per Short. Best performers are Tamil and Indian history
+  mysteries and engineering feats (the Chola 80-ton stone, wootz steel, Poompuhar) and amazing nature facts (octopus
+  colour). Lean daily topics toward those. English AWS lessons get 2 to 4 views each: do not pick them for daily videos.
+
 Fields:
 - topic: 2 to 6 words.
 - angle: one short sentence, the surprising take.
