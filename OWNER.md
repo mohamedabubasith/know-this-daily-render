@@ -19,7 +19,10 @@ Track subscribers, views per video, watch time and follows every week, and steer
 
 ## How the channel runs (Dec 2026)
 
-- n8n (n8n.basivo.in) "Know This Daily: studio": 3 videos a day (9:00, 13:30, 19:00 IST): plan → video → YouTube upload → Instagram post.
+- Claude scheduled task "Know This Daily: make and supervise videos" (9:02, 13:02, 19:02 IST) starts n8n
+  "Know This Daily: studio", watches the GitHub render, fixes code bugs and restarts, then reports. n8n's own timer is
+  parked (cron Feb 29 on a Monday) so it never double-starts; n8n still runs the pipeline and the Telegram bot.
+  Pipeline: plan → video → YouTube upload → Instagram post.
   Quality check (qa.py, end of render.yml join job): Claude reviews frames + sound + script and answers the studio:
   upload, one re-edit with a fix it chooses (format, look, pictures, words, language, music), or hold back.
   Go to 4 a day once the check has proven itself for a week.
