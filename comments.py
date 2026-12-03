@@ -21,7 +21,7 @@ from pathlib import Path
 
 from shorts import pipeline as p
 
-RECEIVE = "https://n8n.basivo.in/webhook/1241bb0a-a400-4513-8fa4-5bf57b268109/ktd-comments-in-4b9e1c7a5d2f8e30"
+RECEIVE = "https://n8n.basivo.in/webhook/ktd-comments-in-4b9e1c7a5d2f8e30"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 SYSTEM = """You answer comments for the channel "Know This Daily" (YouTube @TheKnowThisDaily, Instagram
