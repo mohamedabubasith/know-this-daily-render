@@ -1,0 +1,143 @@
+"""Claude answers new comments on Know This Daily, minutes after they arrive.
+
+The n8n workflow "KTD comments: watch" checks YouTube and Instagram every 5 minutes. When it finds new comments it
+starts .github/workflows/comments.yml with them (base64 JSON in COMMENTS_B64). This script asks Claude what to do with
+each one, sends the decisions back to n8n (which posts the replies and tells Abu on Telegram) and writes the report to
+reports/<date>-comments.md, which the workflow commits.
+
+  python comments.py            reads COMMENTS_B64 and STUDIO_URL from the environment
+"""
+from __future__ import annotations
+
+import base64
+import html
+import json
+import os
+import re
+import sys
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from shorts import pipeline as p
+
+RECEIVE = "https://n8n.basivo.in/webhook/1241bb0a-a400-4513-8fa4-5bf57b268109/ktd-comments-in-4b9e1c7a5d2f8e30"
+IST = timezone(timedelta(hours=5, minutes=30))
+
+SYSTEM = """You answer comments for the channel "Know This Daily" (YouTube @TheKnowThisDaily, Instagram
+@theknowthisdaily): short Tamil-narrated facts videos about history, science, engines and technology. You run the
+channel for its owner and the goal is a loyal, growing audience.
+
+For every comment choose one action:
+- "reply": praise, thanks, simple questions, topic requests, friendly remarks. Write the reply in the commenter's
+  language (Tamil script if they wrote Tamil, English if English, Tanglish if Tanglish). One or two short sentences,
+  warm and natural, no hashtags, no links, at most one emoji, never the same wording twice. Answer a factual question
+  only with facts you are sure of; if unsure, say the team will check. For a topic request, thank them and say it is
+  noted for a future video. Never invent numbers, sources or promises, never argue, never say you are an AI unless asked.
+- "flag": corrections or claims the video was wrong, criticism, religious, caste or political arguments, complaints,
+  business or collab offers, anything about money, anything you are unsure how to answer. These go to the owner.
+- "skip": spam, scams, links, bots, gibberish, abuse, or comments that need no answer.
+
+For every comment also give: reason (one short line), english (the comment in English if it is not English, else ""),
+and for "flag" a suggested reply the owner could approve (in "reply"). Return one decision per comment."""
+
+SCHEMA = {
+    "type": "object", "additionalProperties": False, "required": ["decisions"],
+    "properties": {"decisions": {"type": "array", "items": {
+        "type": "object", "additionalProperties": False,
+        "required": ["comment_id", "action", "reply", "reason", "english"],
+        "properties": {"comment_id": {"type": "string"}, "action": {"enum": ["reply", "flag", "skip"]},
+                       "reply": {"type": "string"}, "reason": {"type": "string"}, "english": {"type": "string"}}}}},
+}
+
+
+def load_comments() -> list[dict]:
+    raw = os.environ.get("COMMENTS_B64", "")
+    data = json.loads(base64.b64decode(raw).decode("utf-8")) if raw else []
+    return [c for c in data if isinstance(c, dict) and c.get("comment_id")][:40]
+
+
+def decide(comments: list[dict]) -> list[dict]:
+    lines = [f"- comment_id: {c['comment_id']}\n  platform: {c.get('platform', '')}\n  video: {c.get('video_caption') or c.get('video', '')}\n"
+             f"  author: {c.get('author', '')}\n  comment: {c.get('comment', '')}" for c in comments]
+    data, _ = p.claude_json(SYSTEM, "New comments:\n" + "\n".join(lines), SCHEMA, "comments", p.MODEL, think=False)
+    by_id = {d["comment_id"]: d for d in data.get("decisions", [])}
+    out = []
+    for c in comments:  # every comment gets a decision, so none is left hanging
+        d = by_id.get(c["comment_id"]) or {"comment_id": c["comment_id"], "action": "flag", "reply": "",
+                                           "reason": "Claude gave no answer for this one", "english": ""}
+        out.append(d)
+    return out
+
+
+def failed(comments: list[dict], why: str) -> list[dict]:
+    return [{"comment_id": c["comment_id"], "action": "flag", "reply": "", "reason": f"not answered: {why}"[:300], "english": ""}
+            for c in comments]
+
+
+def report(comments: list[dict], decisions: list[dict]) -> tuple[str, str, str]:
+    """(markdown for the repo, Telegram HTML or "" when there is nothing worth a message, report path)."""
+    now = datetime.now(IST)
+    by_id = {c["comment_id"]: c for c in comments}
+    groups = {"flag": [], "reply": [], "skip": []}
+    for d in decisions:
+        groups[d["action"]].append((by_id[d["comment_id"]], d))
+    md = [f"## {now:%d %b, %I:%M %p} IST: {len(comments)} new, {len(groups['flag'])} need you", ""]
+    tg = [f"<b>💬 {len(comments)} new comment{'s' if len(comments) != 1 else ''}</b>"]
+    if groups["flag"]:
+        md += [f"### Needs you ({len(groups['flag'])})", ""]
+        tg += ["", f"<b>Needs you ({len(groups['flag'])})</b>"]
+        for c, d in groups["flag"]:
+            eng = f" (English: {d['english']})" if d["english"] else ""
+            md += [f"- **{c.get('platform')}, {c.get('author')}** on {c.get('video')}: \"{c.get('comment')}\"{eng}",
+                   f"  - Why: {d['reason']}", f"  - Suggested reply: {d['reply'] or '-'}"]
+            tg += [f"• {html.escape(c.get('author', ''))} ({c.get('platform')}): {html.escape(c.get('comment', ''))[:300]}"
+                   + (f"\n  <i>{html.escape(d['english'])[:300]}</i>" if d["english"] else ""),
+                   f"  Why: {html.escape(d['reason'])}", f"  Suggested: {html.escape(d['reply'] or '-')}",
+                   f"  {c.get('video', '')}"]
+        tg += ["", "Tell Claude \"post it\" to send a suggested reply."]
+    if groups["reply"]:
+        md += ["", f"### Replied automatically ({len(groups['reply'])})", ""]
+        tg += ["", f"<b>Replied ({len(groups['reply'])})</b>"]
+        for c, d in groups["reply"]:
+            md += [f"- **{c.get('platform')}, {c.get('author')}**: \"{c.get('comment')}\" → \"{d['reply']}\""]
+            tg += [f"• {html.escape(c.get('author', ''))}: {html.escape(d['reply'])[:200]}"]
+    if groups["skip"]:
+        md += ["", f"### Skipped ({len(groups['skip'])})", ""]
+        md += [f"- {c.get('platform')}, {c.get('author')}: {d['reason']}" for c, d in groups["skip"]]
+    path = f"reports/{now:%Y-%m-%d}-comments.md"
+    text = "\n".join(tg) if (groups["flag"] or groups["reply"]) else ""
+    return "\n".join(md) + "\n", text, path
+
+
+def send(decisions: list[dict], telegram: str) -> None:
+    key = re.search(r"ktd-studio-[0-9a-f]+", os.environ.get("STUDIO_URL", ""))
+    if not key:
+        raise SystemExit("STUDIO_URL is missing, so the decisions cannot be sent")
+    body = json.dumps({"decisions": decisions, "telegram": telegram}, ensure_ascii=False).encode()
+    req = urllib.request.Request(RECEIVE, data=body, method="POST", headers={
+        "Content-Type": "application/json", "User-Agent": "know-this-daily-runner", "X-KTD-Key": key.group(0)})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        r.read()
+
+
+def main() -> None:
+    comments = load_comments()
+    if not comments:
+        print("no comments")
+        return
+    try:
+        decisions = decide(comments)
+    except Exception as e:  # noqa: BLE001 - Claude down: hand every comment to the owner instead of dropping it
+        print(f"Claude failed: {e}", file=sys.stderr)
+        decisions = failed(comments, "Claude was unavailable")
+    md, telegram, path = report(comments, decisions)
+    send(decisions, telegram)
+    f = Path(path)
+    f.parent.mkdir(exist_ok=True)
+    f.write_text((f.read_text() + "\n---\n\n" if f.exists() else f"# Comments, {path[8:18]}\n\n") + md)
+    print(f"{len(decisions)} decisions sent; report {path}")
+
+
+if __name__ == "__main__":
+    main()

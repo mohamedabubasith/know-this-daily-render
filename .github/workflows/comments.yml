@@ -1,0 +1,46 @@
+name: comments
+run-name: "comments"
+
+# Started by the n8n workflow "KTD comments: watch" within 5 minutes of a new YouTube or Instagram comment.
+# Claude decides on each comment; n8n posts the replies and tells Abu on Telegram; the report is committed here.
+on:
+  workflow_dispatch:
+    inputs:
+      data:
+        description: "New comments, base64 JSON (they are public comments)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: comments
+  cancel-in-progress: false
+
+jobs:
+  answer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-claude-${{ runner.os }}
+      - name: Claude Code
+        run: npm install -g @anthropic-ai/claude-code >/dev/null 2>&1
+      - name: Answer
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          STUDIO_URL: ${{ secrets.STUDIO_URL }}
+          COMMENTS_B64: ${{ inputs.data }}
+        run: python3 comments.py
+      - name: Save the report
+        run: |
+          git config user.name "Claude"
+          git config user.email "noreply@anthropic.com"
+          git add reports
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Comments report $(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M') IST"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
