@@ -41,6 +41,16 @@ Format (field `format`), how it is made; pick the one that tells it best:
   turning point, sport, everyday life, fables and "what happened when" stories that need characters more than diagrams.
 If the owner names a format ("make it an explainer", "with pictures", "make it a cartoon"), use it.
 
+Look (field `look`), how a "facts" video with pictures is dressed. Pick the one that suits the topic, and vary it so
+the channel does not look the same every day:
+- "punch": the picture fills the screen, giant bold titles, big yellow captions. Best for mysteries, shocking facts,
+  records, dramatic history and anything that must stop the scroll.
+- "editorial": cream paper page, the picture in a framed card, serif titles. Best for culture, literature, calm
+  history, inspiring lives and thoughtful topics.
+- "blueprint": dark technical grid, labels and wired diagrams. Best for engines, machines, engineering feats, how
+  things are built.
+For explainer, story and cartoon formats the look is not used: return "editorial". If the owner names a style, use it.
+
 Subtitles (field `subtitles`), the language of the words shown on screen (the voice is always Tamil):
 - "ta": Tamil subtitles in Tamil script. Use it when the owner asks for Tamil text, and whenever the audience is
   people who may not read English (beginners with little schooling, village audiences, elders, small children).

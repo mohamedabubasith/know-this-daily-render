@@ -97,9 +97,10 @@ YT_CATEGORY = {"education": "27", "entertainment": "24", "kids": "1", "inspirati
 PLAN_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "required": ["understood", "topic", "category", "format", "subtitles", "for_kids", "audience", "notes", "series", "part",
-                 "angle", "hook", "points", "title_idea", "why"],
+                 "angle", "hook", "points", "title_idea", "why", "look"],
     "properties": {
         "understood": {"type": "string"},
+        "look": {"enum": LOOKS},
         "category": {"enum": CATEGORIES},
         "format": {"enum": FORMATS},
         "subtitles": {"enum": ["ta", "en"]},
