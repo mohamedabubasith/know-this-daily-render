@@ -1383,7 +1383,9 @@ def make_english(film: dict, job: Path, log=print) -> dict:
 # ---------------------------------------------------------------- timing and assembly
 
 def split_words(text: str, limit: int = 6) -> list[str]:
-    words = text.split()
+    words = (text or "").split()
+    if not words:  # a line with no words (an empty caption) has no subtitle chunks
+        return []
     n = max(1, round(len(words) / limit + 0.49))
     size = -(-len(words) // n)
     return [" ".join(words[i:i + size]) for i in range(0, len(words), size)]
