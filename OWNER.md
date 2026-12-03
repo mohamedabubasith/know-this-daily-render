@@ -19,7 +19,8 @@ Track subscribers, views per video, watch time and follows every week, and steer
 
 ## How the channel runs (Dec 2026)
 
-- n8n (n8n.basivo.in) "Know This Daily: studio": daily 9 AM IST plan → video → YouTube upload → Instagram post.
+- n8n (n8n.basivo.in) "Know This Daily: studio": 3 videos a day (9:00, 13:30, 19:00 IST): plan → video → YouTube upload → Instagram post.
+  Go to 4 a day only once a quality check before upload exists.
   Each step goes ahead on its own after 15 minutes unless Abu taps to edit or reject.
 - This repo: brain.py and shorts/prompts/ write the plans and scripts (Claude on GitHub Actions); render.py makes video.
 - Claude scheduled task "Know This Daily: reply to comments" (hourly): replies to simple comments in the commenter's
