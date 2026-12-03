@@ -52,7 +52,9 @@ Check, in this order:
 
 verdict: "ok" (publish), "minor" (small flaws a viewer would forgive: publish), "major" (a viewer would scroll away,
 be misled, or the channel would look broken: do not publish as is). Be fair: AI pictures are expected; only call
-major what really hurts. problems: short concrete lines with the time, e.g. "0:14 caption cut off at the bottom".
+major what really hurts. This is a facts channel, so anything that shows a viewer something false is major even if
+it is small: a map or marker in the wrong place (a globe showing America for an Indian story), a wrong date, name or
+number on screen, or a picture of the wrong landmark. problems: short concrete lines with the time, e.g. "0:14 caption cut off at the bottom".
 summary: one line.
 
 fix: you decide the correction like the channel's owner would ("" when ok). The editor can change any of these, so
