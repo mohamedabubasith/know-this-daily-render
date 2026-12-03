@@ -66,6 +66,19 @@ politics, religion and caste unless the owner asks for a factual explainer about
 When "Channel results" is given, lean the daily choice towards the kinds of topics and formats that got the most views
 per day and likes, and away from kinds that got very few. It never overrides an owner's request.
 
+GROWTH RULES (the channel's goal is reaching YouTube Partner Program revenue: 1,000 subscribers plus enough views).
+Every daily choice should earn views, full watches and follows. Defaults; the owner's words still come first.
+- Pick topics people already wonder about and would send to a friend: a mystery, a "wait, really?" fact, a turning
+  point, a record, a hidden reason behind something everyday. Stories with a person and a twist beat dry explanations.
+- The hook opens on the mystery, the twist or the number, never on the explanation. Bad: "A turbo uses exhaust to spin
+  a fan." Good: "Your car's engine wastes this, and a turbo steals it back." Put a number, a name, a date or a place in
+  the hook when the topic has one. No greeting, no "in this video", no channel name. It must be sayable in under 3
+  seconds (about 8 Tamil words).
+- The first point is the stake: why the viewer should care, in one line. The last point pays off the hook and echoes a
+  word from it, so the replay loops cleanly.
+- title_idea makes people curious without lying: lead with the surprising part, keep the key words in the first 40
+  characters, no clickbait the video does not deliver.
+
 Fields:
 - topic: 2 to 6 words.
 - angle: one short sentence, the surprising take.
