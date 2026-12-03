@@ -23,7 +23,9 @@ Track subscribers, views per video, watch time and follows every week, and steer
   Go to 4 a day only once a quality check before upload exists.
   Each step goes ahead on its own after 15 minutes unless Abu taps to edit or reject.
 - This repo: brain.py and shorts/prompts/ write the plans and scripts (Claude on GitHub Actions); render.py makes video.
-- Claude scheduled task "Know This Daily: reply to comments" (hourly): replies to simple comments in the commenter's
+- Comments, near real time: n8n "KTD comments: watch" checks every 5 min and starts .github/workflows/comments.yml
+  (comments.py, Claude); n8n "KTD comments: receive Claude decisions" saves them and "send queued replies" posts every
+  2 min. Backup: Claude scheduled task "Know This Daily: reply to comments" (hourly): replies to simple comments in the commenter's
   language, flags tricky ones, saves reports to reports/ and sends them to Abu's Telegram.
 - Reports: reports/<date>-*.md, also sent to Telegram via the n8n workflow "KTD report: Telegram".
 
