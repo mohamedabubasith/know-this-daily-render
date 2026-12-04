@@ -1,6 +1,6 @@
 name: posted
 run-name: "posted ${{ inputs.channel }} ${{ inputs.job }}"
-# n8n starts this after it uploads a video of another channel (Map The News, Crave Lab): the video goes into
+# n8n starts this after it uploads a video of another channel (Map The News, Cheese Pull Club): the video goes into
 # channels/<channel>/posted.jsonl, which channel.py reads so a story is never made twice.
 on:
   workflow_dispatch:

@@ -1,6 +1,6 @@
 name: crave
 run-name: "crave ${{ inputs.job_id }}"
-# Crave Lab: n8n starts this when Abu sends a food clip to the Crave Lab bot. It fetches the clip from Telegram
+# Cheese Pull Club (first called Crave Lab): n8n starts this when Abu sends a food clip to its bot. It fetches the clip from Telegram
 # (by its file id, with the bot's token kept as a secret), covers the AI tool's corner logo and writes the upload
 # details (crave.py). The n8n bot then shows Abu the clip and uploads only when he taps Upload.
 on:

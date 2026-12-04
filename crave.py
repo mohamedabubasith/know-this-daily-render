@@ -1,9 +1,9 @@
-"""Crave Lab: get a food clip Abu made in an AI video tool ready for YouTube. Nothing here posts.
+"""Cheese Pull Club (folder channels/cravelab, first called Crave Lab): get a food clip Abu made in an AI video tool ready for YouTube. Nothing here posts.
 
   python3 crave.py VIDEO JOB_DIR
 
 Claude looks at frames of the clip: where the AI tool's corner logo is, what the food is, and the upload details in
-Crave Lab's style (channels/cravelab/style.md). ffmpeg covers the logo (delogo). Writes JOB_DIR/video.mp4 (cleaned),
+Cheese Pull Club's style (channels/cravelab/style.md). ffmpeg covers the logo (delogo). Writes JOB_DIR/video.mp4 (cleaned),
 JOB_DIR/check.jpg (the logo corner before and after) and JOB_DIR/result.json in the same shape channel.py writes, so
 the n8n bot that uploads Map The News can upload this too. Abu sees the clip and the details, and taps Upload himself.
 """
@@ -76,7 +76,7 @@ def look(video: Path, stage: Path) -> tuple[dict, dict]:
               "in every frame). Give its box in VIDEO pixels (x, y from the video's top-left, w, h), tight around the "
               "mark; count the grid lines to place it. found=false if there is none.\n"
               "2. food, title, description, tags: as the style guide says.")
-    system = ("You prepare short food videos for the YouTube channel Crave Lab. You only look and answer; the clip is "
+    system = ("You prepare short food videos for the YouTube channel Cheese Pull Club. You only look and answer; the clip is "
               "made by an AI video tool and will be labelled as AI-made.\n\nStyle guide:\n" + style)
     env = {**os.environ, "CLAUDE_CODE_OAUTH_TOKEN": p.claude_token(), "DISABLE_AUTOUPDATER": "1",
            "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "CI": "1"}
