@@ -1,0 +1,88 @@
+{
+ "fps": 30,
+ "provisional": false,
+ "total_s": 46.81,
+ "total_frames": 1404,
+ "lines": [
+  {
+   "i": 0,
+   "beat": "hook",
+   "ta": "ஓடுற ஆத்து மணல் மேல, சிமெண்ட்டே இல்லாம ஒரு அணை கட்டினா, அது எத்தனை நாள் நிக்கும்னு நினைக்கிறீங்க?",
+   "en": "If you build a dam on the sand of a running river, with no cement at all, how long do you think it will stand?",
+   "start": 0.1,
+   "dur": 6.025,
+   "a": 3,
+   "b": 184
+  },
+  {
+   "i": 1,
+   "beat": "setting",
+   "ta": "ரெண்டாயிரம் வருஷத்துக்கு முன்னாடி, கரிகால சோழன் காவிரி ஆத்துக்கு நடுவுல இதையேதான் பண்ணச் சொன்னாரு.",
+   "en": "Two thousand years ago, Karikala Chola ordered exactly this, in the middle of the river Kaveri.",
+   "start": 6.275,
+   "dur": 6.64,
+   "a": 188,
+   "b": 387
+  },
+  {
+   "i": 2,
+   "beat": "action",
+   "ta": "வேலைக்காரங்க பெரிய பெரிய பாறைகள தூக்கிட்டு வந்து ஆத்துல போட்டாங்க, ஆனா போட்ட பாறை எல்லாம் மணலுக்குள்ள அப்படியே இறங்கிப் போச்சு.",
+   "en": "The workers carried huge rocks and dropped them in the river, but every rock they dropped sank straight down into the sand.",
+   "start": 13.065,
+   "dur": 7.12,
+   "a": 392,
+   "b": 606
+  },
+  {
+   "i": 3,
+   "beat": "doubt",
+   "ta": "பார்க்கிறதுக்கு இது சுத்த வீண் வேலை மாதிரிதான் தெரியும்.",
+   "en": "To look at, it seems like a complete waste of work.",
+   "start": 20.335,
+   "dur": 2.4,
+   "a": 610,
+   "b": 682
+  },
+  {
+   "i": 4,
+   "beat": "secret",
+   "ta": "ஆனா அதுதான் ரகசியம், மணலுக்குள்ள இறங்கி உட்கார்ந்த அந்த பாறைகளே அணைக்கு அஸ்திவாரம் ஆயிடுச்சு.",
+   "en": "But that is the secret: those rocks, sunk and settled in the sand, became the foundation of the dam.",
+   "start": 22.885,
+   "dur": 5.6,
+   "a": 687,
+   "b": 855
+  },
+  {
+   "i": 5,
+   "beat": "rise",
+   "ta": "அது மேல கல்லு மேல கல்லு அடுக்கி, முன்னூத்தி இருபத்தொன்பது மீட்டர் நீளத்துக்கு ஒரு அணையே எழும்பிடுச்சு.",
+   "en": "On top of them, stone on stone, a dam three hundred and twenty-nine metres long rose up.",
+   "start": 28.635,
+   "dur": 6.64,
+   "a": 859,
+   "b": 1058
+  },
+  {
+   "i": 6,
+   "beat": "today",
+   "ta": "ரெண்டாயிரம் வருஷமா வெள்ளம் வந்தும், இன்னைக்கும் அந்த கல்லணை காவிரி தண்ணிய வயலுக்கு திருப்பி விட்டுக்கிட்டுதான் இருக்கு.",
+   "en": "Floods have come for two thousand years, and today that Kallanai still turns the Kaveri's water to the fields.",
+   "start": 35.425,
+   "dur": 6.24,
+   "a": 1063,
+   "b": 1250
+  },
+  {
+   "i": 7,
+   "beat": "payoff",
+   "ta": "பிரிட்டிஷ் இன்ஜினியர் ஆர்தர் காட்டன் கூட, இதைப் பார்த்துத்தான் தன்னோட அணைய கட்டினாரு.",
+   "en": "Even the British engineer Arthur Cotton built his own dam after studying this one.",
+   "start": 41.815,
+   "dur": 4.096,
+   "a": 1254,
+   "b": 1377
+  }
+ ]
+}
