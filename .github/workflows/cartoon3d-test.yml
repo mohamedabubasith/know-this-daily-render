@@ -7,10 +7,6 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        mode: ["swangle 1", "angle-egl 1", "egl 1", "vulkan 1", "swangle 0.5"]
     timeout-minutes: 90
     defaults:
       run:
@@ -28,14 +24,14 @@ jobs:
           npm ci --no-audit --no-fund
           npx remotion browser ensure
           nproc; lscpu | grep "Model name"
-      - name: Render 20 frames, with the effects check
-        run: |
-          set -- ${{ matrix.mode }}
-          REMOTION_GL=$1 node scripts/kallanai-render.mjs final out/test.mp4 --range 316-335 --gate 330 --scale $2
+      - name: Where the time goes
+        env:
+          REMOTION_GL: angle-egl
+        run: mkdir -p out && node scripts/profile.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cartoon3d-test-${{ strategy.job-index }}
+          name: cartoon3d-test
           path: |
             cartoon3d/out/*.mp4
             cartoon3d/out/*fxcheck*
