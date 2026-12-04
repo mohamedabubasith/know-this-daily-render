@@ -5,7 +5,7 @@ run-name: "render ${{ inputs.job_id }}"
 # The plan is fetched from the studio by request id, so nothing about it shows in this public run's inputs.
 # Everything slow runs at the same time on separate runners:
 #   script (Claude writes the shot list; voice and picture runners set up meanwhile) -> voice x16 (Kayal on CPU,
-#   by sentence) + pictures x3 -> prepare (music, timing, shots)
+#   by line) + pictures x3 -> prepare (music, timing, shots)
 #   -> render x4 (stretches) -> join -> the studio is told; on any failure the report job tells it why
 on:
   workflow_dispatch:

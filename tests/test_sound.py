@@ -17,9 +17,9 @@ def starts(f):
     return [s["voiceStart"] for s in p.timeline(f, [2.0, 2.0])["shots"]]
 
 
-assert starts(film()) == [0.3, 2.85]                                  # unchanged: 0.3 s lead, 0.55 s between lines
+assert starts(film()) == [0.3, 2.6]                                   # 0.3 s lead, 0.3 s between lines (flowing narration)
 assert starts(film(format="explainer")) == [0.3, 3.95]                # unchanged: 1.2 s hold + 0.45 s
-assert starts(film(sound={"voice_start": 2.5})) == [2.5, 5.05]        # the owner's "start the voice after 2-3 s"
+assert starts(film(sound={"voice_start": 2.5})) == [2.5, 4.8]         # the owner's "start the voice after 2-3 s"
 assert starts(film(sound={"gap": 1.0})) == [0.3, 3.3]
 t = p.timeline(film(sound={"voice_start": 2.5}), [2.0, 2.0])
 assert t["subs"][0]["start"] == 2.5 and t["shots"][0]["start"] == 0.0  # the text waits with the voice; the picture does not
@@ -34,7 +34,7 @@ calls = []
 def fake(system, prompt, schema, step, *a, **k):
     calls.append((step, system, prompt))
     if step == "edit-intent":
-        return {"format": "facts", "subtitles": "en", "lang": "en", "look": "blueprint", "voice_start": 0.3, "gap": 0.55, "music": "on"}, {}
+        return {"format": "facts", "subtitles": "en", "lang": "en", "look": "blueprint", "voice_start": 0.3, "gap": 0.3, "music": "on"}, {}
     return {"hook": "Turbo magic", "title": "How a Turbo Works", "description": "d", "hashtags": [], "tags": [], "en_title": "",
             "en_description": "", "en_hashtags": [], "voice": "male", "style": "", "for_kids": False,
             "thumb": {"words": "Turbo *Magic*", "line": "", "shot": 0}, "shots": [dict(SHOT, image="i") for _ in range(7)]}, {}

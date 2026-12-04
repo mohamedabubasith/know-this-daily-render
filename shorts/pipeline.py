@@ -50,7 +50,7 @@ PROSODY = {
     "curious": ("+8%", "+3Hz"), "epic": ("+0%", "-3Hz"), "tense": ("+7%", "-2Hz"),
 }
 EXPLAINER_HOLD = 1.2  # seconds an explainer rests on each finished drawing, voice silent (the owner asked for this)
-LEAD, GAP, END_HOLD, END_CARD = 0.3, 0.55, 0.6, 2.7  # GAP: a breath between shots, like an edited voice-over
+LEAD, GAP, END_HOLD, END_CARD = 0.3, 0.3, 0.6, 2.7  # GAP: a short breath between shots, so the narrator talks on (the owner's pick, 4 Dec 2026; was 0.55)
 # Seconds each transition shows the incoming shot before the cut point.
 PRE = {"fade": 0.6, "whip": 0.3, "zoom": 0.35, "iris": 0.45}
 # Sound settings an edit can change (film["sound"]): voice_start = seconds before the first spoken word,

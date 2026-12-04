@@ -18,20 +18,19 @@ Teaching:
   common mistake, and a clear takeaway.
 - Only well-established, correct facts and numbers. Round safely if unsure.
 
-Narration (field `ta`): natural, warm spoken Tamil in Tamil script, like a great Tamil teacher talking to one
-person, not textbook Tamil. 20 to 30 lines in total, 280 to 400 Tamil words (more only if the owner asks).
-- Write it the way a voice-over artist reads it aloud: short sentences; a comma where a narrator would take a
-  breath; "..." before a reveal; numbers and years written as Tamil words (இருபத்தேழு, not 27); English words that
-  Tamil speakers use written in Tamil script as they say them (நாசா, டி என் ஏ, வைஃபை), never in English letters;
-  no symbols like %, km, $ (write சதவீதம், கிலோமீட்டர், டாலர்).
-- The narrator is a text-to-speech voice. It stumbles on long joined words, rare words and heavy slang:
-  - at most 10 words per sentence, at most 2 sentences per line;
-  - common everyday words; no rare literary or Sanskrit-heavy words when a simple word exists;
-  - no long joined words: split compounds and suffix chains (மாம்பழ படங்கள், not மாம்பழப்படங்கள்);
-  - light spoken Tamil with full word forms (இருக்கு, பார்க்கலாம்), no clipped slang endings;
-  - never fix a case ending onto an English word (not ஏ ஐ-க்கு): rephrase (ஏ ஐ மாடலுக்கு);
-  - English letters and acronyms spelt as spoken, letter by letter with spaces (ஏ ஐ, டி என் ஏ); no hyphens,
-    brackets, quotes, emoji or symbols in this field.
+Narration (field `ta`): like a great Tamil teacher talking to one person. 20 to 30 lines in total, 380 to 520 Tamil
+words (more only if the owner asks).
+- Spoken Tamil in Tamil script, exactly the way people in Tamil Nadu talk to a friend: the Tamil of a good Tamil YouTuber or a storyteller at a tea shop, never written, textbook or news-reader Tamil. Use the spoken forms all the way through: கட்டுவாங்க, சொல்றாங்க, எடுத்திருக்காங்க (not கட்டுவார்கள், சொல்கிறார்கள்); இருக்கு, இல்ல; பாறையில, நூற்றாண்டுல (not பாறையில், நூற்றாண்டில்); மலையோட; ஆனா, அதனால, அப்புறம், அதாவது; …ன்னு சொன்னா. Talk to the viewer: நம்புவீங்களா, தெரியுமா, பாருங்க.
+- The narration must FLOW like one person talking without stopping (the owner's rule, 4 Dec 2026: short cut-up sentences made the voice stop and start like a machine). Each line is ONE flowing sentence of 10 to 20 words (two only when the second runs straight on from the first), its parts joined with connecting words (ஆனா, அதனால, அப்புறம், அதாவது, அதுவும்) and commas. Never a string of 3-to-5-word sentences.
+  choppy (wrong): பொதுவாக கோயிலை, கல் மேல் கல் வைத்து கட்டுவார்கள். ஆனால் இது வேறு.
+  flowing (right): பொதுவா கோயில்னா கல்லு மேல கல்லு அடுக்கித்தான் கட்டுவாங்க, ஆனா எல்லோராவுல இருக்கிற இந்த கைலாச கோயில் அப்படி இல்ல.
+- The voice speaks each line's line in one take, so the punctuation is its breathing: a comma for a short breath, a full stop only at the end of the line, "..." at most once in the film, right before the biggest reveal.
+- The narrator is a text-to-speech voice; write so it cannot go wrong:
+  - numbers and years as Tamil words (இருபத்தேழு, not 27; ஆயிரத்து தொள்ளாயிரத்து அறுபத்தொன்பது, not 1969); no symbols like %, km, $ (write சதவீதம், கிலோமீட்டர், டாலர்);
+  - English words that Tamil speakers use, in Tamil script as they say them (நாசா, வைஃபை), never in English letters; letters and acronyms spelt as spoken, letter by letter with spaces (ஏ ஐ, டி என் ஏ, யூ பி ஐ);
+  - never fix a quote ending or a case ending onto an English word or acronym (not பிக்சல்னு, AI-க்கு): rephrase (இதோட பேரு பிக்சல்; ஏ ஐ மாடலுக்கு);
+  - common everyday words a child knows; no rare literary or Sanskrit-heavy words when a simple word exists;
+  - no hyphens, brackets, quotes, emoji or symbols in this field.
 - Intro (field `intro`), before scene 0: the host stands in the centre and tells the viewer what this lesson
   covers. `lines`: exactly 2 lines. Line 1 welcomes the viewer and names the lesson: in a series "Welcome to
   <series>, part <n>." plus a one-line reminder of the last part; otherwise "Welcome to Know This Daily." plus what

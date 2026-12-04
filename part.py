@@ -47,19 +47,13 @@ def duration() -> float:
 
 
 def sentences(text: str) -> list[tuple[str, float]]:
-    """A line in sentences, each with the pause after it: the same cut as indic/tts_server.py makes."""
-    breath = {".": 0.42, "!": 0.42, "?": 0.48, "…": 0.6, "...": 0.6}
-    out = []
-    for m in re.finditer(r"(.+?)(\.\.\.|…|[.!?])(?=\s|$)|(.+?)$", text.strip(), re.S):
-        body = (m.group(1) or m.group(3) or "").strip()
-        end = m.group(2) or ""
-        if body:
-            out.append((body + (end if end in ".!?" else ","), breath.get(end, 0.0)))
-    return out or [(text, 0.0)]
+    """A line's voice takes, each with the pause after it. One take per line since 4 Dec 2026: the owner found a
+    voice made sentence by sentence, with a fixed pause after each, stopping and starting like a machine."""
+    return [(text.strip(), 0.0)]
 
 
 def piece(ta: str, j: int) -> Path:
-    return cache / "pieces" / (hashlib.sha1(f"{p.INDIC_VOICE}|{os.environ.get('INDIC_STEPS', '32')}|{ta}|{j}".encode()).hexdigest()[:16] + ".wav")
+    return cache / "pieces" / (hashlib.sha1(f"{p.INDIC_VOICE}|{os.environ.get('INDIC_STEPS', '32')}|line|{ta}|{j}".encode()).hexdigest()[:16] + ".wav")
 
 
 def share(k: int, n: int) -> list[tuple[str, int, str]]:
@@ -161,7 +155,7 @@ elif kind == "voice":
     # it waits for this runner's sentences, makes them, and marks the file .done (or .failed).
     k, n = int(sys.argv[2]), int(sys.argv[3])
     mine = share(k, n)
-    print(f"voice runner {k + 1}/{n}: {len(mine)} sentences, {sum(len(u[2]) for u in mine)} letters", flush=True)
+    print(f"voice runner {k + 1}/{n}: {len(mine)} lines, {sum(len(u[2]) for u in mine)} letters", flush=True)
     units = Path(os.path.expanduser("~/units.json"))
     tmp = units.with_suffix(".part")
     tmp.write_text(json.dumps([{"text": text, "out": str(piece(ta, j)), "voice": p.narrator_of(film)} for ta, j, text in mine], ensure_ascii=False))
@@ -208,7 +202,7 @@ elif kind == "draw" and LESSON:
     # The 3D scenes, written by Claude to estimated timing while the voice is made; they time themselves to each
     # line's start (K.at), so prepare's real timing fits them.
     sys.path.insert(0, str(Path(__file__).parent / "lesson"))
-    est = [len(s["en"]) / 14 if EN else len(s["ta"]) / 11 + sum(z for _, z in sentences(s["ta"])) for s in film["shots"]]
+    est = [len(s["en"]) / 14 if EN else len(s["ta"]) / 16 for s in film["shots"]]
     a, b, dur = lesson_times(est)
     project.mkdir(parents=True, exist_ok=True)
     (project / "lesson.json").write_text(json.dumps({**p.lesson_json(film, a, b, dur), "draft": True}, ensure_ascii=False, indent=1))
@@ -232,9 +226,9 @@ elif kind == "draw" and CARTOON:
     print(f"cartoon animated in {(time.monotonic() - t) / 60:.1f} min", flush=True)
 
 elif kind == "draw":
-    # The scenes read their clock from timing.json, so they are drawn now to estimated line lengths (voice G speaks
-    # about 11 letters a second, plus each sentence's pause) and prepare rewrites timing.json with the real ones.
-    lengths = [len(s["ta"]) / 11 + sum(z for _, z in sentences(s["ta"])) for s in film["shots"]]
+    # The scenes read their clock from timing.json, so they are drawn now to estimated line lengths (the narrators speak
+    # about 16 letters a second in flowing spoken Tamil, measured 4 Dec 2026) and prepare rewrites timing.json with the real ones.
+    lengths = [len(s["ta"]) / 16 for s in film["shots"]]
     plan_t = p.timeline(film, lengths)
 
     def quiet(film_, plan_, work_, out):  # no voice yet: a silent track of the right length for Claude's frame checks
