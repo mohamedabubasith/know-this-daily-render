@@ -1,0 +1,58 @@
+name: crave
+run-name: "crave ${{ inputs.job_id }}"
+# Crave Lab: n8n starts this when Abu sends a food clip to the Crave Lab bot. It fetches the clip from Telegram
+# (by its file id, with the bot's token kept as a secret), covers the AI tool's corner logo and writes the upload
+# details (crave.py). The n8n bot then shows Abu the clip and uploads only when he taps Upload.
+on:
+  workflow_dispatch:
+    inputs:
+      job_id: { description: "job id (names the run and the files)", required: true, type: string }
+      file_id: { description: "Telegram file id of the clip Abu sent", required: true, type: string }
+permissions:
+  contents: read
+jobs:
+  clip:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      JOB: ${{ inputs.job_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-claude-${{ runner.os }}
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+          npm install -g @anthropic-ai/claude-code >/dev/null 2>&1
+      - name: The clip from Telegram
+        env:
+          TOKEN: ${{ secrets.CRAVE_TELEGRAM_TOKEN }}
+          FILE_ID: ${{ inputs.file_id }}
+        run: |
+          case "$JOB" in *[!A-Za-z0-9_-]*|'') echo "bad job id"; exit 1;; esac
+          test -n "$TOKEN" || { echo "the CRAVE_TELEGRAM_TOKEN secret is missing"; exit 1; }
+          path=$(curl -sf --get "https://api.telegram.org/bot$TOKEN/getFile" --data-urlencode "file_id=$FILE_ID" | python3 -c "import json,sys; print(json.load(sys.stdin)['result']['file_path'])")
+          mkdir -p in && curl -sf -o in/clip.mp4 "https://api.telegram.org/file/bot$TOKEN/$path"
+          ffprobe -v error -show_entries stream=codec_type,width,height:format=duration -of csv=p=0 in/clip.mp4
+      - name: Cover the logo, write the details
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: python3 crave.py in/clip.mp4 "job/$JOB"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.job_id }}-video
+          path: job/${{ inputs.job_id }}/video.mp4
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.job_id }}-result
+          path: job/${{ inputs.job_id }}/result.json
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: hashFiles(format('job/{0}/check.jpg', inputs.job_id)) != ''
+        with:
+          name: ${{ inputs.job_id }}-check
+          path: job/${{ inputs.job_id }}/check.jpg
+          retention-days: 30
