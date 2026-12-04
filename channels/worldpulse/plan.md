@@ -18,3 +18,9 @@ Rules:
 - notes: instructions for the script writer: the sources to name on screen, which facts must be attributed, which
   map or chart to draw, and "End with: Follow World Pulse for the world's news in a minute."
 - understood and why: one line each.
+
+Also put these in notes for the writer, every time:
+- The first frame (0 to 1 s) shows a bold headline of the news in the safe area, not only a caption.
+- Every map labels the country and the place named in the story with a pin; never an unlabelled blob.
+- No gauges, dials, meters or charts that suggest measured numbers the sources did not give.
+- When a source is named on screen, show the claim that source made at that moment.

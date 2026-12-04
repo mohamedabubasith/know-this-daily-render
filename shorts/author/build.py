@@ -17,6 +17,9 @@ import pathlib
 import re
 import sys
 BRAND_UP = html.escape((os.environ.get("SHORTS_BRAND") or "Know This Daily").upper())  # the channel name on screen
+_W = BRAND_UP.split()
+END_NAME = f'{" ".join(_W[:-1])}<span>{_W[-1]}</span>' if len(_W) > 1 else BRAND_UP  # KNOW THIS<span>DAILY</span>
+END_LINE = " ".join(re.sub(r"<[^>]+>", " ", os.environ.get("SHORTS_BRAND_LINE") or "Follow for one new thing every day").split())
 
 HERE = pathlib.Path(__file__).parent
 T = json.loads((HERE / "timing.json").read_text())
@@ -150,8 +153,8 @@ rays = "".join(f'<path d="M 0 0 L {900 * __import__("math").cos(a - 0.1):.0f} {9
     <div id="end-card" class="clip" data-start="0" data-duration="{r(DUR - END)}" data-track-index="1">
       <div id="end-in">
         <svg id="end-svg" width="1080" height="1920" viewBox="0 0 1080 1920" data-layout-ignore><g id="end-rays" transform="translate(540 760)" fill="#FFE27A">{rays}</g></svg>
-        <div id="end-name">KNOW THIS<span>DAILY</span></div>
-        <div id="end-line">Follow for one new thing every day</div>
+        <div id="end-name">{END_NAME}</div>
+        <div id="end-line">{END_LINE}</div>
       </div>
     </div>
   </div>
