@@ -143,10 +143,30 @@ THUMB = {  # the thumbnail: its few big words, a supporting line (16:9 only) and
     "type": "object", "additionalProperties": False, "required": ["words", "line", "shot"],
     "properties": {"words": {"type": "string"}, "line": {"type": "string"}, "shot": {"type": "integer"}},
 }
+# Tamil narrators (Maya 2 Native built-in voices that speak Tamil). The writer picks one per film to suit its content
+# (the owner, 2026-12-04: "switch voice based on content"). Kayal is the only one trained on Tamil itself.
+NARRATOR_VOICES = {
+    "Kayal": "female, natural conversational; trained on Tamil (the default, everyday facts)",
+    "Ahana": "female, young, bright, youthful (fun facts, trends, light topics)",
+    "Charvi": "female, young, energetic, upbeat (surprising, playful, sport, kids)",
+    "Jahnavi": "female, warm, friendly (food, family, places, health, gentle stories)",
+    "Vaidehi": "female, calm, gentle (nature, wellbeing, emotional or tender stories)",
+    "Malini": "female, mature, steady narrator (history, culture, heritage)",
+    "Siddhant": "male, clear, professional (tech, science, money, news-like explainers)",
+    "Anirban": "male, steady narrator (history, mysteries, big events)",
+    "Vasant": "male, mature, steady narrator (ancient history, legends, serious topics)",
+    "Satvik": "male, young, warm, friendly (everyday life, how things work)",
+    "Nakul": "male, young, bright (gadgets, space, records, excitement)",
+}
+NARRATOR_RULE = ("\n- narrator: the Tamil voice that best suits this film's content and mood; set `voice` to the same gender. "
+                 "Vary it across topics rather than always the same one. Choices:\n"
+                 + "\n".join(f"  {k}: {v}" for k, v in NARRATOR_VOICES.items()) + "\n")
+
+
 FILM_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "required": ["thumb", "hook", "title", "description", "hashtags", "tags", "en_title", "en_description", "en_hashtags",
-                 "voice", "style", "for_kids", "cast", "shots"],
+                 "voice", "narrator", "style", "for_kids", "cast", "shots"],
     "properties": {
         "for_kids": {"type": "boolean"},
         "cast": {"type": "array", "maxItems": 3, "items": {  # recurring characters: drawn once, kept the same in every picture
@@ -157,7 +177,7 @@ FILM_SCHEMA = {
         "en_title": {"type": "string"}, "en_description": {"type": "string"},
         "en_hashtags": {"type": "array", "items": {"type": "string"}},
         "tags": {"type": "array", "items": {"type": "string"}},
-        "voice": {"enum": ["female", "male"]}, "style": {"type": "string"}, "thumb": THUMB,
+        "voice": {"enum": ["female", "male"]}, "narrator": {"enum": list(NARRATOR_VOICES)}, "style": {"type": "string"}, "thumb": THUMB,
         "shots": {"type": "array", "minItems": 7, "maxItems": 14, "items": SHOT},
     },
 }
@@ -171,14 +191,14 @@ EXPLAINER_SHOT = {
 EXPLAINER_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "required": ["format", "thumb", "hook", "title", "description", "hashtags", "tags", "en_title", "en_description",
-                 "en_hashtags", "voice", "for_kids", "shots"],
+                 "en_hashtags", "voice", "narrator", "for_kids", "shots"],
     "properties": {
         "format": {"enum": ["explainer"]}, "for_kids": {"type": "boolean"},
         "hook": {"type": "string"}, "title": {"type": "string"}, "description": {"type": "string"},
         "hashtags": {"type": "array", "items": {"type": "string"}}, "tags": {"type": "array", "items": {"type": "string"}},
         "en_title": {"type": "string"}, "en_description": {"type": "string"},
         "en_hashtags": {"type": "array", "items": {"type": "string"}},
-        "voice": {"enum": ["female", "male"]}, "thumb": THUMB,
+        "voice": {"enum": ["female", "male"]}, "narrator": {"enum": list(NARRATOR_VOICES)}, "thumb": THUMB,
         "shots": {"type": "array", "minItems": 6, "maxItems": 11, "items": EXPLAINER_SHOT},
     },
 }
@@ -391,7 +411,7 @@ def _lesson_shots(film: dict) -> dict:
 
 def _prompt(name: str, lang: str) -> str:
     """A writer's rules (film.md, explainer.md); an English video adds english.md on top."""
-    return (PROMPTS / name).read_text() + ("\n\n" + (PROMPTS / "english.md").read_text() if lang == "en" else "")
+    return (PROMPTS / name).read_text() + NARRATOR_RULE + ("\n\n" + (PROMPTS / "english.md").read_text() if lang == "en" else "")
 
 
 def _lesson_prompt(lang: str) -> str:
@@ -1183,9 +1203,9 @@ def _indic_all(todo: list[tuple[dict, Path]]) -> bool:
 MAYA = "maya2"  # the channel narrator the owner chose: Maya 2 Native on the owner's private ZeroGPU Space
 MAYA_SPACE = os.environ.get("SHORTS_VOICE_SPACE", "")  # the narrator voice Space, from the SHORTS_VOICE_SPACE secret
 MAYA_VOICES = {"female": "Kayal", "male": "Abhay"}
-# The Tamil narrators the owner chose by ear (Kayal first; Ahana on 2026-11-30). The bot's 🎙 Voice button switches
-# between them: brain.py reads the choice and writes it into the film as "narrator".
-NARRATORS = ["Kayal", "Ahana"]
+# The Tamil narrators (Kayal first, the fallback). The writer picks one by content (NARRATOR_VOICES); the bot's
+# 🎙 Voice choice is used only for a film without a pick (brain.py).
+NARRATORS = list(NARRATOR_VOICES)
 
 
 def narrator_of(film: dict) -> str:

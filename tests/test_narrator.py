@@ -10,4 +10,6 @@ assert p.narrator_of({}) == "Kayal" and p.narrator_of({"narrator": "Nobody"}) ==
 assert p.narrator_of({"narrator": "Ahana"}) == "Ahana"
 assert p.narrator_key({}) == p.INDIC_VOICE  # lines already cached for Kayal stay good
 assert p.narrator_key({"narrator": "Ahana"}) == p.INDIC_VOICE + "-ahana"
+assert p.narrator_of({"narrator": "Vasant"}) == "Vasant" and set(p.NARRATORS) == set(p.FILM_SCHEMA["properties"]["narrator"]["enum"])
+assert "narrator" in p.FILM_SCHEMA["required"] and "narrator" in p.CARTOON_SCHEMA["required"]
 print("narrator ok")
