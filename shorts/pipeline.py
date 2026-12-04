@@ -652,7 +652,10 @@ LETTERS = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "ஏ பி சி டி ஈ �
 
 def speakable(ta: str) -> str:
     """The narration as the voice can read it: English letters (AI, DNA) become their Tamil letter names with spaces
-    (ஏ ஐ), and hyphens, brackets, quotes and emoji go. The prompt asks for this; this catches what slips through."""
+    (ஏ ஐ), and hyphens, brackets, quotes and emoji go. The prompt asks for this; this catches what slips through.
+    The channel's name is said as words, not spelled letter by letter."""
+    for en, said in ((r"know\s*this\s*daily", "நோ திஸ் டெய்லி"), (r"\bfollow\b", "ஃபாலோ"), (r"\bsubscribe\b", "சப்ஸ்கிரைப்")):
+        ta = re.sub(en, said, ta, flags=re.I)
     ta = re.sub(r"[A-Za-z]+", lambda m: " " + " ".join(LETTERS[c] for c in m.group(0).upper()) + " ", ta)
     ta = re.sub(r"[-–—_()\[\]{}\"“”‘’*#/\\|<>]+|[\U0001F000-\U0001FAFF\u2600-\u27BF]", " ", ta)
     return re.sub(r"\s+([,.!?…])", r"\1", re.sub(r"\s{2,}", " ", ta)).strip()
