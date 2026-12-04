@@ -24,3 +24,6 @@ Also put these in notes for the writer, every time:
 - Every map labels the country and the place named in the story with a pin; never an unlabelled blob.
 - No gauges, dials, meters or charts that suggest measured numbers the sources did not give.
 - When a source is named on screen, show the claim that source made at that moment.
+- Length: 50 to 60 seconds in total, so at most about 130 spoken words across all lines.
+- Keep every label, card and map name inside the left 80% of the frame and above the bottom 25%.
+- The opening picture is striking and specific to the story (the place on a map with the headline), not a generic building.
