@@ -3,7 +3,7 @@
   python3 channel.py film CHANNEL JOB_DIR    pick today's story, plan it and write the shot list (JOB_DIR/film.json)
   python3 channel.py done CHANNEL JOB_DIR    the upload details and the quality check, in JOB_DIR/result.json
 
-render.yml runs these when its `channel` input is not "ktd". World Pulse: the latest world news, never a story it
+render.yml runs these when its `channel` input is not "ktd". Map The News (folder worldpulse, its first name): the latest world news, never a story it
 already posted (channels/worldpulse/posted.jsonl). Nothing here posts: the upload is a separate n8n step that reads
 result.json, and only when the channel's config says "upload": true and the quality check passed.
 """

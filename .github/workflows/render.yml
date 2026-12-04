@@ -52,8 +52,8 @@ env:
   RENDER_PARTS: "4"
   CHANNEL: ${{ inputs.channel || 'ktd' }}
   # another channel's name, end card line and logo on screen (pipeline.py rebrand); empty = Know This Daily
-  SHORTS_BRAND: ${{ inputs.channel == 'worldpulse' && 'World Pulse' || '' }}
-  SHORTS_BRAND_LINE: ${{ inputs.channel == 'worldpulse' && 'Follow for <b>world news</b><br />in one minute' || '' }}
+  SHORTS_BRAND: ${{ inputs.channel == 'worldpulse' && 'Map The News' || '' }}
+  SHORTS_BRAND_LINE: ${{ inputs.channel == 'worldpulse' && 'Follow for <b>the world</b><br />in one minute' || '' }}
   SHORTS_BRAND_LOGO: ${{ inputs.channel == 'worldpulse' && format('{0}/channels/worldpulse/logo.svg', github.workspace) || '' }}
 
 jobs:

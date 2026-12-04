@@ -5,7 +5,7 @@
 Claude looks at frames of the clip: where the AI tool's corner logo is, what the food is, and the upload details in
 Crave Lab's style (channels/cravelab/style.md). ffmpeg covers the logo (delogo). Writes JOB_DIR/video.mp4 (cleaned),
 JOB_DIR/check.jpg (the logo corner before and after) and JOB_DIR/result.json in the same shape channel.py writes, so
-the n8n bot that uploads World Pulse can upload this too. Abu sees the clip and the details, and taps Upload himself.
+the n8n bot that uploads Map The News can upload this too. Abu sees the clip and the details, and taps Upload himself.
 """
 from __future__ import annotations
 
