@@ -41,10 +41,11 @@ def same_subject(a: str, b: str) -> bool:
     return len(common) >= 2 and len(common) > 0.5 * min(len(x), len(y))
 
 
-def load() -> list[dict]:
-    if not LOG.exists():
+def load(log: Path | None = None) -> list[dict]:
+    log = log or LOG
+    if not log.exists():
         return []
-    return [json.loads(line) for line in LOG.read_text().splitlines() if line.strip()]
+    return [json.loads(line) for line in log.read_text().splitlines() if line.strip()]
 
 
 def video_id(url: str) -> str:
@@ -52,15 +53,17 @@ def video_id(url: str) -> str:
     return m.group(1) if m else ""
 
 
-def add(entry: dict) -> bool:
-    """Append one video; False if its YouTube video is already logged."""
-    rows = load()
+def add(entry: dict, log: Path | None = None) -> bool:
+    """Append one video; False if its YouTube video is already logged. log: another channel's file (channels/)."""
+    log = log or LOG
+    rows = load(log)
     vid = video_id(entry.get("youtube", ""))
     if vid and any(video_id(r.get("youtube", "")) == vid for r in rows):
         return False
     entry = {"date": datetime.now(IST).strftime("%Y-%m-%d"), "topic": "", "title": "", "youtube": "", "instagram": "",
              "job": "", "how": "manual", **{k: v for k, v in entry.items() if v}}
-    with LOG.open("a") as f:
+    log.parent.mkdir(parents=True, exist_ok=True)
+    with log.open("a") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
     return True
 

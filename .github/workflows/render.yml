@@ -23,6 +23,11 @@ on:
         required: false
         default: ""
         type: string
+      channel:
+        description: "ktd = Know This Daily (the studio); another name = channels/<name>/ (channel.py, no studio)"
+        required: false
+        default: ktd
+        type: string
       voice:
         description: "g = IndicF5 with the storytelling clip, on these runners' CPUs; kayal = Maya 2 on the HF GPU Space"
         required: false
@@ -45,6 +50,11 @@ env:
   VOICE_PARTS: "16"
   SHORTS_INDIC_VOICE: kayal-maya2  # the narrator: Maya 2 Kayal on CPU (voice key, label and cache names)
   RENDER_PARTS: "4"
+  CHANNEL: ${{ inputs.channel || 'ktd' }}
+  # another channel's name, end card line and logo on screen (pipeline.py rebrand); empty = Know This Daily
+  SHORTS_BRAND: ${{ inputs.channel == 'worldpulse' && 'World Pulse' || '' }}
+  SHORTS_BRAND_LINE: ${{ inputs.channel == 'worldpulse' && 'Follow for <b>world news</b><br />in one minute' || '' }}
+  SHORTS_BRAND_LOGO: ${{ inputs.channel == 'worldpulse' && format('{0}/channels/worldpulse/logo.svg', github.workspace) || '' }}
 
 jobs:
   script:
@@ -81,7 +91,11 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           STUDIO_URL: ${{ secrets.STUDIO_URL }}
         run: |
-          python3 brain.py film "${{ inputs.req }}" "job/$JOB_ID"
+          if [ "$CHANNEL" = ktd ]; then
+            python3 brain.py film "${{ inputs.req }}" "job/$JOB_ID"
+          else
+            python3 channel.py film "$CHANNEL" "job/$JOB_ID"
+          fi
           echo "film=$(gzip -c "job/$JOB_ID/film.json" | base64 -w0)" >> "$GITHUB_OUTPUT"
           fmt=$(python3 -c "import json; print(json.load(open('job/$JOB_ID/film.json')).get('format', ''))")
           echo "format=$fmt" >> "$GITHUB_OUTPUT"
@@ -97,7 +111,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.job_id }}-film
-          path: job/${{ inputs.job_id }}/film.json
+          path: |
+            job/${{ inputs.job_id }}/film.json
+            job/${{ inputs.job_id }}/story.json
           retention-days: 30
 
   voice:
@@ -491,7 +507,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Tell the studio
-        if: matrix.part == 0
+        if: matrix.part == 0 && env.CHANNEL == 'ktd'
         env:
           STUDIO_URL: ${{ secrets.STUDIO_URL }}
         run: |
@@ -555,6 +571,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Tell the studio
+        if: env.CHANNEL == 'ktd'
         env:
           STUDIO_URL: ${{ secrets.STUDIO_URL }}
         run: |
@@ -616,6 +633,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
       - name: Tell the studio it is ready
+        if: env.CHANNEL == 'ktd'
         env:
           STUDIO_URL: ${{ secrets.STUDIO_URL }}
           THUMB_ARTIFACT: ${{ steps.thumb.outputs.artifact-id }}
@@ -626,16 +644,37 @@ jobs:
         continue-on-error: true
         run: npm install -g @anthropic-ai/claude-code >/dev/null 2>&1
       - name: Quality check
+        if: env.CHANNEL == 'ktd'
         continue-on-error: true
         timeout-minutes: 25
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           STUDIO_URL: ${{ secrets.STUDIO_URL }}
         run: python3 qa.py "job/$JOB_ID"
+      # Another channel (no studio): upload details + quality check in result.json; n8n posts only if it says upload.
+      - uses: actions/download-artifact@v4
+        if: env.CHANNEL != 'ktd'
+        with:
+          name: ${{ inputs.job_id }}-film
+          path: job-story
+      - name: Upload details and quality check (other channel)
+        if: env.CHANNEL != 'ktd'
+        timeout-minutes: 25
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          cp job-story/story.json "job/$JOB_ID/story.json"
+          .venv/bin/python channel.py done "$CHANNEL" "job/$JOB_ID"
+      - uses: actions/upload-artifact@v4
+        if: env.CHANNEL != 'ktd'
+        with:
+          name: ${{ inputs.job_id }}-result
+          path: job/${{ inputs.job_id }}/result.json
+          retention-days: 30
 
   report:
     needs: [script, voice, pictures, draw, prepare, render, join]
-    if: always() && needs.join.result != 'success'
+    if: always() && needs.join.result != 'success' && (inputs.channel || 'ktd') == 'ktd'
     runs-on: ubuntu-24.04
     steps:
       - name: Tell the studio what went wrong

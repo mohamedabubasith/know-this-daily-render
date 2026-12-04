@@ -32,7 +32,22 @@ PROMPTS = HERE / "prompts"
 TEMPLATE = HERE / "template"
 CONFIG = Path(os.environ.get("SHORTS_CONFIG", Path.home() / ".config/shorts"))
 MODEL = os.environ.get("SHORTS_MODEL", "sonnet")
-PLAN_MODEL = os.environ.get("SHORTS_PLAN_MODEL", "sonnet")  # Haiku followed the rules over the owner's words
+PLAN_MODEL = os.environ.get("SHORTS_PLAN_MODEL", "sonnet")
+# The channel a film is made for (render.yml sets these for channels other than Know This Daily, see channels/).
+BRAND = os.environ.get("SHORTS_BRAND") or "Know This Daily"
+BRAND_TAG = "#" + re.sub(r"[^a-z0-9]", "", BRAND.lower())  # #knowthisdaily
+BRAND_LINE = os.environ.get("SHORTS_BRAND_LINE") or "Follow for <b>one new thing</b><br />every day"
+BRAND_LOGO = os.environ.get("SHORTS_BRAND_LOGO", "")  # an <svg viewBox="0 0 800 800"> mark (or its file); empty = the sun
+if BRAND_LOGO.endswith(".svg") and Path(BRAND_LOGO).is_file():
+    BRAND_LOGO = Path(BRAND_LOGO).read_text().strip()
+
+
+def rebrand(text: str) -> str:
+    """Prompts and templates name Know This Daily; another channel's film says its own name instead."""
+    if BRAND == "Know This Daily":
+        return text
+    text = text.replace("Know This Daily", BRAND).replace("KNOW THIS DAILY", BRAND.upper()).replace("#knowthisdaily", BRAND_TAG)
+    return text.replace("one new thing every day", "the world's news in a minute")  # Haiku followed the rules over the owner's words
 HYPERFRAMES = os.environ.get("SHORTS_HYPERFRAMES", "hyperframes@0.9.40")
 RENDER = os.environ.get("SHORTS_RENDER", "local")  # "github": videos are made by the public render repo's Actions
 W, H = 1080, 1920
@@ -268,7 +283,7 @@ def claude_json(system: str, prompt: str, schema: dict, step: str, model: str = 
            **({} if think else {"MAX_THINKING_TOKENS": "0"}),  # a short plan needs no thinking tokens
            "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
     cmd = ["claude", "-p", prompt, "--model", model, "--tools", "", "--output-format", "json",
-           "--json-schema", json.dumps(schema), "--system-prompt", system,
+           "--json-schema", json.dumps(schema), "--system-prompt", rebrand(system),
            "--no-session-persistence", "--strict-mcp-config"]
     last = ""
     for attempt in range(2):
@@ -508,8 +523,9 @@ def _feed(name: str, url: str, hours: float = 36) -> list[dict]:
     return out
 
 
-def latest_news(made: list[str]) -> tuple[list[dict], dict]:
-    """Today's world headlines from free feeds; Claude picks the 3 best stories for a video, from those facts only."""
+def latest_news(made: list[str], system: str | None = None) -> tuple[list[dict], dict]:
+    """Today's world headlines from free feeds; Claude picks the 3 best stories for a video, from those facts only.
+    system: another channel's news editor rules (channels/<name>/news.md) instead of prompts/news.md."""
     with concurrent.futures.ThreadPoolExecutor(len(NEWS_FEEDS)) as ex:
         items = [x for got in ex.map(lambda kv: _feed(*kv), NEWS_FEEDS.items()) for x in got]
     seen, uniq = set(), []
@@ -524,7 +540,7 @@ def latest_news(made: list[str]) -> tuple[list[dict], dict]:
     lines = "\n".join(f"{i}. [{x['source']}] {x['title']}" + (f" — {x['text']}" if x["text"] else "") for i, x in enumerate(uniq, 1))
     prompt = (f"Today's headlines:\n{lines}\n\nTopics the channel already made (do not repeat): "
               f"{'; '.join(made[-40:]) or 'none'}\n\nPick the 3 best stories.")
-    d, usage = claude_json((PROMPTS / "news.md").read_text(), prompt, NEWS_SCHEMA, "news")
+    d, usage = claude_json(system or (PROMPTS / "news.md").read_text(), prompt, NEWS_SCHEMA, "news")
     stories = []
     for s in d["stories"][:3]:
         src = [uniq[i - 1] for i in s["items"] if 1 <= i <= len(uniq)]
@@ -694,8 +710,8 @@ def clean_film(film: dict) -> dict:
         for s in film.get("shots", []):
             s["cast"] = [n for n in dict.fromkeys(str(x).strip() for x in s.get("cast") or []) if n.lower() in seen]
     tags = [h if h.startswith("#") else f"#{h}" for h in film.get("hashtags", [])]
-    musts = ["#shorts", "#kidsstory", "#storiesforkids", "#knowthisdaily"] if film.get("for_kids") else \
-        ["#shorts", "#tamil", "#knowthisdaily"]
+    musts = ["#shorts", "#kidsstory", "#storiesforkids", BRAND_TAG] if film.get("for_kids") else \
+        ["#shorts", "#tamil", BRAND_TAG]
     if film.get("format") == "lesson":  # a normal 16:9 video: never tagged as a Short
         musts = [m for m in musts if m != "#shorts"]
         tags = [t for t in tags if t.lower() != "#shorts"]
@@ -705,8 +721,8 @@ def clean_film(film: dict) -> dict:
     tags = musts + [t for t in tags if t.lower() not in musts]  # musts first, so the cap never drops them
     film["hashtags"] = list(dict.fromkeys(re.sub(r"\s+", "", t) for t in tags))[:12 if film.get("lang") == "en" else 6]
     en = [h if h.startswith("#") else f"#{h}" for h in film.get("en_hashtags", [])]
-    en_musts = ["#shorts", "#kidsstory", "#storiesforkids", "#knowthisdaily"] if film.get("for_kids") else \
-        ["#shorts", "#facts", "#knowthisdaily"]
+    en_musts = ["#shorts", "#kidsstory", "#storiesforkids", BRAND_TAG] if film.get("for_kids") else \
+        ["#shorts", "#facts" if BRAND == "Know This Daily" else "#news", BRAND_TAG]
     if film.get("format") == "lesson":
         en_musts = [m for m in en_musts if m != "#shorts"]
         en = [h for h in en if h.lower() != "#shorts"]
@@ -1533,6 +1549,10 @@ def assemble(film: dict, plan_t: dict, lengths: list[float], work: Path, project
                 .replace("__GFX__", "\n".join(shot(i, s) for i, s in shots if s["kind"] in ("anim", "scene")))
                 .replace("__DURATION__", str(plan_t["duration"]))
                 .replace("__VOICE_DURATION__", f"{voice_len:.3f}"))
+    if BRAND != "Know This Daily":
+        html = rebrand(html).replace("Follow for <b>one new thing</b><br />every day", BRAND_LINE)
+        if BRAND_LOGO:
+            html = re.sub(r'<svg viewBox="0 0 800 800">.*?</svg>', lambda _: BRAND_LOGO, html, flags=re.S)
     (project / "index.html").write_text(html)
     (assets / "film.js").write_text("window.FILM = " + json.dumps(plan_t, ensure_ascii=False) + ";\n")
 

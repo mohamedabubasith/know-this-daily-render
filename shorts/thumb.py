@@ -8,10 +8,12 @@ The words come from film.thumb (written by the script writer); the hook stands i
 """
 import html
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
+BRAND_UP = html.escape((os.environ.get("SHORTS_BRAND") or "Know This Daily").upper())  # the channel name on screen
 
 FONT_TA = Path(__file__).parent / "template" / "assets" / "fonts" / "NotoSansTamil.ttf"
 FONTS = ('<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Catamaran:wght@800;900'
@@ -34,7 +36,7 @@ h1.ta{{line-height:1.22;letter-spacing:0}}
 h1 b{{color:#ffc21a}}
 .sub{{margin-top:26px;font:700 36px/1.2 Inter,"Noto Sans Tamil";color:#cfd4f2;max-width:520px}}
 </style>
-<div id="r"><img id="pic" src="{pic}"><div id="edge"></div><div id="panel"></div><div id="brand">KNOW THIS DAILY</div>
+<div id="r"><img id="pic" src="{pic}"><div id="edge"></div><div id="panel"></div><div id="brand">{BRAND_UP}</div>
 <div id="txt"><div class="part">{label}</div><h1 id="h" class="{cls}">{words}</h1><div class="sub">{line}</div></div></div>
 <script>window.fit = () => {{ const h = document.getElementById("h"); let s = 132;
   while (s > 56 && (h.scrollWidth > 590 || h.offsetHeight > {max_h})) h.style.fontSize = (s -= 4) + "px"; }};</script>
@@ -54,7 +56,7 @@ h1{{position:absolute;left:70px;right:70px;top:1020px;margin:0;text-align:center
 h1.ta{{font:900 112px/1.28 "Noto Sans Tamil",sans-serif}}
 h1 b{{color:#ffd21f;font-weight:inherit}}
 </style>
-<div id="r"><img id="pic" src="{pic}"><div id="g"></div><div id="bug">KNOW THIS DAILY</div><div id="bar"></div>
+<div id="r"><img id="pic" src="{pic}"><div id="g"></div><div id="bug">{BRAND_UP}</div><div id="bar"></div>
 <h1 id="h" class="{cls}">{words}</h1></div>
 <script>window.fit = () => {{ const h = document.getElementById("h"); let s = 112;
   while (s > 56 && (h.scrollWidth > 940 || h.offsetHeight > 420)) h.style.fontSize = (s -= 4) + "px"; }};</script>
@@ -93,7 +95,7 @@ def page(film: dict, job: Path) -> tuple[str, tuple[int, int]]:
     t = film.get("thumb") or {}
     words = str(t.get("words") or film.get("hook") or film.get("en_title") or "Know this")
     shots = timing(project)
-    common = {"fonts": FONTS, "font_ta": FONT_TA.as_uri(), "words": marked(words), "cls": "ta" if TAMIL.search(words) else ""}
+    common = {"fonts": FONTS, "font_ta": FONT_TA.as_uri(), "words": marked(words), "cls": "ta" if TAMIL.search(words) else "", "BRAND_UP": BRAND_UP}
     if film.get("format") == "lesson":
         # The host, alone, from the intro: she stands in the middle there and nothing overlaps her.
         # ponytail: one fixed moment; a blink in that frame is possible. Pick among a few frames if it ever shows.

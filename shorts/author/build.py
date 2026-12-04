@@ -12,9 +12,11 @@ Errors are printed as "ERROR: ..." and the exit code is 1.
 """
 import html
 import json
+import os
 import pathlib
 import re
 import sys
+BRAND_UP = html.escape((os.environ.get("SHORTS_BRAND") or "Know This Daily").upper())  # the channel name on screen
 
 HERE = pathlib.Path(__file__).parent
 T = json.loads((HERE / "timing.json").read_text())
@@ -120,7 +122,7 @@ for i, c in enumerate(T["subs"]):
   </style>
   <div id="root" data-composition-id="brand" data-width="1080" data-height="1920">
     <div id="brand-mark" class="clip" data-start="0.6" data-duration="{r(END - 0.6)}" data-track-index="1">
-      <div id="brand-in"><div id="brand-sun"></div><span>KNOW THIS DAILY</span></div>
+      <div id="brand-in"><div id="brand-sun"></div><span>{BRAND_UP}</span></div>
     </div>
   </div>
   <script>
