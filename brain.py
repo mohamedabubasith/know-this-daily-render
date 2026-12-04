@@ -19,6 +19,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+import posted
 from shorts import pipeline as p
 
 STUDIO = os.environ.get("STUDIO_URL", "")
@@ -101,27 +102,53 @@ def series_parts(lib: list[dict], series: str, part: int) -> list[dict]:
 
 # ---------------------------------------------------------------- the jobs
 
+def made_list(inp: dict) -> list[str]:
+    """Topics already made: the studio's list, then posted.jsonl (manual uploads too) and the channel's YouTube titles.
+    Newest last, because the prompt keeps the last 40."""
+    rows = posted.load()
+    titles = [v["title"] for v in (inp.get("stats") or {}).get("videos", []) if v.get("title")]
+    out = list(inp.get("made") or []) + titles[::-1] + [r.get("topic") or r.get("title", "") for r in rows]
+    return list(dict.fromkeys(t for t in out if t))
+
+
 def think(inp: dict) -> dict:
     op, lib = inp["op"], inp.get("lib") or []
+    if op in ("plan", "news", "ideas"):
+        try:  # channel videos the log has not seen (manual uploads too): brain.yml commits posted.jsonl
+            posted.from_channel(inp.get("stats") or {})
+        except Exception:  # noqa: BLE001 - the log is a help, never a reason to fail a plan
+            traceback.print_exc()
     if op == "plan":
         idea = inp.get("idea") or None
         found = related(idea or "", lib) if idea else []
         first = next((r for r in lib if r["job"] == inp.get("first")), None)
         if first:  # ➕ Next part: that exact video leads
             found = [first] + [r for r in found if r["job"] != first["job"]]
-        plan, usage = p.make_plan(idea, inp.get("made") or [], inp.get("feedback") or [], found,
+        made = made_list(inp)
+        plan, usage = p.make_plan(idea, made, inp.get("feedback") or [], found,
                                   None if idea else result_lines(inp.get("stats") or {}, lib))
+        if not idea and not first:  # a daily topic: never one already posted (an owner's idea or next part may repeat)
+            titles = [v["title"] for v in (inp.get("stats") or {}).get("videos", []) if v.get("title")]
+            hits = posted.repeats(f"{plan.get('topic', '')} {plan.get('title_idea', '')}", titles=titles)
+            if hits:
+                print(f"plan repeats a posted video: {hits}; asking for another topic", flush=True)
+                plan, usage = p.make_plan(None, made + [f"{h} (POSTED: pick a completely different subject)" for h in hits],
+                                          inp.get("feedback") or [], found, result_lines(inp.get("stats") or {}, lib))
+                again = posted.repeats(f"{plan.get('topic', '')} {plan.get('title_idea', '')}", titles=titles)
+                if again:
+                    raise p.StepError(f"The planner picked a topic already posted twice ({again[0]}). No video made; "
+                                      "send an idea or tap retry.")
         return {"plan": plan, "usage": usage}
     if op == "revise_plan":
         found = related(f"{inp.get('idea') or ''} {inp['change']}", lib)
         plan, usage = p.revise_plan(inp["plan"], inp["change"], inp.get("idea"), inp.get("changes") or [], found)
         return {"plan": plan, "usage": usage}
     if op == "news":  # 📰 today's world news: Claude's 3 best stories for a video, from the feeds' own facts
-        stories, usage = p.latest_news(inp.get("made") or [])
+        stories, usage = p.latest_news(made_list(inp))
         return {"stories": stories, "usage": usage}
     if op == "ideas":
         stats = inp.get("stats") or {}
-        d, usage = p.next_ideas(result_lines(stats, lib), inp.get("made") or [],
+        d, usage = p.next_ideas(result_lines(stats, lib), made_list(inp),
                                 [f"on \"{c['video']}\": {c['text']}" for c in stats.get("comments", [])])
         text = ("💡 <b>What to make next</b>\n\n" + safe(d["reading"]) + "\n\n"
                 + "\n\n".join(f"{i}. <code>{safe(x['idea'])}</code>\n{safe(x['why'])}" for i, x in enumerate(d["ideas"], 1))

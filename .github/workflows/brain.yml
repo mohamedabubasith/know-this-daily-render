@@ -12,7 +12,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write  # only to commit posted.jsonl (the log of posted videos)
 
 jobs:
   think:
@@ -31,3 +31,23 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           STUDIO_URL: ${{ secrets.STUDIO_URL }}
         run: python3 brain.py "${{ inputs.req }}"
+      - name: Save new channel videos to posted.jsonl
+        if: always()
+        run: |
+          git diff --quiet -- posted.jsonl && exit 0
+          git config user.name "know-this-daily-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp posted.jsonl /tmp/posted.new
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 - <<'PY'
+          import json, posted
+          for line in open("/tmp/posted.new"):
+              if line.strip():
+                  posted.add(json.loads(line))
+          PY
+            git diff --quiet -- posted.jsonl && exit 0
+            git commit -qm "Log channel videos in posted.jsonl" -- posted.jsonl && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          echo "could not save posted.jsonl (not fatal)"

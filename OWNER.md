@@ -34,6 +34,15 @@ Track subscribers, views per video, watch time and follows every week, and steer
   language, flags tricky ones, saves reports to reports/ and sends them to Abu's Telegram.
 - Reports: reports/<date>-*.md, also sent to Telegram via the n8n workflow "KTD report: Telegram".
 
+## Never repeat a topic: posted.jsonl
+
+`posted.jsonl` (this repo) logs every video posted: date, topic, title, YouTube and Instagram links, how it was posted.
+- brain.py adds the channel's YouTube titles to the planner's "already made" list, and refuses a daily plan on a posted
+  subject (asks once for another topic, then stops). brain.yml commits new channel videos it sees into the log.
+- Anyone who posts outside the studio (one-off uploads, Abu's own Shorts) logs it right away:
+  `python3 posted.py add --topic ".." --title ".." --youtube URL --instagram URL --how manual`, then commit.
+- Before a video goes past its plan, check it: `python3 posted.py check "<plan topic>"`.
+
 ## Hard limits (even as owner)
 
 - True facts only. Never invent numbers, quotes or sources.
