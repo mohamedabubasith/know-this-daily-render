@@ -1,0 +1,50 @@
+name: voice test
+# TEMPORARY (remove after the owner has heard it): the same facts written the present way (short sentences, one voice
+# piece per sentence) and as flowing spoken Tamil (one take per line), so the owner can compare by ear.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  voice:
+    # One way of writing and voicing the same facts (Maya 2 Native, Apache-2.0) on this runner's CPU, the same engine and versions as the render workflow.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        way: [1-old-anirban, 2-new-anirban, 3-new-ahana, 4-new-anirban-one-take]
+    env:
+      MAYA_REV: c6b376868e268551d065c4206193e96257bef4a1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          prune-cache: false
+          cache-dependency-glob: "requirements*.lock"
+          cache-suffix: kayal-voice
+      - name: Kayal model cache (5 GB, downloaded once)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: kayal-maya2-native-v1
+      - name: Kayal engine code cache
+        uses: actions/cache@v4
+        with:
+          path: ~/maya
+          key: kayal-engine-${{ env.MAYA_REV }}
+      - name: Speak this way's lines
+        run: |
+          [ -d ~/maya/maya3 ] || { git clone -q https://github.com/MayaResearch/maya2-native ~/maya && git -C ~/maya checkout -q "$MAYA_REV"; }
+          uv venv -q --python 3.12 ~/kayal-env
+          uv pip install -q --python ~/kayal-env "torch==2.8.0" "torchaudio==2.8.0" --index-url https://download.pytorch.org/whl/cpu
+          uv pip install -q --python ~/kayal-env "transformers==5.6.2" "tokenizers>=0.22,<0.23" numpy scipy soundfile "huggingface_hub>=1.0" safetensors pyyaml
+          python3 -c "import json; json.dump(json.load(open('story/voice_test_units.json'))['${{ matrix.way }}'], open('units.json', 'w'), ensure_ascii=False)"
+          ~/kayal-env/bin/python -I indic/kayal_voice.py "$PWD/units.json" "$HOME/maya"
+          ls -laR voice-out; tail -20 "$HOME/kayal.log" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-test-${{ matrix.way }}
+          path: voice-out/
+          retention-days: 7
