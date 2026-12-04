@@ -7,6 +7,10 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: ["swangle 1", "angle-egl 1", "egl 1", "vulkan 1", "swangle 0.5"]
     timeout-minutes: 90
     defaults:
       run:
@@ -20,18 +24,18 @@ jobs:
           cache-dependency-path: cartoon3d/package-lock.json
       - name: Packages
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg libegl-mesa0 libgl1-mesa-dri libgles2 mesa-vulkan-drivers libvulkan1 >/dev/null
           npm ci --no-audit --no-fund
           npx remotion browser ensure
           nproc; lscpu | grep "Model name"
-      - name: Render 150 frames at full size, with the effects check
-        env:
-          REMOTION_GL: swangle
-        run: node scripts/kallanai-render.mjs final out/test.mp4 --range 316-465 --gate 330
+      - name: Render 20 frames, with the effects check
+        run: |
+          set -- ${{ matrix.mode }}
+          REMOTION_GL=$1 node scripts/kallanai-render.mjs final out/test.mp4 --range 316-335 --gate 330 --scale $2
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cartoon3d-test
+          name: cartoon3d-test-${{ strategy.job-index }}
           path: |
             cartoon3d/out/*.mp4
             cartoon3d/out/*fxcheck*
