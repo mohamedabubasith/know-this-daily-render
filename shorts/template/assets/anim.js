@@ -25,6 +25,9 @@
     return (Math.round(n * 10) / 10).toLocaleString("en-US");
   };
   const fmtLike = (n, target) => fmt(Number.isInteger(target) ? Math.round(n) : n);
+  // A year (1819, 2006) is shown as it is: no thousands comma and no count-up from 0, which would read as a quantity.
+  const isYear = (v, unit) => Number.isInteger(v) && v >= 1000 && v <= 2100 && /^(|year|ad|ce|bc|bce)$/i.test((unit || "").trim());
+  const countText = (v, p, unit) => isYear(v, unit) ? String(v) : fmtLike(v * p, v);
   const reps = (span, cycle) => Math.max(0, Math.floor(span / cycle) - 1);
   const clip = (s, n) => (s || "").length > n ? s.slice(0, n - 1) + "…" : s || "";
 
@@ -321,7 +324,7 @@
     tl.fromTo(ruler, { opacity: 0 }, { opacity: 1, duration: 0.3 }, s.t0 + 0.1);
     tl.fromTo(pin, { scale: 0, transformOrigin: `${x}px ${ry}px` }, { scale: 1, duration: 0.3, ease: "back.out(2)" }, s.t0 + 0.2);
     tl.fromTo(proxy, { p: 0 }, { p: 1, duration: 1.7, ease: "power2.out",
-      onUpdate: () => { num.textContent = fmtLike(v * proxy.p, v) + (pct ? "%" : ""); pin.setAttribute("cx", x + rw * stop * proxy.p); } }, s.t0);
+      onUpdate: () => { num.textContent = countText(v, proxy.p, unit) + (pct ? "%" : ""); pin.setAttribute("cx", x + rw * stop * proxy.p); } }, s.t0);
     tl.fromTo(u, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35 }, s.t0 + 0.4);
     // What the number means, and the picture it belongs to.
     const ny = ry + 110;
@@ -351,7 +354,7 @@
     u.textContent = pct ? "" : clip(unit, 14).toUpperCase();
     const proxy = { p: 0 };
     tl.fromTo(num, { scale: 0.7, opacity: 0, transformOrigin: `${W / 2}px ${y - 120}px` }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.8)" }, s.t0 - 0.1);
-    tl.fromTo(proxy, { p: 0 }, { p: 1, duration: 1.5, ease: "power2.out", onUpdate: () => { num.textContent = fmtLike(v * proxy.p, v) + (pct ? "%" : ""); } }, s.t0);
+    tl.fromTo(proxy, { p: 0 }, { p: 1, duration: 1.5, ease: "power2.out", onUpdate: () => { num.textContent = countText(v, proxy.p, unit) + (pct ? "%" : ""); } }, s.t0);
     tl.fromTo(u, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35 }, s.t0 + 0.5);
     if (item.label) { // slammed on like a rubber stamp
       const stamp = html("div", "anim-stamp", clip(item.label, 44), root);
@@ -379,7 +382,7 @@
     u.textContent = pct ? "" : clip(unit, 18).toUpperCase();
     const proxy = { p: 0 };
     tl.fromTo(proxy, { p: 0 }, { p: 1, duration: 1.7, ease: "power2.out", onUpdate: () => {
-      num.textContent = fmtLike(v * proxy.p, v) + (pct ? "%" : "");
+      num.textContent = countText(v, proxy.p, unit) + (pct ? "%" : "");
       const on = Math.round(N * stop * proxy.p);
       ticks.forEach((t, k) => t.setAttribute("stroke", k < on ? accent : T.soft));
     } }, s.t0);
@@ -494,7 +497,8 @@
       return d || "M 0 0";
     };
     const end = -lon; // finish with the pin facing the viewer
-    const proxy = { rot: end - 2.4 };
+    const spin = 0.6; // a short turn, so the globe opens on the same side of the Earth as the pin
+    const proxy = { rot: end - spin };
     // Land rings, each point turned with the globe. Where a coast goes round to the far side, the outline follows
     // the rim of the disc (the short way) until the coast comes back into sight.
     const LAND = window.KTD_LAND || [];
@@ -536,7 +540,7 @@
       pin.setAttribute("transform", `translate(${q.x} ${q.y})`);
       pin.setAttribute("opacity", q.z > 0.05 ? 1 : 0);
     };
-    tl.fromTo(proxy, { rot: end - 2.4 }, { rot: end, duration: Math.min(2.6, s.span * 0.7), ease: "power2.inOut", onUpdate: draw }, s.t0 - 0.3);
+    tl.fromTo(proxy, { rot: end - spin }, { rot: end, duration: Math.min(2.6, s.span * 0.7), ease: "power2.inOut", onUpdate: draw }, s.t0 - 0.3);
     tl.fromTo(pulse, { attr: { r: 18 }, opacity: 1 }, { attr: { r: 60 }, opacity: 0, duration: 1.1, repeat: reps(s.span, 1.1), ease: "power2.out" }, s.t0);
     draw();
     const it = a.items[0];
