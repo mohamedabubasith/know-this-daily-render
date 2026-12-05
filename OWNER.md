@@ -27,6 +27,10 @@ Track subscribers, views per video, watch time and follows every week, and steer
   upload, one re-edit with a fix it chooses (format, look, pictures, words, language, music), or hold back.
   Go to 4 a day once the check has proven itself for a week.
   Each step goes ahead on its own after 15 minutes unless Abu taps to edit or reject.
+- Map The News (@MapTheNews, channels/worldpulse): Claude scheduled task "Map The News: make and supervise videos"
+  (about 11:00 and 18:00 IST) starts n8n "Map The News: studio", watches render.yml (channel worldpulse), fixes code
+  bugs and re-runs, then reports. n8n's own 1:30 PM timer is parked. The video posts to YouTube by itself 15 minutes
+  after the quality check says ok/minor (config "upload": true) unless Abu taps Drop; state in n8n table mtn_uploads.
 - This repo: brain.py and shorts/prompts/ write the plans and scripts (Claude on GitHub Actions); render.py makes video.
 - Comments, near real time: n8n "KTD comments: watch" checks every 5 min and starts .github/workflows/comments.yml
   (comments.py, Claude); n8n "KTD comments: receive Claude decisions" saves them and "send queued replies" posts every
