@@ -24,7 +24,7 @@ on:
         default: ""
         type: string
       channel:
-        description: "ktd = Know This Daily (the studio); another name = channels/<name>/ (channel.py, no studio)"
+        description: "ktd = Know This Daily (the studio). Map The News now renders in its own repo, map-the-news"
         required: false
         default: ktd
         type: string

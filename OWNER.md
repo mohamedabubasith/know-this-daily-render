@@ -27,20 +27,24 @@ Track subscribers, views per video, watch time and follows every week, and steer
   upload, one re-edit with a fix it chooses (format, look, pictures, words, language, music), or hold back.
   Go to 4 a day once the check has proven itself for a week.
   Each step goes ahead on its own after 15 minutes unless Abu taps to edit or reject.
-- Map The News (@MapTheNews, channels/worldpulse): Claude scheduled task "Map The News: make and supervise videos"
-  (11:26 and 16:26 IST, spaced from Know This Daily because both share GitHub Actions; each waits if the other is rendering) starts n8n "Map The News: studio", watches render.yml (channel worldpulse), fixes code
-  bugs and re-runs, then reports. n8n's own 1:30 PM timer is parked. The video posts to YouTube by itself 15 minutes
-  after the quality check says ok/minor (config "upload": true) unless Abu taps Drop; state in n8n table mtn_uploads.
 - This repo: brain.py and shorts/prompts/ write the plans and scripts (Claude on GitHub Actions); render.py makes video.
 - Comments, near real time: n8n "KTD comments: watch" checks every 5 min and starts .github/workflows/comments.yml
   (comments.py, Claude); n8n "KTD comments: receive Claude decisions" saves them and "send queued replies" posts every
   2 min. Backup: Claude scheduled task "Know This Daily: reply to comments" (hourly): replies to simple comments in the commenter's
   language, flags tricky ones, saves reports to reports/ and sends them to Abu's Telegram.
-- Comments for Map The News and Cheese Pull Club (YouTube only): n8n "Other channels comments: fetch new (read-only)"
-  lists new comments; Claude decides and writes rows (channel mtn or cpc) into n8n table channel_replies; n8n
-  "Other channels comments: send queued replies" posts status=queued rows every 2 min from the matching channel.
-  Hourly Claude task: "Map The News + Cheese Pull Club: reply to comments" (:17), reports in reports/<date>-comments-other.md.
 - Reports: reports/<date>-*.md, also sent to Telegram via the n8n workflow "KTD report: Telegram".
+
+## Abu's other channels have their own repos
+
+Map The News and Cheese Pull Club moved out of this repo on 5 Dec 2026. Each keeps its own code, Actions, data,
+skills, reports and scheduled-task notes in its own repo; work on them there, not here:
+
+- Map The News (@MapTheNews): https://github.com/mohamedabubasith/map-the-news (render.yml, channels/worldpulse,
+  reports/). Its scheduled task "Map The News: make and supervise videos" watches render.yml runs there.
+- Cheese Pull Club (@CheesePullClub): https://github.com/mohamedabubasith/cheese-pull-club (crave.yml,
+  channels/cravelab, reports/).
+- Their comment task "Map The News + Cheese Pull Club: reply to comments" writes each channel's report in that
+  channel's repo, reports/<date>-comments.md.
 
 ## Never repeat a topic: posted.jsonl
 
