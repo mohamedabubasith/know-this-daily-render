@@ -36,6 +36,10 @@ Track subscribers, views per video, watch time and follows every week, and steer
   (comments.py, Claude); n8n "KTD comments: receive Claude decisions" saves them and "send queued replies" posts every
   2 min. Backup: Claude scheduled task "Know This Daily: reply to comments" (hourly): replies to simple comments in the commenter's
   language, flags tricky ones, saves reports to reports/ and sends them to Abu's Telegram.
+- Comments for Map The News and Cheese Pull Club (YouTube only): n8n "Other channels comments: fetch new (read-only)"
+  lists new comments; Claude decides and writes rows (channel mtn or cpc) into n8n table channel_replies; n8n
+  "Other channels comments: send queued replies" posts status=queued rows every 2 min from the matching channel.
+  Hourly Claude task: "Map The News + Cheese Pull Club: reply to comments" (:17), reports in reports/<date>-comments-other.md.
 - Reports: reports/<date>-*.md, also sent to Telegram via the n8n workflow "KTD report: Telegram".
 
 ## Never repeat a topic: posted.jsonl
