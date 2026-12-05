@@ -5,6 +5,11 @@
 # Needs N8N_MCP_URL and N8N_MCP_TOKEN in the container's environment (set in Coolify).
 set -euo pipefail
 export PATH="/opt/codeman-cli/bin:$HOME/.local/bin:$PATH"  # Codeman keeps the agent CLIs here
+# n8n MCP access: Coolify env, or the files the owner's setup popup wrote on the server.
+for v in N8N_MCP_URL N8N_MCP_TOKEN; do
+  f="$HOME/.config/$(echo "$v" | tr 'A-Z_' 'a-z-')"
+  if [ -z "${!v:-}" ] && [ -f "$f" ]; then export "$v=$(cat "$f")"; fi
+done
 cd "$(dirname "$0")/.."
 chmod +x ops/run.sh
 

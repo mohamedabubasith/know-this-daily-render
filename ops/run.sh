@@ -6,6 +6,11 @@
 # Usage: ops/run.sh <task> [claude-model]     task = file name in ops/tasks/ without .md
 set -uo pipefail
 export PATH="/opt/codeman-cli/bin:$HOME/.local/bin:$PATH"  # Codeman keeps the agent CLIs here
+# n8n MCP access: Coolify env, or the files the owner's setup popup wrote on the server.
+for v in N8N_MCP_URL N8N_MCP_TOKEN; do
+  f="$HOME/.config/$(echo "$v" | tr 'A-Z_' 'a-z-')"
+  if [ -z "${!v:-}" ] && [ -f "$f" ]; then export "$v=$(cat "$f")"; fi
+done
 cd "$(dirname "$0")/.."
 task="${1:?usage: ops/run.sh <task> [claude-model]}"
 model="${2:-sonnet}"
