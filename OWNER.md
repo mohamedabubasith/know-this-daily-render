@@ -28,7 +28,7 @@ Track subscribers, views per video, watch time and follows every week, and steer
   Go to 4 a day once the check has proven itself for a week.
   Each step goes ahead on its own after 15 minutes unless Abu taps to edit or reject.
 - Map The News (@MapTheNews, channels/worldpulse): Claude scheduled task "Map The News: make and supervise videos"
-  (about 11:00 and 18:00 IST) starts n8n "Map The News: studio", watches render.yml (channel worldpulse), fixes code
+  (11:26 and 16:26 IST, spaced from Know This Daily because both share GitHub Actions; each waits if the other is rendering) starts n8n "Map The News: studio", watches render.yml (channel worldpulse), fixes code
   bugs and re-runs, then reports. n8n's own 1:30 PM timer is parked. The video posts to YouTube by itself 15 minutes
   after the quality check says ok/minor (config "upload": true) unless Abu taps Drop; state in n8n table mtn_uploads.
 - This repo: brain.py and shorts/prompts/ write the plans and scripts (Claude on GitHub Actions); render.py makes video.
