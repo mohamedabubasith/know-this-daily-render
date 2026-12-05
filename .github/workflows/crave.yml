@@ -1,7 +1,8 @@
 name: crave
 run-name: "crave ${{ inputs.job_id }}"
-# Cheese Pull Club (first called Crave Lab): n8n starts this when Abu sends a food clip to its bot. It fetches the clip from Telegram
-# (by its file id, with the bot's token kept as a secret), covers the AI tool's corner logo and writes the upload
+# Cheese Pull Club (first called Crave Lab): n8n starts this when Abu sends a food clip to its bot. n8n downloads the clip with its
+# own Telegram credential and puts it on the crave-inbox branch as <job_id>.mp4; this run reads it from there (deleting it
+# after), or from Telegram by its file id when the CRAVE_TELEGRAM_TOKEN secret is set and the inbox has no clip. It covers the AI tool's corner logo and writes the upload
 # details (crave.py). The n8n bot then shows Abu the clip and uploads only when he taps Upload.
 on:
   workflow_dispatch:
@@ -9,7 +10,7 @@ on:
       job_id: { description: "job id (names the run and the files)", required: true, type: string }
       file_id: { description: "Telegram file id of the clip Abu sent", required: true, type: string }
 permissions:
-  contents: read
+  contents: write  # to delete the clip from the crave-inbox branch
 jobs:
   clip:
     runs-on: ubuntu-24.04
@@ -26,15 +27,23 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
           npm install -g @anthropic-ai/claude-code >/dev/null 2>&1
-      - name: The clip from Telegram
+      - name: The clip (from the crave-inbox branch, else from Telegram)
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           TOKEN: ${{ secrets.CRAVE_TELEGRAM_TOKEN }}
           FILE_ID: ${{ inputs.file_id }}
         run: |
           case "$JOB" in *[!A-Za-z0-9_-]*|'') echo "bad job id"; exit 1;; esac
-          test -n "$TOKEN" || { echo "the CRAVE_TELEGRAM_TOKEN secret is missing"; exit 1; }
-          path=$(curl -sf --get "https://api.telegram.org/bot$TOKEN/getFile" --data-urlencode "file_id=$FILE_ID" | python3 -c "import json,sys; print(json.load(sys.stdin)['result']['file_path'])")
-          mkdir -p in && curl -sf -o in/clip.mp4 "https://api.telegram.org/file/bot$TOKEN/$path"
+          mkdir -p in
+          if gh api "repos/$REPO/contents/$JOB.mp4?ref=crave-inbox" -H "Accept: application/vnd.github.raw" > in/clip.mp4 2>/dev/null && [ -s in/clip.mp4 ]; then
+            echo "clip from the crave-inbox branch"
+          elif [ -n "$TOKEN" ]; then
+            path=$(curl -sf --get "https://api.telegram.org/bot$TOKEN/getFile" --data-urlencode "file_id=$FILE_ID" | python3 -c "import json,sys; print(json.load(sys.stdin)['result']['file_path'])")
+            curl -sf -o in/clip.mp4 "https://api.telegram.org/file/bot$TOKEN/$path"
+          else
+            echo "no clip: n8n did not put $JOB.mp4 on the crave-inbox branch"; exit 1
+          fi
           ffprobe -v error -show_entries stream=codec_type,width,height:format=duration -of csv=p=0 in/clip.mp4
       - name: Cover the logo, write the details
         env:
@@ -56,3 +65,11 @@ jobs:
           name: ${{ inputs.job_id }}-check
           path: job/${{ inputs.job_id }}/check.jpg
           retention-days: 30
+      - name: Remove the clip from the inbox
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          sha=$(gh api "repos/$REPO/contents/$JOB.mp4?ref=crave-inbox" --jq .sha 2>/dev/null) || exit 0
+          gh api -X DELETE "repos/$REPO/contents/$JOB.mp4" -f message="crave: done with $JOB" -f branch=crave-inbox -f sha="$sha" >/dev/null
