@@ -119,14 +119,23 @@ def review(job: Path) -> dict:
     cmd = ["claude", "-p", prompt, "--model", p.MODEL, "--system-prompt", SYSTEM, "--output-format", "json",
            "--json-schema", json.dumps(SCHEMA), "--allowedTools", "Read", "--disallowedTools", "Bash", "Write", "Edit",
            "WebFetch", "WebSearch", "Agent", "--no-session-persistence", "--strict-mcp-config"]
-    done = subprocess.run(cmd, cwd=stage, env=env, capture_output=True, text=True, timeout=900)
-    out = json.loads(done.stdout)
-    data = out.get("structured_output")
-    if not isinstance(data, dict):
-        m = re.search(r"\{.*\}", out.get("result") or "", re.S)
-        data = json.loads(m.group(0)) if m else None
+    data = None
+    try:
+        done = subprocess.run(cmd, cwd=stage, env=env, capture_output=True, text=True, timeout=900)
+        out = json.loads(done.stdout)
+        data = out.get("structured_output")
+        if not isinstance(data, dict):
+            m = re.search(r"\{.*\}", out.get("result") or "", re.S)
+            data = json.loads(m.group(0)) if m else None
+    except (json.JSONDecodeError, subprocess.TimeoutExpired):
+        data = None
     if not isinstance(data, dict) or data.get("verdict") not in ("ok", "minor", "major"):
-        raise RuntimeError("Claude gave no verdict")
+        # Claude failed (a usage limit, an outage): the free vision model looks at 10 frames spread over the film
+        pick = [f for _, f in shots][:: max(1, len(shots) // 10)][:10]
+        data, _ = p.opencode_json(SYSTEM, f"The frames are attached in order. Script and sound:\n{(stage / 'script.txt').read_text()[:6000]}\n\nReview it.",
+                                  SCHEMA, "qa", p.FALLBACK_VISION, cwd=stage, files=pick)
+    if not isinstance(data, dict) or data.get("verdict") not in ("ok", "minor", "major"):
+        raise RuntimeError("no verdict from Claude or the fallback")
     data["frames"] = len(shots)
     return data
 

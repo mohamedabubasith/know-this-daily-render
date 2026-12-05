@@ -277,6 +277,55 @@ def claude_token() -> str:
     return token
 
 
+# ---- free fallback: OpenCode's free models (no account needed; OPENCODE_API_KEY raises the limits when set). Used when
+# Claude fails, e.g. "You've hit your 5-hour limit". Text and JSON: FALLBACK_TEXT; pictures: FALLBACK_VISION (reads
+# images); drawing the film (an agent with files and the build script): FALLBACK_AGENT.
+FALLBACK_TEXT = os.environ.get("SHORTS_FALLBACK_MODEL", "opencode/deepseek-v4.1-flash-free")
+FALLBACK_VISION = os.environ.get("SHORTS_FALLBACK_VISION", "opencode/nemotron-3.5-super-vl-free")
+FALLBACK_AGENT = os.environ.get("SHORTS_FALLBACK_AGENT", "opencode/deepseek-v4.1-flash-free")
+
+
+def opencode(prompt: str, model: str, cwd: Path | str | None = None, files: list = (), timeout: int = 900) -> str:
+    """One headless OpenCode run; its reply as plain text."""
+    if not shutil.which("opencode"):
+        raise StepError("the free fallback (opencode) is not installed")
+    env = {k: v for k, v in os.environ.items() if not (k == "OPENCODE_API_KEY" and not v)}  # an empty key would be sent
+    env["OPENCODE_DISABLE_AUTOUPDATE"] = "1"
+    paths = [str(Path(f) if Path(f).is_absolute() else Path(cwd or ".") / f) for f in files]  # opencode wants full paths
+    cmd = ["opencode", "run", prompt, "-m", model] + [a for f in paths for a in ("-f", f)]
+    done = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
+    text = re.sub(r"\x1b\[[0-9;]*m", "", done.stdout + "\n" + done.stderr)
+    if done.returncode or re.search(r"^Error:", text, re.M):
+        raise StepError(f"the free fallback ({model}) failed: {text.strip()[-300:]}")
+    return text
+
+
+def opencode_json(system: str, prompt: str, schema: dict, step: str, model: str = "", cwd=None, files: list = ()) -> tuple[dict, dict]:
+    """claude_json's free stand-in: the same JSON, parsed from the reply."""
+    model = model or FALLBACK_TEXT
+    ask = (f"{system}\n\n{prompt}\n\nAnswer with ONE JSON object only (no prose, no code fences) that matches this "
+           f"JSON schema exactly:\n{json.dumps(schema)}")
+    last, t0 = "", time.monotonic()
+    for _ in range(2):
+        try:
+            text = opencode(ask, model, cwd, files)
+        except StepError as e:
+            last = str(e)
+            continue
+        for m in re.finditer(r"\{", text):  # the first parseable object
+            try:
+                data, _ = json.JSONDecoder().raw_decode(text[m.start():])
+            except json.JSONDecodeError:
+                continue
+            if isinstance(data, dict) and all(k in data for k in schema.get("required", [])):
+                print(f"{step}: answered by the free fallback {model}", flush=True)
+                return data, {"step": step, "model": model, "cost_usd": 0, "input_tokens": 0, "output_tokens": 0,
+                              "cache_read_tokens": 0, "cache_write_tokens": 0, "seconds": round(time.monotonic() - t0, 1)}
+        last = "no JSON with the required fields in the reply"
+    raise StepError(f"the free fallback ({step}) failed: {last}")
+
+
+
 def claude_json(system: str, prompt: str, schema: dict, step: str, model: str = MODEL, think: bool = True) -> tuple[dict, dict]:
     """One Claude call with no tools, answering in JSON that matches `schema`. Returns (data, usage)."""
     env = {**os.environ, "CLAUDE_CODE_OAUTH_TOKEN": claude_token(), "DISABLE_AUTOUPDATER": "1",
@@ -317,7 +366,8 @@ def claude_json(system: str, prompt: str, schema: dict, step: str, model: str = 
             }
             return data, usage
         last = "Claude did not return JSON"
-    raise StepError(f"Claude ({step}) failed: {last}")
+    print(f"Claude ({step}) failed ({last[:120]}); trying the free fallback", flush=True)
+    return opencode_json(rebrand(system), prompt, schema, step)
 
 
 def _library_block(related: list[dict]) -> str:
@@ -1602,6 +1652,34 @@ def _kit(project: Path) -> None:
 
 
 def _claude_author(project: Path, prompt: str, step: str) -> dict:
+    """Claude draws the film; if Claude fails (a usage limit, an outage), the free OpenCode agent does it instead."""
+    try:
+        return _claude_author_run(project, prompt, step)
+    except Cancelled:
+        raise
+    except StepError as e:
+        print(f"Claude ({step}) failed ({str(e)[:160]}); the free fallback draws instead", flush=True)
+        return _opencode_author(project, prompt, step)
+
+
+def _opencode_author(project: Path, prompt: str, step: str) -> dict:
+    """The free OpenCode agent works in `project` with the same rules (AUTHOR.md), the build script and ./hf only."""
+    (project / "opencode.json").write_text(json.dumps({
+        "$schema": "https://opencode.ai/config.json",
+        "permission": {"edit": "allow", "webfetch": "deny", "bash": {"*": "deny", "python3 build.py": "allow", "./hf *": "allow"}},
+    }))
+    rules = (AUTHOR / "AUTHOR.md").read_text()
+    t0 = time.monotonic()
+    try:
+        opencode(f"{rules}\n\n---\n\n{prompt} Never edit {', '.join((*KIT, 'timing.json', 'brief.json', 'index.html'))}.",
+                 FALLBACK_AGENT, cwd=project, timeout=AUTHOR_MINUTES * 60)
+    finally:
+        (project / "opencode.json").unlink(missing_ok=True)
+    return {"step": step, "model": FALLBACK_AGENT, "cost_usd": 0, "input_tokens": 0, "output_tokens": 0,
+            "cache_read_tokens": 0, "cache_write_tokens": 0, "seconds": round(time.monotonic() - t0, 1)}
+
+
+def _claude_author_run(project: Path, prompt: str, step: str) -> dict:
     """Claude draws and animates the film in `project`, with file tools, the build script and the HyperFrames CLI only."""
     env = {**os.environ, "CLAUDE_CODE_OAUTH_TOKEN": claude_token(), "DISABLE_AUTOUPDATER": "1",
            "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "HYPERFRAMES_NO_TELEMETRY": "1", "HYPERFRAMES_SKIP_SKILLS": "1",

@@ -44,6 +44,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}  # optional: the free fallback works without it
   HYPERFRAMES_NO_TELEMETRY: "1"
   SHORTS_CONFIG: ${{ github.workspace }}/.config
   JOB_ID: ${{ inputs.job_id }}
@@ -75,7 +76,7 @@ jobs:
           path: ~/.npm
           key: npm-claude-${{ runner.os }}
       - name: Claude Code
-        run: npm install -g @anthropic-ai/claude-code >/dev/null 2>&1
+        run: npm install -g @anthropic-ai/claude-code opencode-ai@1.19.6 >/dev/null 2>&1
       - name: The last shot list (edit or retry)
         if: inputs.prev_run != ''
         continue-on-error: true
@@ -361,7 +362,7 @@ jobs:
           uv venv --python 3.13 .venv && uv pip install --python .venv -r requirements.lock
           mkdir -p "$SHORTS_CONFIG" && chmod 700 "$SHORTS_CONFIG"
           [ -n "$HF_TOKEN" ] && printf '%s' "$HF_TOKEN" > "$SHORTS_CONFIG/hf-token" || true
-          npm install -g @anthropic-ai/claude-code >/dev/null 2>&1 || true
+          npm install -g @anthropic-ai/claude-code opencode-ai@1.19.6 >/dev/null 2>&1 || true
       - uses: actions/cache@v4
         with:
           path: ~/.npm
@@ -434,7 +435,7 @@ jobs:
           uv venv --python 3.13 .venv && uv pip install --python .venv -r requirements.lock
           mkdir -p "$SHORTS_CONFIG" && chmod 700 "$SHORTS_CONFIG"
           [ -n "$HF_TOKEN" ] && printf '%s' "$HF_TOKEN" > "$SHORTS_CONFIG/hf-token" || true
-          npm install -g @anthropic-ai/claude-code >/dev/null 2>&1 || true
+          npm install -g @anthropic-ai/claude-code opencode-ai@1.19.6 >/dev/null 2>&1 || true
       - uses: actions/cache@v4
         with:
           path: ~/.npm
@@ -642,7 +643,7 @@ jobs:
       # continue-on-error: a problem in the check itself must never fail the render.
       - name: Claude Code (for the quality check)
         continue-on-error: true
-        run: npm install -g @anthropic-ai/claude-code >/dev/null 2>&1
+        run: npm install -g @anthropic-ai/claude-code opencode-ai@1.19.6 >/dev/null 2>&1
       - name: Quality check
         if: env.CHANNEL == 'ktd'
         continue-on-error: true
