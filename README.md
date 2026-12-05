@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://www.youtube.com/@TheKnowThisDaily"><img src="brand/knowthisdaily-profile-800.png" width="180" alt="Know This Daily logo" /></a>
+</p>
+
 # Know This Daily: render
 
 The video-making part of the Know This Daily YouTube Shorts studio, run on GitHub Actions.
