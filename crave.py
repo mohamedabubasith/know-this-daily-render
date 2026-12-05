@@ -3,7 +3,8 @@
   python3 crave.py VIDEO JOB_DIR
 
 Claude looks at frames of the clip: where the AI tool's corner logo is, what the food is, and the upload details in
-Cheese Pull Club's style (channels/cravelab/style.md). ffmpeg covers the logo (delogo). Writes JOB_DIR/video.mp4 (cleaned),
+Cheese Pull Club's style (channels/cravelab/style.md). ffmpeg covers the logo (delogo) and upscales a clip under full HD to 1080 px on its short side
+(lanczos + light sharpen). Writes JOB_DIR/video.mp4 (cleaned),
 JOB_DIR/check.jpg (the logo corner before and after) and JOB_DIR/result.json in the same shape channel.py writes, so
 the n8n bot that uploads Map The News can upload this too. Abu sees the clip and the details, and taps Upload himself.
 """
@@ -98,29 +99,55 @@ def look(video: Path, stage: Path) -> tuple[dict, dict]:
     raise p.StepError("Claude did not answer about the clip")
 
 
+def upscale(w: int, h: int) -> tuple[str, str]:
+    """ffmpeg filters that bring the clip up to full HD (1080 on its short side) with a light sharpen; empty when it
+    is already that big. Returns (filters, what was done)."""
+    short = min(w, h)
+    if short >= 1080:
+        return "", ""
+    tw, th = (1080, -2) if w <= h else (-2, 1080)
+    return (f"scale={tw}:{th}:flags=lanczos,unsharp=5:5:0.6:5:5:0.0",
+            f"upscaled from {w}x{h} to full HD (1080 px on the short side) and lightly sharpened")
+
+
 def clean(video: Path, job: Path, logo: dict, dims: dict) -> str:
-    """Cover the logo; the clip is copied unchanged when there is none. Returns what was done, for Abu."""
+    """Cover the logo and upscale to full HD. Returns what was done, for Abu."""
     out = job / "video.mp4"
     w, h = dims["w"], dims["h"]
-    if not logo.get("found") or logo["w"] <= 0 or logo["h"] <= 0:
+    filters, notes = [], []
+    found = bool(logo.get("found")) and logo.get("w", 0) > 0 and logo.get("h", 0) > 0
+    if found:
+        pad = 6
+        x, y = max(1, logo["x"] - pad), max(1, logo["y"] - pad)
+        bw, bh = min(logo["w"] + 2 * pad, w - x - 1), min(logo["h"] + 2 * pad, h - y - 1)
+        if bw * bh > 0.06 * w * h:
+            raise p.StepError(f"the logo box Claude gave is too big to cover ({bw}x{bh}); send the clip again")
+        filters.append(f"delogo=x={x}:y={y}:w={bw}:h={bh}")  # before scaling: the box is in the clip's own pixels
+        name = logo.get("corner") if logo.get("corner") in CORNERS else "bottom-right"
+        notes.append(f"AI logo covered at {name} (x {x}, y {y}, {bw}x{bh} px)")
+    else:
+        notes.append("no AI logo found")
+    up, up_note = upscale(w, h)
+    if up:
+        filters.append(up)
+        notes.append(up_note)
+    rate = max(2.5, min(6.0, 80 / max(dims["d"], 1)))  # Mbit/s
+    if not filters:
         run("ffmpeg", "-v", "error", "-y", "-i", str(video), "-c", "copy", "-movflags", "+faststart", str(out))
-        return "no AI logo found; the clip is unchanged"
-    pad = 6
-    x, y = max(1, logo["x"] - pad), max(1, logo["y"] - pad)
-    bw, bh = min(logo["w"] + 2 * pad, w - x - 1), min(logo["h"] + 2 * pad, h - y - 1)
-    if bw * bh > 0.06 * w * h:
-        raise p.StepError(f"the logo box Claude gave is too big to cover ({bw}x{bh}); send the clip again")
-    run("ffmpeg", "-v", "error", "-y", "-i", str(video), "-vf", f"delogo=x={x}:y={y}:w={bw}:h={bh}",
-        "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "copy",
+        return "; ".join(notes + ["the clip is unchanged"])
+    run("ffmpeg", "-v", "error", "-y", "-i", str(video), "-vf", ",".join(filters),
+        # capped bitrate: n8n ran out of memory on a 17 MB upload (reports/2026-12-04-videos.md), so keep it ~10 MB at most
+        "-c:v", "libx264", "-crf", "18", "-maxrate", f"{rate:.1f}M", "-bufsize", f"{2 * rate:.1f}M", "-preset", "slow",
+        "-pix_fmt", "yuv420p",
+        "-c:a", "copy",
         "-movflags", "+faststart", str(out))
-    # before and after of that corner, for a look
-    name = logo.get("corner") if logo.get("corner") in CORNERS else "bottom-right"
-    cx, cy, cw, chh = corner_box(name, w, h)
-    t = f"{dims['d'] * 0.5:.2f}"
-    run("ffmpeg", "-v", "error", "-y", "-ss", t, "-i", str(video), "-ss", t, "-i", str(out), "-frames:v", "1",
-        "-filter_complex", f"[0]crop={cw}:{chh}:{cx}:{cy}[a];[1]crop={cw}:{chh}:{cx}:{cy}[b];[a][b]hstack,scale=-2:360",
-        str(job / "check.jpg"))
-    return f"AI logo covered at {name} (x {x}, y {y}, {bw}x{bh} px)"
+    if found:  # before and after of that corner, for a look (the cleaned clip scaled back to the original size)
+        cx, cy, cw, chh = corner_box(name, w, h)
+        t = f"{dims['d'] * 0.5:.2f}"
+        run("ffmpeg", "-v", "error", "-y", "-ss", t, "-i", str(video), "-ss", t, "-i", str(out), "-frames:v", "1",
+            "-filter_complex", f"[0]crop={cw}:{chh}:{cx}:{cy}[a];[1]scale={w}:{h},crop={cw}:{chh}:{cx}:{cy}[b];"
+            "[a][b]hstack,scale=-2:360", str(job / "check.jpg"))
+    return "; ".join(notes)
 
 
 def main(video: Path, job: Path) -> dict:
