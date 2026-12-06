@@ -13,3 +13,13 @@
 🗺 Map The News · @paulolopes40 · https://youtube.com/shorts/wErOPztbQQ8
 💬 As usualy they use civil people to protec themselfs
 🙋 Needs you: war claim (civilians used as shields) on the Gaza video; Map The News stays out. Suggested reply: "Thanks for watching. We stick to mapping what's reported and leave the debate to viewers."
+
+---
+
+# 💬 New comments: Map The News 1, Cheese Pull Club 0
+
+## 23:48 IST
+
+🗺 Map The News · @Aziz-h1i4t · https://youtube.com/shorts/wErOPztbQQ8
+💬 It's a fake ceasefire
+🙋 Needs you: opinion on the Gaza ceasefire (war/political claim); Map The News stays out. Suggested reply: "Thanks for watching. We map what's officially announced and reported, and we'll keep following how it holds up."
