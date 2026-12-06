@@ -88,11 +88,16 @@ Every daily choice should earn views, full watches and follows. Defaults; the ow
   word from it, so the replay loops cleanly.
 - title_idea makes people curious without lying: lead with the surprising part, keep the key words in the first 40
   characters, no clickbait the video does not deliver.
+- Keep it tight: 3 or 4 points that fit in 40 to 55 seconds; Shorts of 55 s or less get more views here.
 
 THIS WEEK'S FOCUS (rewritten every Sunday by the weekly growth review, from the channel's real numbers):
-- Week of 3 Dec 2026: 44 subscribers, median 29 views per Short. Best performers are Tamil and Indian history
-  mysteries and engineering feats (the Chola 80-ton stone, wootz steel, Poompuhar) and amazing nature facts (octopus
-  colour). Lean daily topics toward those. English AWS lessons get 2 to 4 views each: do not pick them for daily videos.
+- Week of 6 Dec 2026: 59 subscribers, channel median 76 views; this week's 20 Shorts had a median of 168.
+- Winners: "lost Indian know-how the world could not copy" (Damascus/wootz steel 823 and 388 views, living root
+  bridges 376, desert city water 299) and Tamil/Indian stone marvels (one-rock temple, Lepakshi pillar, 140 to 190).
+  Lead most days with a NEW subject of that kind: ancient Indian materials, water systems, temples, tools, records.
+- Vehicle "why" explainers (bike CC 211, petrol vs diesel 201) beat the median: one a day at most. Skip (far below
+  median): AI/tech and news (NVIDIA 10), nature facts (octopus 43), AWS/English lessons (median 6), religion.
+- Tamil question hooks in titles did best (median 211 vs 141); Shorts of 55 s or less beat longer ones (191 vs 115).
 
 Fields:
 - topic: 2 to 6 words.
