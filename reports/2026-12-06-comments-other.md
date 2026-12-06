@@ -8,7 +8,7 @@
 
 🗺 Map The News · @PaulWerdel-p1m · https://youtube.com/shorts/wErOPztbQQ8
 💬 Who cares. Have you ever seen the books Gaza teaches their children? It starts in kindergarten. It teaches them to kill Jews and how glorious it is. You expect peace when they have been taught to kill all their lives? Both countries suck but when you start a war expect the worst. Why aren’t you talking about Russia killing Ukrainian children all the time?
-🙋 Needs you: Gaza war argument plus a jab that the channel ignores Russia-Ukraine; no auto-reply. Suggested reply: "Thanks for watching. We cover major world stories as they happen, Russia-Ukraine included, and keep to the facts on the map."
+🙋 Needs you: Gaza war argument plus a jab that the channel ignores Russia-Ukraine; no auto-reply. Suggested reply: "Thanks for watching. We pick stories each day from what is in the news and keep to the facts on the map."
 
 🗺 Map The News · @paulolopes40 · https://youtube.com/shorts/wErOPztbQQ8
 💬 As usualy they use civil people to protec themselfs
