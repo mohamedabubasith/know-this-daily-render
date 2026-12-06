@@ -468,7 +468,9 @@
     const a = shot.anim;
     const lat = Math.max(-80, Math.min(80, Number(a.lat) || 0)) * Math.PI / 180;
     const lon = (Number(a.lon) || 0) * Math.PI / 180;
-    const cx = W / 2, cy = 770, R = 290;
+    // Disc bottom at page y 110 + 1.08 * (cy + R) = 1190 (the draw group's transform), so the pin label below it
+    // (index.html .anim-pin-label, top 1236) clears the Earth and still ends above every look's captions.
+    const cx = W / 2, cy = 710, R = 290;
     el("circle", { cx, cy, r: R + 40, fill: accent, opacity: 0.08 }, s.draw);
     el("circle", { cx, cy, r: R, fill: T.card, stroke: T.ink, "stroke-width": 5 }, s.draw);
     const land = el("path", { fill: T.ink, opacity: 0.82 }, s.draw); // the continents (assets/land.js), under the grid lines
