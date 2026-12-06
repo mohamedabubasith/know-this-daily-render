@@ -20,7 +20,9 @@ Track subscribers, views per video, watch time and follows every week, and steer
 ## How the channel runs (Dec 2026)
 
 - Claude scheduled task "Know This Daily: make and supervise videos" (9:02, 13:02, 19:02 IST) starts n8n
-  "Know This Daily: studio", watches the GitHub render, fixes code bugs and restarts, then reports. n8n's own timer is
+  "Know This Daily: studio", watches the GitHub render, fixes code bugs and restarts, then reports.
+  **News goes first** (Abu, 6 Dec): Map The News runs at 8:31 and 18:31 IST, and each Know This Daily run waits (up
+  to 75 min) for a news video still in progress to post before it starts. n8n's own timer is
   parked (cron Feb 29 on a Monday) so it never double-starts; n8n still runs the pipeline and the Telegram bot.
   Pipeline: plan → video → YouTube upload → Instagram post.
   Quality check (qa.py, end of render.yml join job): Claude reviews frames + sound + script and answers the studio:
