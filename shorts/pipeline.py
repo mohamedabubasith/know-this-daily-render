@@ -796,6 +796,10 @@ def clean_film(film: dict) -> dict:
         a = s.get("anim") or {}
         if a.get("type") == "globe" and len(a.get("items") or []) > 1:
             a["items"] = []  # one pin, one lat/lon: several names can't all be on it, so show the pin unlabelled
+        if a.get("type") == "timeline":  # the date column shows 14 characters: "About 2,000 years ago" -> "~2,000 yrs ago"
+            for it in a.get("items") or []:
+                lab = re.sub(r"^(about|around|circa|approx\.?|c\.)\s+", "~", str(it.get("label", "")).strip(), flags=re.I)
+                it["label"] = re.sub(r"\byears?\b", "yrs", lab) if len(lab) > 14 else lab
         has_anim = a.get("type") in ANIMS and (a.get("items") or a.get("type") in ("wave", "globe"))
         if i == 0 or not has_anim:
             s["kind"] = "photo"  # the hook is always a picture; an empty scene falls back to one

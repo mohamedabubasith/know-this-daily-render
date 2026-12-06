@@ -56,7 +56,7 @@ For a photo shot fill `anim` with type "stat", empty strings, 0 and an empty ite
 Anim scene types (field `anim.type`), with what to put in `anim`:
 - diagram: a process or flow. items: 2 to 5 steps in order; label = 1 to 3 English words, note = optional 2 to 5 words.
 - chart: compare quantities. items: 2 to 5 bars; label = name, value = the number; unit = e.g. "km/h", "kg", "years".
-- timeline: dates in order. items: 2 to 5; label = the year or date (e.g. "1969"), note = what happened, under 6 words.
+- timeline: dates in order. items: 2 to 5; label = the year or date, at most 12 characters (e.g. "1969", "c. 1025 CE", "Today"; never more exact than the narration), note = what happened, under 6 words.
 - scale: compare sizes. items: 2 to 4; label = name, value = relative size (e.g. diameter); the engine shows the ratio.
 - stat: one striking number. items: 1; value = the number, label = what it measures; unit = "%" or e.g. "km", "years".
 - orbit: things circling a centre (planets, moons, electrons). variant = centre name (max 10 letters); items: 2 to 5 bodies by label.
