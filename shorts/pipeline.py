@@ -794,6 +794,8 @@ def clean_film(film: dict) -> dict:
             s["en"] = re.sub(r"\*([^*]*\s[^*]*)\*", r"\1", s["en"])
             continue
         a = s.get("anim") or {}
+        if a.get("type") == "globe" and len(a.get("items") or []) > 1:
+            a["items"] = []  # one pin, one lat/lon: several names can't all be on it, so show the pin unlabelled
         has_anim = a.get("type") in ANIMS and (a.get("items") or a.get("type") in ("wave", "globe"))
         if i == 0 or not has_anim:
             s["kind"] = "photo"  # the hook is always a picture; an empty scene falls back to one

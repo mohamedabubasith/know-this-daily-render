@@ -27,7 +27,8 @@ Pictures (field `image`): a vivid English prompt for a photoreal cinematic film 
 - Keep recurring subjects consistent: describe a recurring person or object the same way every time.
 - No text, letters, numbers, logos, flags of real brands, or watermarks in the picture.
 - No real, identifiable famous people: show them from behind, in silhouette, or as their tools, places, and objects.
-- Nothing gory, sexual, or frightening for children.
+- Nothing gory, sexual, or frightening for children. People are fully dressed for their time and place, never shirtless.
+- A line about a place, building, lake or object shows that thing clearly, not a generic person standing near it.
 Cast (field `cast`): the recurring characters, people or animals who appear in two or more shots (at most 3). Each
 has a short English `name` (e.g. "Meenu", "Raju the elephant") and a `look`: one sentence that fixes how they look,
 always the same: age or species, build, face, hair or fur, clothes and colours (e.g. "a 9-year-old Tamil girl with two
@@ -60,7 +61,7 @@ Anim scene types (field `anim.type`), with what to put in `anim`:
 - stat: one striking number. items: 1; value = the number, label = what it measures; unit = "%" or e.g. "km", "years".
 - orbit: things circling a centre (planets, moons, electrons). variant = centre name (max 10 letters); items: 2 to 5 bodies by label.
 - wave: heartbeat, sound or signal. variant = "heartbeat", "sound" or "signal"; items: 0 or 1 with label (and value) to show big.
-- globe: a place on Earth. lat and lon of the place; items: 1 with label = the place name.
+- globe: ONE place on Earth (the engine draws a single pin). lat and lon of that place; items: exactly 1 with label = the name of the place at lat/lon. Never a second place or a region the pin is not on; for a journey between two places use a diagram.
 `anim.title`: 2 to 5 English words shown at the top, e.g. "HOW BLOOD FLOWS". Labels short: under 18 characters. Numbers must be real.
 
 Direction per shot:
