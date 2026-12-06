@@ -38,7 +38,11 @@ def same_subject(a: str, b: str) -> bool:
     """Two topics are the same subject when they share 2+ topic words covering more than half the shorter one."""
     x, y = words(a), words(b)
     common = x & y
-    return len(common) >= 2 and len(common) > 0.5 * min(len(x), len(y))
+    if len(common) >= 2 and len(common) > 0.5 * min(len(x), len(y)):
+        return True
+    # The subject named before a colon ("Wootz steel: ...") is the topic itself: all its 2+ words in the other = same.
+    heads = [words(re.split(r"[:|]| - | — ", t, maxsplit=1)[0]) for t in (a, b) if re.search(r"[:|]| - | — ", t)]
+    return any(len(h) >= 2 and h <= common for h in heads)
 
 
 def load(log: Path | None = None) -> list[dict]:
