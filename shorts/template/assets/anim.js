@@ -477,8 +477,9 @@
     for (let i = 0; i < 12; i++) merid.push(el("path", {}, lines));
     for (let i = 1; i < 6; i++) paral.push(el("path", {}, lines));
     const pin = el("g", {}, s.draw);
-    const pulse = el("circle", { r: 26, fill: "none", stroke: accent, "stroke-width": 5 }, pin);
-    el("circle", { r: 16, fill: accent, stroke: T.card, "stroke-width": 6 }, pin);
+    // Small dot, outlined in the land colour: a big dot ringed in the sea colour hid South India and read as "in the sea".
+    const pulse = el("circle", { r: 14, fill: "none", stroke: accent, "stroke-width": 4 }, pin);
+    el("circle", { r: 8, fill: accent, stroke: T.ink, "stroke-width": 2 }, pin);
     const tilt = 0.35;
     const project = (la, lo, rot) => {
       // Orthographic projection with the globe turned by `rot` and tipped by `tilt`.
@@ -541,7 +542,7 @@
       pin.setAttribute("opacity", q.z > 0.05 ? 1 : 0);
     };
     tl.fromTo(proxy, { rot: end - spin }, { rot: end, duration: Math.min(2.6, s.span * 0.7), ease: "power2.inOut", onUpdate: draw }, s.t0 - 0.3);
-    tl.fromTo(pulse, { attr: { r: 18 }, opacity: 1 }, { attr: { r: 60 }, opacity: 0, duration: 1.1, repeat: reps(s.span, 1.1), ease: "power2.out" }, s.t0);
+    tl.fromTo(pulse, { attr: { r: 10 }, opacity: 1 }, { attr: { r: 60 }, opacity: 0, duration: 1.1, repeat: reps(s.span, 1.1), ease: "power2.out" }, s.t0);
     draw();
     const it = a.items[0];
     if (it && it.label) {
