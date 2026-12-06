@@ -111,6 +111,15 @@ def made_list(inp: dict) -> list[str]:
     return list(dict.fromkeys(t for t in out if t))
 
 
+def checked_repeat(plan: dict, made: list[str]) -> str:
+    """The posted video a daily plan repeats by meaning ("" if none or if the check itself fails)."""
+    try:
+        return p.repeat_of(f"{plan.get('topic', '')}: {plan.get('title_idea', '')}", made)
+    except Exception:  # noqa: BLE001 - the word check already ran; a failed extra check never blocks a plan
+        traceback.print_exc()
+        return ""
+
+
 def think(inp: dict) -> dict:
     op, lib = inp["op"], inp.get("lib") or []
     if op in ("plan", "news", "ideas"):
@@ -130,11 +139,14 @@ def think(inp: dict) -> dict:
         if not idea and not first:  # a daily topic: never one already posted (an owner's idea or next part may repeat)
             titles = [v["title"] for v in (inp.get("stats") or {}).get("videos", []) if v.get("title")]
             hits = posted.repeats(f"{plan.get('topic', '')} {plan.get('title_idea', '')}", titles=titles)
+            if not hits:  # word matching misses rewordings: Claude compares by meaning
+                hits = [h for h in [checked_repeat(plan, made)] if h]
             if hits:
                 print(f"plan repeats a posted video: {hits}; asking for another topic", flush=True)
                 plan, usage = p.make_plan(None, made + [f"{h} (POSTED: pick a completely different subject)" for h in hits],
                                           inp.get("feedback") or [], found, result_lines(inp.get("stats") or {}, lib))
                 again = posted.repeats(f"{plan.get('topic', '')} {plan.get('title_idea', '')}", titles=titles)
+                again = again or [h for h in [checked_repeat(plan, made)] if h]
                 if again:
                     raise p.StepError(f"The planner picked a topic already posted twice ({again[0]}). No video made; "
                                       "send an idea or tap retry.")

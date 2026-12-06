@@ -56,6 +56,11 @@ skills, reports and scheduled-task notes in its own repo; work on them there, no
 - Anyone who posts outside the studio (one-off uploads, Abu's own Shorts) logs it right away:
   `python3 posted.py add --topic ".." --title ".." --youtube URL --instagram URL --how manual`, then commit.
 - Before a video goes past its plan, check it: `python3 posted.py check "<plan topic>"`.
+- The studio's channel list can miss videos (11 were missing on 6 Dec, so the Iron Pillar and Tamil steel were remade).
+  Before each studio run, sync the log from the full channel list: run n8n "KTD stats: YouTube + Instagram (read-only)"
+  (id SHFmozqmke4brpIE, manual), save its Stats node's json to a file, `python3 posted.py sync <file>`, commit.
+- brain.py also asks Claude whether a daily plan repeats any posted video by meaning (word matching misses
+  rewordings such as "Rustless Iron Pillar" vs "The Iron Pillar That Beat Rust"), and the planner sees the whole list.
 
 ## Hard limits (even as owner)
 

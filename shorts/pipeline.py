@@ -393,7 +393,7 @@ IDEAS_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["r
 
 def next_ideas(results: list[str], made: list[str], comments: list[str] | None = None) -> tuple[dict, dict]:
     """Three next-video ideas from the channel's own numbers and what viewers wrote."""
-    prompt = results_block(results) + "\n\nAlready made (never repeat):\n" + ("\n".join(f"- {t}" for t in made[-40:]) or "- nothing yet")
+    prompt = results_block(results) + "\n\nAlready made (never repeat):\n" + ("\n".join(f"- {t}" for t in made[-300:]) or "- nothing yet")
     prompt += "\n\nViewer comments, newest first (requests and questions here are strong hints):\n" + ("\n".join(f"- {c[:300]}" for c in (comments or [])[:20]) or "- none yet")
     return claude_json((PROMPTS / "ideas.md").read_text(), prompt, IDEAS_SCHEMA, "ideas", PLAN_MODEL, think=False)
 
@@ -403,11 +403,30 @@ def make_plan(idea: str | None, made: list[str], feedback: list[str], related: l
     prompt = (f"The owner's request, in their own words:\n\"\"\"\n{idea}\n\"\"\"" if idea
               else "No idea given: choose today's topic yourself.")
     prompt += "\n\n" + _library_block(related or [])
-    prompt += "\n\nAlready made (do not repeat unless the owner asks for a next part):\n" + ("\n".join(f"- {t}" for t in made[-40:]) or "- nothing yet")
+    prompt += "\n\nAlready made (do not repeat unless the owner asks for a next part):\n" + ("\n".join(f"- {t}" for t in made[-300:]) or "- nothing yet")
     prompt += "\n\nOwner feedback on earlier plans and videos:\n" + ("\n".join(f"- {f[:160]}" for f in feedback[-10:]) or "- none yet")
     if results:
         prompt += "\n\n" + results_block(results)
     return claude_json((PROMPTS / "plan.md").read_text(), prompt, PLAN_SCHEMA, "plan", PLAN_MODEL, think=False)
+
+
+REPEAT_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["repeat", "which"], "properties": {
+    "repeat": {"type": "boolean"}, "which": {"type": "string"}}}
+
+
+def repeat_of(topic: str, made: list[str]) -> str:
+    """The posted video this topic repeats ("" if none), judged by meaning: word matching misses rewordings such as
+    "Rustless Iron Pillar" vs "The Iron Pillar That Beat Rust", or "Wootz steel" vs "The Ancient Tamil Steel"."""
+    if not made:
+        return ""
+    prompt = (f"Planned topic:\n{topic}\n\nVideos the channel already posted:\n" + "\n".join(f"- {t}" for t in made[-300:])
+              + "\n\nIs the planned topic about the same main subject (same object, place, person, event or question) as "
+                "any posted video, even if worded differently or in another language? A different angle on the same "
+                "subject is still a repeat. Answer repeat=true and quote that video's title in which, else repeat=false "
+                "and which=\"\".")
+    data, _ = claude_json("You check a YouTube channel's plans for repeated subjects. Be strict.", prompt,
+                          REPEAT_SCHEMA, "repeat check", PLAN_MODEL, think=False)
+    return (data.get("which") or "posted video").strip() if data.get("repeat") else ""
 
 
 def revise_plan(plan: dict, change: str, idea: str | None = None, earlier: list[str] | None = None,
@@ -589,7 +608,7 @@ def latest_news(made: list[str], system: str | None = None) -> tuple[list[dict],
     uniq = uniq[:160]
     lines = "\n".join(f"{i}. [{x['source']}] {x['title']}" + (f" — {x['text']}" if x["text"] else "") for i, x in enumerate(uniq, 1))
     prompt = (f"Today's headlines:\n{lines}\n\nTopics the channel already made (do not repeat): "
-              f"{'; '.join(made[-40:]) or 'none'}\n\nPick the 3 best stories.")
+              f"{'; '.join(made[-300:]) or 'none'}\n\nPick the 3 best stories.")
     d, usage = claude_json(system or (PROMPTS / "news.md").read_text(), prompt, NEWS_SCHEMA, "news")
     stories = []
     for s in d["stories"][:3]:

@@ -6,6 +6,8 @@ brain.py reads it before planning (with the channel's live YouTube titles) and r
   python3 posted.py add --topic "..." [--title ..] [--youtube URL] [--instagram URL] [--job ID] [--how manual]
   python3 posted.py check "topic words"     prints the posted videos it would repeat; exit 1 if any
   python3 posted.py list                    the log, newest last
+  python3 posted.py sync STATS.json         log every channel video in a "KTD stats" result ({youtube: {videos}})
+                                            that the log lacks (the studio's own list can miss videos)
 """
 from __future__ import annotations
 
@@ -104,6 +106,8 @@ if __name__ == "__main__":
     c = sub.add_parser("check")
     c.add_argument("topic")
     sub.add_parser("list")
+    s = sub.add_parser("sync")
+    s.add_argument("stats")
     args = ap.parse_args()
     if args.cmd == "add":
         if not args.topic and not args.title:
@@ -114,6 +118,10 @@ if __name__ == "__main__":
         hits = repeats(args.topic)
         print("\n".join(hits) or "new topic")
         sys.exit(1 if hits else 0)
+    elif args.cmd == "sync":
+        data = json.loads(Path(args.stats).read_text())
+        vids = [{**v, "at": v.get("at") or v.get("published", "")} for v in (data.get("youtube") or data).get("videos", [])]
+        print(f"added {from_channel({'videos': vids})} channel videos")
     else:
         for r in load():
             print(f"{r['date']}  {r.get('topic') or r.get('title')}  {r.get('youtube', '')}")
