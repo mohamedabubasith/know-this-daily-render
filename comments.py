@@ -57,7 +57,25 @@ def load_comments() -> list[dict]:
     return [c for c in data if isinstance(c, dict) and c.get("comment_id")][:40]
 
 
+TOON_RE = re.compile(r"\btoons?\b", re.I)
+TOON_REPLY = ("Here you go! Free plugin: https://github.com/mohamedabubasith/basivo-toons\n"
+              "Install in Claude Code:\n/plugin marketplace add mohamedabubasith/basivo-plugins\n"
+              "/plugin install basivo-toons@basivo\nThen type: /toon \"your story idea\"")
+
+
+def toon_decision(c: dict) -> dict | None:
+    """The basivo-toons demo asks viewers to comment TOON for the plugin link: answer those with the fixed link reply."""
+    if not TOON_RE.search(c.get("comment", "")):
+        return None
+    return {"comment_id": c["comment_id"], "action": "reply", "reply": TOON_REPLY,
+            "reason": "asked for the basivo-toons plugin link", "english": ""}
+
+
 def decide(comments: list[dict]) -> list[dict]:
+    fixed = {c["comment_id"]: d for c in comments if (d := toon_decision(c))}
+    comments = [c for c in comments if c["comment_id"] not in fixed]
+    if not comments:
+        return list(fixed.values())
     lines = [f"- comment_id: {c['comment_id']}\n  platform: {c.get('platform', '')}\n  video: {c.get('video_caption') or c.get('video', '')}\n"
              f"  author: {c.get('author', '')}\n  comment: {c.get('comment', '')}" for c in comments]
     data, _ = p.claude_json(SYSTEM, "New comments:\n" + "\n".join(lines), SCHEMA, "comments", p.MODEL, think=False)
@@ -67,7 +85,7 @@ def decide(comments: list[dict]) -> list[dict]:
         d = by_id.get(c["comment_id"]) or {"comment_id": c["comment_id"], "action": "flag", "reply": "",
                                            "reason": "Claude gave no answer for this one", "english": ""}
         out.append(d)
-    return out
+    return list(fixed.values()) + out
 
 
 def failed(comments: list[dict], why: str) -> list[dict]:
