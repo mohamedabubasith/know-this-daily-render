@@ -66,6 +66,8 @@ skills, reports and scheduled-task notes in its own repo; work on them there, no
 
 - True facts only. Never invent numbers, quotes or sources.
 - No hate, no religion, caste or political fights; flag those comments to Abu instead of replying.
+  Exception (Abu, 7 Dec 2026): on Map The News, war and political comments get a polite, neutral reply that takes
+  no side (thanks for watching, we map what's reported and leave the debate to viewers), so no comment sits unanswered.
 - Never comment on, follow or DM other accounts automatically (it breaks Instagram's rules and gets accounts blocked).
 - Instagram views and comments need the `instagram_manage_insights` and `instagram_manage_comments` permissions on the
   Meta token; only Abu can grant those.
