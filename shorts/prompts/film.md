@@ -29,6 +29,10 @@ Pictures (field `image`): a vivid English prompt for a photoreal cinematic film 
 - No real, identifiable famous people: show them from behind, in silhouette, or as their tools, places, and objects.
 - Nothing gory, sexual, or frightening for children. People are fully dressed for their time and place, never shirtless.
 - A line about a place, building, lake or object shows that thing clearly, not a generic person standing near it.
+- A real landmark is drawn from its look, not its name (the image model does not know names): spell out its true
+  shape, style, stone and signature details (e.g. Konark: "a 13th-century Kalinga-style temple of weathered
+  brown-grey stone built as a giant chariot, huge carved stone wheels with 8 thick and 8 thin spokes along its base,
+  stone horses in front"), so it cannot come out as a different temple, tower or a wooden cart wheel.
 Cast (field `cast`): the recurring characters, people or animals who appear in two or more shots (at most 3). Each
 has a short English `name` (e.g. "Meenu", "Raju the elephant") and a `look`: one sentence that fixes how they look,
 always the same: age or species, build, face, hair or fur, clothes and colours (e.g. "a 9-year-old Tamil girl with two
