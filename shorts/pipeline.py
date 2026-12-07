@@ -112,9 +112,10 @@ YT_CATEGORY = {"education": "27", "entertainment": "24", "kids": "1", "inspirati
 PLAN_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "required": ["understood", "topic", "category", "format", "subtitles", "for_kids", "audience", "notes", "series", "part",
-                 "angle", "hook", "points", "title_idea", "why", "look"],
+                 "angle", "hook", "points", "title_idea", "why", "look", "lang"],
     "properties": {
         "understood": {"type": "string"},
+        "lang": {"enum": ["en", "ta"]},  # the narration: English for the world (owner, 7 Dec 2026), Tamil only if asked
         "look": {"enum": LOOKS},
         "category": {"enum": CATEGORIES},
         "format": {"enum": FORMATS},

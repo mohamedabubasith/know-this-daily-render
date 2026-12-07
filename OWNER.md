@@ -19,6 +19,12 @@ Track subscribers, views per video, watch time and follows every week, and steer
 
 ## How the channel runs (Dec 2026)
 
+- **English for the world, punch look (Abu, 7 Dec 2026):** the Tamil audience alone won't reach monetization fast
+  enough, so Know This Daily now targets viewers in other countries. Every video is narrated in English (plan field
+  `lang` = "en"; Tamil only when Abu asks), with English text, and made in the format of the Rani ki Vav Short
+  (https://youtube.com/shorts/i_QZHXCG5s8): "facts" with the "punch" look. Set in shorts/prompts/plan.md and the
+  plan schema in shorts/pipeline.py.
+
 - Claude scheduled task "Know This Daily: make and supervise videos" (9:02, 13:02, 19:02 IST) starts n8n
   "Know This Daily: studio", watches the GitHub render, fixes code bugs and restarts, then reports.
   **News goes first** (Abu, 6 Dec): Map The News runs at 8:31 and 18:31 IST, and each Know This Daily run waits (up

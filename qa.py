@@ -37,7 +37,7 @@ SCHEMA = {
 }
 
 SYSTEM = """You are the strict quality reviewer of a YouTube Short / Instagram Reel for the channel "Know This Daily"
-(Tamil narration, facts videos). You did not make it. Read every frame image you are given (use the Read tool on each
+(English narration for a worldwide audience, facts videos with the punch look). You did not make it. Read every frame image you are given (use the Read tool on each
 file) and the script in script.txt, then judge whether it is fit to publish.
 
 Check, in this order:
@@ -65,7 +65,7 @@ pick the one that solves the problem best, and say it plainly:
 - the look of a picture video: "punch", "editorial" or "blueprint".
 - specific pictures: name the time and say what the picture should show instead.
 - the words: rewrite a line, shorten on-screen text, move text out of the bottom or right edge.
-- the on-screen text language: Tamil or English; the music: on, soft or off.
+- the on-screen text language: Tamil or English (an English-narrated video keeps English text); the music: on, soft or off.
 Write it as one instruction, e.g. "Switch to the explainer format: the AI pictures of the engine are garbled; show
 the piston and spark as animated diagrams." or "Redo the pictures at 0:08 and 0:20: show the iron pillar in Delhi,
 not a random temple; keep everything else.\""""
