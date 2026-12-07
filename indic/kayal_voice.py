@@ -1,7 +1,7 @@
 """Kayal (Maya 2 Native, Apache-2.0) on CPU: python kayal_voice.py UNITS_JSON MAYA_SRC
 
 Loads the model at once (the runner starts this while Claude still writes the script), then waits for UNITS_JSON:
-[{"text": one sentence, "out": WAV path, "voice": narrator name (Kayal when left out)}, ...]. Every sentence becomes a 24 kHz 16-bit mono WAV; part.py joins them
+[{"text": one sentence, "out": WAV path, "voice": narrator name (Kayal when left out), "lang": "ta" or "en"}, ...]. Every sentence becomes a 24 kHz 16-bit mono WAV; part.py joins them
 into lines with the narrator's pauses. Writes UNITS_JSON.done when finished, UNITS_JSON.failed (the error) if not.
 Uses the release's plain-PyTorch reference decoder (scripts/s2_serve_controls.ServeSession): no CUDA, no Triton."""
 import json, os, sys, time, traceback
@@ -54,11 +54,12 @@ try:
         time.sleep(1)
     for i, u in enumerate(json.loads(units_path.read_text())):
         t = time.monotonic()
-        text = normalise_text(u["text"], "ta")
+        lang = u.get("lang") or "ta"  # "en": the same narrator speaking English (an English film)
+        text = normalise_text(u["text"], lang)
         v, mem = narrator(u.get("voice") or "Kayal")
         with torch.inference_mode():
-            prompt, _ = S.prompt_from_example((v.builder or DEFAULT_BUILDER).example(packer, v, text, "ta"), model, dev, dt, 32)
-            ef, er = S.expected_frames(prior, "ta", len(text))
+            prompt, _ = S.prompt_from_example((v.builder or DEFAULT_BUILDER).example(packer, v, text, lang), model, dev, dt, 32)
+            ef, er = S.expected_frames(prior, lang, len(text))
             sess = S.ServeSession(model, mem, torch.ones(1, 1, dtype=torch.bool), q_serve=32, temp=0.7, top_k=64, device=dev)
             torch.manual_seed(1000 + i)
             codes, reason, _ = sess.speak(prompt.to(dt), cap=int(2.0 * (ef + er) + 40), stop="controlled", min_frames=max(4, int(0.5 * ef)))

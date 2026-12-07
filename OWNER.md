@@ -24,6 +24,9 @@ Track subscribers, views per video, watch time and follows every week, and steer
   `lang` = "en"; Tamil only when Abu asks), with English text, and made in the format of the Rani ki Vav Short
   (https://youtube.com/shorts/i_QZHXCG5s8): "facts" with the "punch" look. Set in shorts/prompts/plan.md and the
   plan schema in shorts/pipeline.py.
+  The voice is the channel's Tamil narrator speaking English (Maya 2 Native: Kayal and the other narrators are trained
+  on English too), not the American Kokoro voice: Abu wants an Indian narrator, which feels real. part.py hands the
+  voice runners each shot's `en` line with lang "en"; Kokoro is now used only by the old "English version" button.
 
 - Claude scheduled task "Know This Daily: make and supervise videos" (9:02, 13:02, 19:02 IST) starts n8n
   "Know This Daily: studio", watches the GitHub render, fixes code bugs and restarts, then reports.

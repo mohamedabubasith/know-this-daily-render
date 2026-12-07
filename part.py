@@ -32,7 +32,10 @@ CARTOON = film.get("format") == "cartoon"  # drawn and animated by Claude with t
 FPS = 24  # lessons too: 30 made the 1440p render miss GitHub's 60-minute job limit
 BLOCK = 24  # lesson frames per render block (1 second)
 p.INDIC_VOICE = p.narrator_key(film)  # each narrator has her own cached sentences and lines
-EN = film.get("lang") == "en"  # narrated in English (Kokoro on this runner's CPU): the Kayal voice runners sit out
+EN = film.get("lang") == "en"  # narrated in English: Kayal speaks it too (owner, 7 Dec 2026: a Tamil narrator, not American)
+# The film the narrator reads: an English film's spoken line is its `en` text (asterisks are only screen highlights).
+VOICE_FILM = {**film, "shots": [{**s, "ta": s["en"].replace("*", "").strip() if EN else s["ta"]} for s in film["shots"]]}
+VOICE_LANG = "en" if EN else "ta"
 cache = job.parent.parent / "cache"  # the same place make_video looks
 work, project = job / "work", job / "project"
 work.mkdir(parents=True, exist_ok=True)
@@ -59,7 +62,7 @@ def piece(ta: str, j: int) -> Path:
 def share(k: int, n: int) -> list[tuple[str, int, str]]:
     """Runner k's sentences. Every sentence of the film, longest first, each to the runner with the least text so far:
     the slowest runner, which the whole video waits for, gets as little as possible. Every runner works it out alike."""
-    units = sorted(((s["ta"], j, t) for s in film["shots"] for j, (t, _) in enumerate(sentences(s["ta"]))), key=lambda u: -len(u[2]))
+    units = sorted(((s["ta"], j, t) for s in VOICE_FILM["shots"] for j, (t, _) in enumerate(sentences(s["ta"]))), key=lambda u: -len(u[2]))
     load, mine = [0] * n, []
     for u in units:
         r = load.index(min(load))
@@ -72,7 +75,7 @@ def share(k: int, n: int) -> list[tuple[str, int, str]]:
 def join_voice() -> None:
     """Each line from its sentence pieces, with the pauses and the filter the voice server uses on a whole line,
     into the voice cache, where make_video finds it."""
-    for s in film["shots"]:
+    for s in VOICE_FILM["shots"]:
         f = cache / "voice" / (hashlib.sha1(f"{p.INDIC}|{p.INDIC_VOICE}|{s['mood']}|{s['ta']}".encode()).hexdigest()[:16] + ".mp3")
         if f.exists():
             continue
@@ -148,7 +151,7 @@ def flux(jobs: list[dict], label: str) -> None:
 
 
 if kind == "mine":
-    print(1 if not EN and share(int(sys.argv[2]), int(sys.argv[3])) else 0)
+    print(1 if share(int(sys.argv[2]), int(sys.argv[3])) else 0)
 
 elif kind == "voice":
     # Kayal (indic/kayal_voice.py) was started on this runner before the script existed and has loaded the model;
@@ -158,7 +161,7 @@ elif kind == "voice":
     print(f"voice runner {k + 1}/{n}: {len(mine)} lines, {sum(len(u[2]) for u in mine)} letters", flush=True)
     units = Path(os.path.expanduser("~/units.json"))
     tmp = units.with_suffix(".part")
-    tmp.write_text(json.dumps([{"text": text, "out": str(piece(ta, j)), "voice": p.narrator_of(film)} for ta, j, text in mine], ensure_ascii=False))
+    tmp.write_text(json.dumps([{"text": text, "out": str(piece(ta, j)), "voice": p.narrator_of(film), "lang": VOICE_LANG} for ta, j, text in mine], ensure_ascii=False))
     tmp.replace(units)
     end = time.monotonic() + 2400
     while not Path(str(units) + ".done").exists():
@@ -243,12 +246,9 @@ elif kind == "draw":
 
 elif kind == "prepare":
     t = time.monotonic()
-    if os.environ.get("SHORTS_BACKUP_VOICE") == "1" and not EN:  # voice G: the sentences came from the voice runners
+    if os.environ.get("SHORTS_BACKUP_VOICE") == "1":  # voice G: the sentences came from the voice runners
         join_voice()
-    if EN:
-        lengths, engine = p.english_voices(film, work, cache / "voice"), "Kokoro (English, af_heart)"
-    else:
-        lengths, engine = p.voices(film, work, cache / "voice")
+    lengths, engine = p.voices(VOICE_FILM, work, cache / "voice")
     sources = p.pictures(film, work, cache / "pictures")
     if LESSON:
         sys.path.insert(0, str(Path(__file__).parent / "lesson"))

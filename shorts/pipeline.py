@@ -1314,7 +1314,7 @@ voice_gpu_done = threading.Event()  # set once the voice has had its turn on the
 voice_gpu_done.set()
 
 
-def _maya_all(todo: list[tuple[dict, Path]], voice: str) -> bool:
+def _maya_all(todo: list[tuple[dict, Path]], voice: str, lang: str = "ta") -> bool:
     """Every missing line in ONE request to the voice Space (one GPU booking per video; the free tier allows about
     5 GPU minutes a day). False when the Space or the day's quota is not available: the box voice takes over."""
     if not todo:
@@ -1326,7 +1326,7 @@ def _maya_all(todo: list[tuple[dict, Path]], voice: str) -> bool:
         from gradio_client import Client
 
         res = Client(MAYA_SPACE, token=token, verbose=False).predict(
-            lines=[s["ta"] for s, _ in todo], lang="ta", voice=voice, seed=7, api_name="/lines")
+            lines=[s["ta"] for s, _ in todo], lang=lang, voice=voice, seed=7, api_name="/lines")
         audio = res["audio"]
         if len(audio) != len(todo):
             raise ValueError(f"{len(audio)} lines back for {len(todo)}")
@@ -1375,7 +1375,7 @@ def voices(film: dict, work: Path, cache: Path) -> tuple[list[float], str]:
                  for s in film["shots"]]
         todo = [(s, f) for s, f in zip(film["shots"], files) if not f.exists()]
         if engine == MAYA:
-            ok = _maya_all(todo, maya_voice)
+            ok = _maya_all(todo, maya_voice, film.get("lang") or "ta")
             voice_gpu_done.set()
             if ok:
                 break
