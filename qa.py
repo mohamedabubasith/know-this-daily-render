@@ -54,7 +54,9 @@ verdict: "ok" (publish), "minor" (small flaws a viewer would forgive: publish), 
 be misled, or the channel would look broken: do not publish as is). Be fair: AI pictures are expected; only call
 major what really hurts. This is a facts channel, so anything that shows a viewer something false is major even if
 it is small: a map or marker in the wrong place (a globe showing America for an Indian story), a wrong date, name or
-number on screen, or a picture of the wrong landmark. problems: short concrete lines with the time, e.g. "0:14 caption cut off at the bottom".
+number on screen, or a picture of the wrong landmark. Big numbers count up from 0 when they appear, so a frame may
+catch one on the way (23 on its way to 24): judge numbers by the final values listed in script.txt, and flag one only
+if a final value is wrong or a frame shows a number bigger than its final value. problems: short concrete lines with the time, e.g. "0:14 caption cut off at the bottom".
 summary: one line.
 
 fix: you decide the correction like the channel's owner would ("" when ok). The editor can change any of these, so
@@ -102,6 +104,17 @@ def script_text(film: dict) -> str:
     lines = [f"Title: {film.get('title', '')}", f"Hook: {film.get('hook', '')}", "Narration, in order (English meaning):"]
     for s in film.get("shots", []):
         lines.append(f"- {s.get('en') or s.get('ta') or ''}")
+    # Big numbers count up from 0 on screen, so a frame can catch one on the way; give the reviewer the final values.
+    nums = []
+    for s in film.get("shots", []):
+        o, a = s.get("overlay") or {}, s.get("anim") or {}
+        if o.get("kind") == "counter":
+            nums.append(f"{o.get('value')}{o.get('suffix') or ''} {o.get('text') or ''}".strip())
+        if a.get("type") == "stat" and a.get("items"):
+            it = a["items"][0]
+            nums.append(f"{it.get('value')} {a.get('unit') or ''} ({it.get('label') or ''})".strip())
+    if nums:
+        lines.append("On-screen numbers, final values (each counts up from 0 in its first 1.5-2 s): " + "; ".join(nums))
     return "\n".join(lines)
 
 
