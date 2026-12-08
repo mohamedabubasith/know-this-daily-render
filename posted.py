@@ -23,7 +23,8 @@ IST = timezone(timedelta(hours=5, minutes=30))
 WORD = re.compile(r"[\w஀-௿]{2,}")
 STOP = set("the and for with that this what about make video videos part next from into how why are was were you your "
            "can will its new one more like is of to in on it an as at be by do my me we or so up shorts short has have had "
-           "who did does not all out top down than just only really most ever world facts fact india indian tamil".split())
+           "who did does not all out top down than just only really most ever world facts fact india indian tamil "
+           "year old ancient ago".split())  # ages ("4,500-Year-Old") name no subject
 
 
 def words(text: str) -> set[str]:
