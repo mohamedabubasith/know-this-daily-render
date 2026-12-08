@@ -273,25 +273,57 @@
     const items = shot.anim.items.slice(0, 4).map((it) => ({ ...it, v: Math.abs(Number(it.value) || 1) }));
     items.sort((a, b) => a.v - b.v);
     const max = items[items.length - 1].v;
-    let ds = items.map((it) => Math.max(36, (it.v / max) * 500));
-    const gap = 50, total = ds.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
-    if (total > 940) ds = ds.map((d) => Math.max(30, (d * (940 - gap * (items.length - 1))) / (total - gap * (items.length - 1))));
-    let x = (W - (ds.reduce((a, b) => a + b, 0) + gap * (items.length - 1))) / 2;
     const base = 1000;
+    // Each item gets its own column so labels never run into each other; the label wraps to two lines and shrinks to fit.
+    const slot = 940 / items.length;
+    const labelAt = (it, cx, y) => {
+      const words = clip(it.label, 28).split(/\s+/);
+      let l1 = words.join(" "), l2 = "";
+      if (l1.length > 12 && words.length > 1) {
+        let k = 1;
+        while (k < words.length - 1 && words.slice(0, k + 1).join(" ").length <= l1.length / 2) k++;
+        l1 = words.slice(0, k).join(" "); l2 = words.slice(k).join(" ");
+      }
+      const fs = Math.min(36, Math.floor((slot - 16) / (0.56 * Math.max(l1.length, l2.length, 1))));
+      const g = el("text", { x: cx, y, "text-anchor": "middle", fill: T.ink, ...SANS, "font-size": fs }, s.draw);
+      [l1, l2].filter(Boolean).forEach((line, j) => {
+        const t = el("tspan", { x: cx, dy: j ? fs * 1.15 : 0 }, g);
+        t.textContent = line;
+      });
+      return g;
+    };
+    // Lengths and heights (m, km, ft...) are compared as upright bars with their values, not as circles.
+    if (/^(mm|cm|m|km|ft|feet|in|mi|miles?|metres?|meters?|kilometres?|kilometers?)$/i.test((shot.anim.unit || "").trim())) {
+      const unit = shot.anim.unit.trim();
+      const bw = Math.min(180, slot * 0.6);
+      items.forEach((it, i) => {
+        const cx = 70 + slot * (i + 0.5), h = Math.max(14, (it.v / max) * 620);
+        const big = i === items.length - 1;
+        const bar = el("rect", { x: cx - bw / 2, y: base - h, width: bw, height: h, rx: 10, fill: big ? accent : T.card, stroke: T.ink, "stroke-width": 5 }, s.draw);
+        const val = el("text", { x: cx, y: base - h - 22, "text-anchor": "middle", fill: T.ink, ...SERIF, "font-size": Math.min(64, Math.floor((slot - 10) / 3)) }, s.draw);
+        val.textContent = `${fmt(it.v)} ${unit}`;
+        const label = labelAt(it, cx, base + 60);
+        const at = s.t0 + i * 0.45;
+        tl.fromTo(bar, { scaleY: 0, transformOrigin: `${cx}px ${base}px` }, { scaleY: 1, duration: big ? 1.0 : 0.55, ease: big ? "power4.out" : "back.out(1.4)" }, at);
+        tl.fromTo([val, label], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 }, at + 0.3);
+      });
+      el("line", { x1: 90, y1: base, x2: W - 90, y2: base, stroke: T.ink, "stroke-width": 5, "stroke-linecap": "round" }, s.draw);
+      return;
+    }
+    const dmax = Math.min(500, slot - 20);
+    const ds = items.map((it) => Math.max(36, (it.v / max) * dmax));
     items.forEach((it, i) => {
-      const d = ds[i], cx = x + d / 2, cy = base - d / 2;
-      x += d + gap;
+      const d = ds[i], cx = 70 + slot * (i + 0.5), cy = base - d / 2;
       const big = i === items.length - 1;
       const c = el("circle", { cx, cy, r: d / 2, fill: big ? accent : T.card, stroke: T.ink, "stroke-width": 5 }, s.draw);
-      const label = el("text", { x: cx, y: base + 64, "text-anchor": "middle", fill: T.ink, ...SANS, "font-size": 36 }, s.draw);
-      label.textContent = clip(it.label, 16);
+      const label = labelAt(it, cx, base + 64);
       const at = s.t0 + i * 0.45;
       tl.fromTo(c, { scale: 0, transformOrigin: `${cx}px ${base}px` }, { scale: 1, duration: big ? 1.0 : 0.55, ease: big ? "power4.out" : "back.out(1.6)" }, at);
       tl.fromTo(label, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 }, at + 0.25);
     });
     el("line", { x1: 90, y1: base, x2: W - 90, y2: base, stroke: T.ink, "stroke-width": 5, "stroke-linecap": "round" }, s.draw);
     if (items.length > 1 && items[0].v > 0) {
-      const bd = ds[ds.length - 1], bx = x - gap - bd / 2, by = base - bd / 2;
+      const bd = ds[ds.length - 1], bx = 70 + slot * (items.length - 0.5), by = base - bd / 2;
       const ratio = el("text", { x: bx, y: by + bd * 0.12, "text-anchor": "middle", fill: T.card, ...SERIF, "font-size": Math.max(40, Math.min(110, bd * 0.3)) }, s.draw);
       ratio.textContent = `×${fmt(max / items[0].v)}`;
       tl.fromTo(ratio, { opacity: 0, scale: 0.6, transformOrigin: `${bx}px ${by}px` }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, s.t0 + items.length * 0.45 + 0.4);
