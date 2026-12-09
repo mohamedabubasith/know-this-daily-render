@@ -94,3 +94,11 @@ skills, reports and scheduled-task notes in its own repo; work on them there, no
 - Never comment on, follow or DM other accounts automatically (it breaks Instagram's rules and gets accounts blocked).
 - Instagram views and comments need the `instagram_manage_insights` and `instagram_manage_comments` permissions on the
   Meta token; only Abu can grant those.
+
+## Backup starter on GitHub (10 Dec 2026)
+
+`backup.yml` runs on GitHub's own schedule at 6:00, 15:30 and 23:45 IST (GitHub may start it late). `backup_check.py`
+counts the day's videos (6:00 looks at yesterday): fewer than due and nothing running means it calls the n8n studio's
+"GitHub Backup" webhook (secret `N8N_BACKUP_URL`), which starts the normal daily video. So a video missed by both Claude's
+scheduled task and the n8n timers is made later the same day. Posting still needs n8n: if n8n is down, the run fails
+and GitHub emails the owner. Test without starting anything: run backup.yml by hand (dry run is the default).

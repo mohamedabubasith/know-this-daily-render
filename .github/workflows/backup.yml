@@ -1,0 +1,31 @@
+name: backup
+run-name: "backup check"
+# Backup starter on GitHub's own schedule: if the day is short of its videos and nothing is running, ask n8n (secret
+# N8N_BACKUP_URL, the studio's "GitHub Backup" webhook) to start the normal daily video. See backup_check.py.
+# 6:00 IST checks yesterday; 15:30 and 23:45 IST check today. GitHub may start these late; that is fine.
+on:
+  schedule:
+    - cron: "30 0 * * *"   # 6:00 IST
+    - cron: "0 10 * * *"   # 15:30 IST
+    - cron: "15 18 * * *"  # 23:45 IST
+  workflow_dispatch:
+    inputs:
+      dry_run: { description: "only print the decision", type: boolean, default: true }
+permissions:
+  actions: read
+concurrency:
+  group: backup
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: backup_check.py, sparse-checkout-cone-mode: false }
+      - name: Start a missed video
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N8N_BACKUP_URL: ${{ secrets.N8N_BACKUP_URL }}
+          PER_DAY: "3"
+          BY_AFTERNOON: "2"
+        run: python3 backup_check.py ${{ inputs.dry_run && '--dry-run' || '' }}
