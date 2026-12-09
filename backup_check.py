@@ -23,20 +23,21 @@ BUSY_MIN = 60  # a run started this recently (or still running) means a video is
 
 
 def decide(runs: list[dict], now: datetime) -> tuple[bool, str]:
-    """Whether to start a video now, and why. runs: GitHub workflow runs (name, display_title, status, created_at)."""
+    """Whether to start a video now, and why. runs: GitHub workflow runs (path, display_title, status, created_at)."""
     now = now.astimezone(IST)
-    mine = [r for r in runs if r.get("name") in ("render", "brain")]
+    kind = lambda r: r.get("path", "").rsplit("/", 1)[-1].removesuffix(".yml")  # "name" is the run's title, not the workflow
+    mine = [r for r in runs if kind(r) in ("render", "brain")]
     for r in mine:
         age = (now - datetime.fromisoformat(r["created_at"].replace("Z", "+00:00"))).total_seconds() / 60
         if r.get("status") in ("queued", "in_progress", "waiting", "pending") or age < BUSY_MIN:
-            return False, f"busy: {r['name']} {r.get('display_title', '')} ({r.get('status')}, {age:.0f} min ago)"
+            return False, f"busy: {r.get('display_title', '')} ({r.get('status')}, {age:.0f} min ago)"
     if now.hour < 10:
         day, need = (now - timedelta(days=1)).date(), PER_DAY
     elif now.hour < 20:
         day, need = now.date(), BY_AFTERNOON
     else:
         day, need = now.date(), PER_DAY
-    videos = {r.get("display_title") for r in runs if r.get("name") == "render"
+    videos = {r.get("display_title") for r in runs if kind(r) == "render"
               and datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")).astimezone(IST).date() == day}
     if len(videos) >= need:
         return False, f"{day}: {len(videos)} of {need} videos, nothing missed"

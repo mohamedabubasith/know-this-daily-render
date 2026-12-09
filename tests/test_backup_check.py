@@ -4,7 +4,7 @@ import backup_check as b
 
 
 def run(name, title, at, status="completed"):
-    return {"name": name, "display_title": f"{name} {title}", "status": status, "created_at": at}
+    return {"path": f".github/workflows/{name}.yml", "name": f"{name} {title}", "display_title": f"{name} {title}", "status": status, "created_at": at}
 
 
 def ist(s):
