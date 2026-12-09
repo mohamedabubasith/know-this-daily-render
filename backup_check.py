@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -44,9 +45,15 @@ def decide(runs: list[dict], now: datetime) -> tuple[bool, str]:
 
 def main() -> int:
     repo, token = os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"]
-    req = urllib.request.Request(f"https://api.github.com/repos/{repo}/actions/runs?per_page=100&event=workflow_dispatch",
-                                 headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
-    runs = json.load(urllib.request.urlopen(req, timeout=60))["workflow_runs"]
+    runs = []
+    for wf in ("render.yml", "brain.yml"):  # asked per workflow: the frequent comment runs would crowd them out
+        req = urllib.request.Request(f"https://api.github.com/repos/{repo}/actions/workflows/{wf}/runs?per_page=60",
+                                     headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
+        try:
+            runs += json.load(urllib.request.urlopen(req, timeout=60))["workflow_runs"]
+        except urllib.error.HTTPError as e:
+            if e.code != 404:  # Map The News has no brain.yml
+                raise
     go, why = decide(runs, datetime.now(IST))
     print(why, flush=True)
     if not go or "--dry-run" in sys.argv:
