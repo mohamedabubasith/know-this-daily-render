@@ -38,6 +38,10 @@ For every comment choose one action:
   business or collab offers, anything about money, anything you are unsure how to answer. These go to the owner.
 - "skip": spam, scams, links, bots, gibberish, abuse, or comments that need no answer.
 
+Some comments are follow-ups in a thread where the channel already replied: "earlier in the thread" shows what was
+said before ("channel" is us). Answer the follow-up in that context, without repeating the earlier reply. Several
+follow-ups may come together, each line starting with its author: answer them together in one reply.
+
 For every comment also give: reason (one short line), english (the comment in English if it is not English, else ""),
 and for "flag" a suggested reply the owner could approve (in "reply"). Return one decision per comment."""
 
@@ -77,7 +81,8 @@ def decide(comments: list[dict]) -> list[dict]:
     if not comments:
         return list(fixed.values())
     lines = [f"- comment_id: {c['comment_id']}\n  platform: {c.get('platform', '')}\n  video: {c.get('video_caption') or c.get('video', '')}\n"
-             f"  author: {c.get('author', '')}\n  comment: {c.get('comment', '')}" for c in comments]
+             f"  author: {c.get('author', '')}\n  comment: {c.get('comment', '')}"
+             + (f"\n  earlier in the thread: {c['thread']}" if c.get("thread") else "") for c in comments]
     data, _ = p.claude_json(SYSTEM, "New comments:\n" + "\n".join(lines), SCHEMA, "comments", p.MODEL, think=False)
     by_id = {d["comment_id"]: d for d in data.get("decisions", [])}
     out = []
