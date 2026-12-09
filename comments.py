@@ -35,15 +35,18 @@ For every comment choose one action:
   only with facts you are sure of; if unsure, say the team will check. For a topic request, thank them and say it is
   noted for a future video. Never invent numbers, sources or promises, never argue, never say you are an AI unless asked.
 - "flag": corrections or claims the video was wrong, criticism, religious, caste or political arguments, complaints,
-  business or collab offers, anything about money, anything you are unsure how to answer. These go to the owner.
-- "skip": spam, scams, links, bots, gibberish, abuse, or comments that need no answer.
+  business or collab offers, anything about money, anything you are unsure how to answer. Write a calm, neutral reply for these too: it is
+  posted. Thank them, take no side, never argue and never agree to something untrue; for a claim the video was wrong,
+  say the team will check it; for a complaint, say sorry and that it is noted; for business or money, say to message
+  the channel directly. Leave the reply empty only when any public answer would make things worse.
+- "skip": spam, scams, links, bots, gibberish, abuse, hate, or comments that need no answer.
 
 Some comments are follow-ups in a thread where the channel already replied: "earlier in the thread" shows what was
 said before ("channel" is us). Answer the follow-up in that context, without repeating the earlier reply. Several
 follow-ups may come together, each line starting with its author: answer them together in one reply.
 
 For every comment also give: reason (one short line), english (the comment in English if it is not English, else ""),
-and for "flag" a suggested reply the owner could approve (in "reply"). Return one decision per comment."""
+and for "flag" the calm reply to post (in "reply"). Return one decision per comment."""
 
 SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["decisions"],
@@ -98,6 +101,15 @@ def failed(comments: list[dict], why: str) -> list[dict]:
             for c in comments]
 
 
+def post_flags(decisions: list[dict]) -> list[dict]:
+    """Flagged comments are answered too (Abu's call, 9 Dec 2026): the calm reply is posted. Only a flag with no reply
+    (none would help, or no model answered) still waits for Abu. The send workflow tells Abu every reply it posts."""
+    for d in decisions:
+        if d["action"] == "flag" and d["reply"].strip():
+            d["action"], d["reason"] = "reply", ("sensitive, answered calmly: " + d["reason"])[:300]
+    return decisions
+
+
 def report(comments: list[dict], decisions: list[dict]) -> tuple[str, str, str]:
     """(markdown for the repo, Telegram HTML or "" when there is nothing worth a message, report path)."""
     now = datetime.now(IST)
@@ -121,15 +133,13 @@ def report(comments: list[dict], decisions: list[dict]) -> tuple[str, str, str]:
         tg += ["", "Tell Claude \"post it\" to send a suggested reply."]
     if groups["reply"]:
         md += ["", f"### Replied automatically ({len(groups['reply'])})", ""]
-        tg += ["", f"<b>Replied ({len(groups['reply'])})</b>"]
         for c, d in groups["reply"]:
             md += [f"- **{c.get('platform')}, {c.get('author')}**: \"{c.get('comment')}\" → \"{d['reply']}\""]
-            tg += [f"• {html.escape(c.get('author', ''))}: {html.escape(d['reply'])[:200]}"]
     if groups["skip"]:
         md += ["", f"### Skipped ({len(groups['skip'])})", ""]
         md += [f"- {c.get('platform')}, {c.get('author')}: {d['reason']}" for c, d in groups["skip"]]
     path = f"reports/{now:%Y-%m-%d}-comments.md"
-    text = "\n".join(tg) if (groups["flag"] or groups["reply"]) else ""
+    text = "\n".join(tg) if groups["flag"] else ""
     return "\n".join(md) + "\n", text, path
 
 
@@ -150,7 +160,7 @@ def main() -> None:
         print("no comments")
         return
     try:
-        decisions = decide(comments)
+        decisions = post_flags(decide(comments))
     except Exception as e:  # noqa: BLE001 - Claude down: hand every comment to the owner instead of dropping it
         print(f"Claude failed: {e}", file=sys.stderr)
         decisions = failed(comments, "Claude was unavailable")

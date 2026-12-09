@@ -44,7 +44,7 @@ Track subscribers, views per video, watch time and follows every week, and steer
 - Comments, near real time: n8n "KTD comments: watch" checks every 5 min and starts .github/workflows/comments.yml
   (comments.py, Claude); n8n "KTD comments: receive Claude decisions" saves them and "send queued replies" posts every
   2 min. Backup: Claude scheduled task "Know This Daily: reply to comments" (hourly): replies to simple comments in the commenter's
-  language, flags tricky ones, saves reports to reports/ and sends them to Abu's Telegram.
+  language, answers tricky ones calmly too, saves reports to reports/ and sends them to Abu's Telegram.
 - Reports: reports/<date>-*.md, also sent to Telegram via the n8n workflow "KTD report: Telegram".
 
 ## Abu's other channels have their own repos
@@ -76,7 +76,11 @@ skills, reports and scheduled-task notes in its own repo; work on them there, no
 ## Hard limits (even as owner)
 
 - True facts only. Never invent numbers, quotes or sources.
-- No hate, no religion, caste or political fights; flag those comments to Abu instead of replying.
+- No hate, no religion, caste or political fights: answer those comments calmly, taking no side.
+- Comments (Abu, 9 Dec 2026): answer every comment, flagged ones too. Criticism, complaints, corrections and
+  political or religious remarks get a calm, neutral reply that takes no side and never argues; skip only spam,
+  abuse and hate. An hour after a flag, n8n hands any still-unanswered comment to comments.py to answer. The send
+  workflow tells Abu every reply it posts, on this channel's own Telegram bot.
   Exception (Abu, 7 Dec 2026): on Map The News, war and political comments get a polite, neutral reply that takes
   no side (thanks for watching, we map what's reported and leave the debate to viewers), so no comment sits unanswered.
 - Never comment on, follow or DM other accounts automatically (it breaks Instagram's rules and gets accounts blocked).
