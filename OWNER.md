@@ -31,8 +31,10 @@ Track subscribers, views per video, watch time and follows every week, and steer
 - Claude scheduled task "Know This Daily: make and supervise videos" (9:02, 13:02, 19:02 IST) starts n8n
   "Know This Daily: studio", watches the GitHub render, fixes code bugs and restarts, then reports.
   **News goes first** (Abu, 6 Dec): Map The News runs at 8:31 and 18:31 IST, and each Know This Daily run waits (up
-  to 75 min) for a news video still in progress to post before it starts. n8n's own timer is
-  parked (cron Feb 29 on a Monday) so it never double-starts; n8n still runs the pipeline and the Telegram bot.
+  to 75 min) for a news video still in progress to post before it starts. n8n still runs the pipeline and the
+  Telegram bot. Backup (9 Dec 2026): n8n's own timer fires at 10:30, 13:45 and 20:30 IST; its "Backup Go?" node starts
+  the daily video only when no brain.yml or render.yml run began in the last 100 minutes (the Claude task did not run,
+  e.g. Claude quota used up). Claude's own starts at other times pass straight through.
   Pipeline: plan → video → YouTube upload → Instagram post.
   Quality check (qa.py, end of render.yml join job): Claude reviews frames + sound + script and answers the studio:
   upload, one re-edit with a fix it chooses (format, look, pictures, words, language, music), or hold back.
