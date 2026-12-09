@@ -12,7 +12,7 @@ on:
         type: string
 
 permissions:
-  contents: write  # only to commit posted.jsonl (the log of posted videos)
+  contents: write  # only to commit posted.jsonl and planned.jsonl (posted videos, daily plans)
 
 jobs:
   think:
@@ -31,13 +31,14 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           STUDIO_URL: ${{ secrets.STUDIO_URL }}
         run: python3 brain.py "${{ inputs.req }}"
-      - name: Save new channel videos to posted.jsonl
+      - name: Save new channel videos and plans (posted.jsonl, planned.jsonl)
         if: always()
         run: |
-          git diff --quiet -- posted.jsonl && exit 0
+          touch planned.jsonl
+          git diff --quiet -- posted.jsonl && git ls-files --error-unmatch planned.jsonl >/dev/null 2>&1 && git diff --quiet -- planned.jsonl && exit 0
           git config user.name "know-this-daily-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp posted.jsonl /tmp/posted.new
+          cp posted.jsonl /tmp/posted.new; cp planned.jsonl /tmp/planned.new
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
             python3 - <<'PY'
@@ -45,9 +46,15 @@ jobs:
           for line in open("/tmp/posted.new"):
               if line.strip():
                   posted.add(json.loads(line))
+          have = set(open("planned.jsonl").read().splitlines()) if posted.PLANNED.exists() else set()
+          with open("planned.jsonl", "a") as f:  # a plan is never lost, even when another run pushed first
+              for line in open("/tmp/planned.new").read().splitlines():
+                  if line.strip() and line not in have:
+                      f.write(line + "\n"); have.add(line)
           PY
-            git diff --quiet -- posted.jsonl && exit 0
-            git commit -qm "Log channel videos in posted.jsonl" -- posted.jsonl && git push -q origin HEAD:main && exit 0
+            git add planned.jsonl
+            git diff --quiet HEAD -- posted.jsonl planned.jsonl && exit 0
+            git commit -qm "Log channel videos and plans" -- posted.jsonl planned.jsonl && git push -q origin HEAD:main && exit 0
             sleep 5
           done
-          echo "could not save posted.jsonl (not fatal)"
+          echo "could not save posted.jsonl / planned.jsonl (not fatal)"

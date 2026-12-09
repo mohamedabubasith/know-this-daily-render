@@ -72,6 +72,14 @@ skills, reports and scheduled-task notes in its own repo; work on them there, no
   (id SHFmozqmke4brpIE, manual), save its Stats node's json to a file, `python3 posted.py sync <file>`, commit.
 - brain.py also asks Claude whether a daily plan repeats any posted video by meaning (word matching misses
   rewordings such as "Rustless Iron Pillar" vs "The Iron Pillar That Beat Rust"), and the planner sees the whole list.
+- **One daily video per subject family, ever** (Abu, 9 Dec, after the Indus Valley came back a 5th time: Dholavira,
+  Lothal, then "the standard brick"). `posted.py FAMILIES` lists the families (Indus Valley, Wootz, Iron Pillar, Kallanai,
+  Konark, ...). brain.py reads the WHOLE plan (topic, title, hook, points), not just the title, and refuses it if it
+  names a family any posted or planned video belongs to; it asks for another topic up to 2 times, telling the planner
+  the family is banned, then stops. This check is a fixed list, so it works the same when Claude is out of quota and the
+  free model plans. Every daily plan (posted or rejected) goes into `planned.jsonl` (committed by brain.yml), so a
+  rejected subject is not offered again. The planner prompt also gets the covered families. **When the channel covers a
+  new site, civilisation, monument, person or invention, add its family to FAMILIES** (with Tamil spellings).
 
 ## Hard limits (even as owner)
 

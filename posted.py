@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 LOG = Path(__file__).resolve().parent / "posted.jsonl"
+PLANNED = Path(__file__).resolve().parent / "planned.jsonl"  # every daily plan, posted or not
 IST = timezone(timedelta(hours=5, minutes=30))
 WORD = re.compile(r"[\w஀-௿]{2,}")
 STOP = set("the and for with that this what about make video videos part next from into how why are was were you your "
@@ -46,6 +47,72 @@ def same_subject(a: str, b: str) -> bool:
     # The subject named before a colon ("Wootz steel: ...") is the topic itself: all its 2+ words in the other = same.
     heads = [words(re.split(r"[:|]| - | — ", t, maxsplit=1)[0]) for t in (a, b) if re.search(r"[:|]| - | — ", t)]
     return any(len(h) >= 2 and h <= common for h in heads)
+
+
+# Subject families: ONE daily video per family, ever. Titles hide the family ("The Desert City That Never Ran Out of
+# Water" is Dholavira, "Every Brick Was the Same" is Harappa), so the check reads the whole plan (topic, title, hook,
+# points) and every posted or planned video's text and notes. Add a family here whenever the channel covers a new one.
+FAMILIES: dict[str, str] = {
+    "Indus Valley Civilisation (Harappa, Mohenjo-daro, Dholavira, Lothal)":
+        r"\bindus\b|harapp|great bath|mohenjo|dholavira|lothal|rakhigarhi|kalibangan|sindhu civili|saraswati civili|"
+        r"சிந்து|ஹரப்ப|மொஹஞ்ச|மொகஞ்ச|தோலாவீர|தோலாவிர|லோத்தல்|லோதல்",
+    "Wootz / Damascus steel": r"wootz|damascus steel|damascus blade|crucible steel|வூட்ஸ்|டமாஸ்கஸ்|தமிழ் எஃகு",
+    "Delhi Iron Pillar": r"iron pillar|mehrauli|இரும்புத் தூண்",
+    "Kallanai (Grand Anicut)": r"kallanai|grand anicut|கல்லணை",
+    "Brihadeeswarar / Thanjavur Big Temple": r"brihadee?swar|big temple|tanjore temple|thanjavur temple|தஞ்சை பெரிய|பெரிய கோயில்|80.ton",
+    "Mahabalipuram / Seven Pagodas": r"mahabalipuram|mamallapuram|shore temple|seven pagodas|மாமல்லபுர|மகாபலிபுர",
+    "Konark Sun Temple wheels": r"konark|கோனார்க்",
+    "Jantar Mantar / Samrat Yantra": r"jantar mantar|samrat yantra|ஜந்தர் மந்தர்",
+    "Lepakshi hanging pillar": r"lepakshi|hanging pillar|லேபாக்ஷி|தொங்கும் தூண்",
+    "Ancient Indian zinc (Zawar)": r"zawar|zinc smelt|ancient zinc|zinc secret",
+    "Living root bridges (Meghalaya)": r"root bridge|living bridge|வேர்ப் பால|வளரும் பால",
+    "Uthiramerur village election": r"uthiramerur|kudavolai|குடவோலை|உத்திரமேரூர்",
+    "Oldest zero (Bakhshali / Gwalior)": r"bakhshali|oldest zero|first zero|zero ever",
+    "Kannagi / Silappatikaram": r"kannagi|silappatikaram|கண்ணகி|சிலப்பதிகார",
+    "Kailasa temple, Ellora": r"kailasa|ellora|கைலாச",
+    "Rudolf Diesel": r"rudolf diesel|diesel vanish|inventor who vanished",
+}
+_FAM = {k: re.compile(v, re.I) for k, v in FAMILIES.items()}
+
+
+def families(text: str) -> set[str]:
+    """The subject families a text names."""
+    return {k for k, rx in _FAM.items() if rx.search(text or "")}
+
+
+def _text(r: dict) -> str:
+    return " ".join(str(r.get(k) or "") for k in ("topic", "title", "about"))
+
+
+def family_repeats(text: str, rows: list[dict] | None = None, titles: list[str] | None = None) -> list[str]:
+    """Posted or planned videos in the same subject family as text (a whole plan: topic, title, hook, points)."""
+    want = families(text)
+    if not want:
+        return []
+    hits = []
+    for r in rows if rows is not None else load() + load(PLANNED):
+        same = want & families(_text(r))
+        if same:
+            hits.append(f"{sorted(same)[0]}: {r.get('title') or r.get('topic', '')} ({r.get('date', '')})")
+    hits += [f"{sorted(want & families(t))[0]}: {t}" for t in titles or [] if want & families(t)]
+    return list(dict.fromkeys(hits))
+
+
+def plan_text(plan: dict) -> str:
+    """Everything a plan says about its subject, for the family check."""
+    parts = [plan.get(k) for k in ("topic", "title_idea", "hook", "angle", "understood", "why", "series")]
+    pts = plan.get("points") or []
+    parts += [p if isinstance(p, str) else json.dumps(p, ensure_ascii=False) for p in pts]
+    return " ".join(str(x) for x in parts if x)
+
+
+def remember_plan(plan: dict, job: str = "") -> None:
+    """Log a daily plan in planned.jsonl (posted, rejected or not): its family is then never planned again."""
+    PLANNED.parent.mkdir(parents=True, exist_ok=True)
+    row = {"date": datetime.now(IST).strftime("%Y-%m-%d"), "topic": plan.get("topic", ""), "title": plan.get("title_idea", ""),
+           "about": " ".join(sorted(families(plan_text(plan)))) or plan_text(plan)[:600], "job": job}
+    with PLANNED.open("a") as f:
+        f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
 def load(log: Path | None = None) -> list[dict]:
@@ -76,9 +143,9 @@ def add(entry: dict, log: Path | None = None) -> bool:
 
 
 def repeats(topic: str, rows: list[dict] | None = None, titles: list[str] | None = None) -> list[str]:
-    """What a topic would repeat: logged videos (topic or title) and live channel titles."""
+    """What a topic would repeat: logged and planned videos (topic or title) and live channel titles."""
     hits = []
-    for r in rows if rows is not None else load():
+    for r in rows if rows is not None else load() + load(PLANNED):
         name = r.get("topic") or r.get("title", "")
         if same_subject(topic, name) or (r.get("title") and same_subject(topic, r["title"])):
             hits.append(f"{name} ({r.get('date', '')})")

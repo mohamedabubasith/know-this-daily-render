@@ -399,12 +399,26 @@ def next_ideas(results: list[str], made: list[str], comments: list[str] | None =
     return claude_json((PROMPTS / "ideas.md").read_text(), prompt, IDEAS_SCHEMA, "ideas", PLAN_MODEL, think=False)
 
 
+def posted_families() -> list[str]:
+    """Subject families the channel has posted or planned (posted.py FAMILIES), for the planner's prompt."""
+    try:
+        import posted  # the render repo root; absent when shorts/ runs elsewhere
+    except ImportError:
+        return []
+    rows = posted.load() + posted.load(posted.PLANNED)
+    return sorted({f for r in rows for f in posted.families(posted._text(r))})
+
+
 def make_plan(idea: str | None, made: list[str], feedback: list[str], related: list[dict] | None = None,
               results: list[str] | None = None) -> tuple[dict, dict]:
     prompt = (f"The owner's request, in their own words:\n\"\"\"\n{idea}\n\"\"\"" if idea
               else "No idea given: choose today's topic yourself.")
     prompt += "\n\n" + _library_block(related or [])
     prompt += "\n\nAlready made (do not repeat unless the owner asks for a next part):\n" + ("\n".join(f"- {t}" for t in made[-300:]) or "- nothing yet")
+    if not idea:
+        prompt += ("\n\nA daily topic must come from a subject family the channel has NEVER covered: not the same "
+                   "civilisation, site, dynasty, person, invention or story as anything above, even from a new angle. "
+                   "Already covered families (never again): " + "; ".join(posted_families()) + ".")
     prompt += "\n\nOwner feedback on earlier plans and videos:\n" + ("\n".join(f"- {f[:160]}" for f in feedback[-10:]) or "- none yet")
     if results:
         prompt += "\n\n" + results_block(results)
@@ -421,10 +435,12 @@ def repeat_of(topic: str, made: list[str]) -> str:
     if not made:
         return ""
     prompt = (f"Planned topic:\n{topic}\n\nVideos the channel already posted:\n" + "\n".join(f"- {t}" for t in made[-300:])
-              + "\n\nIs the planned topic about the same main subject (same object, place, person, event or question) as "
-                "any posted video, even if worded differently or in another language? A different angle on the same "
-                "subject is still a repeat. Answer repeat=true and quote that video's title in which, else repeat=false "
-                "and which=\"\".")
+              + "\n\nIs the planned topic about the same main subject as any posted video, even if worded differently or in "
+                "another language? Same subject = the same object, place, site, civilisation or culture, dynasty, person, "
+                "invention, event or question. A different angle, a different artefact or a different city of the same "
+                "civilisation (Harappan bricks after Dholavira's water system or Lothal's dock) is still a repeat. When in "
+                "doubt, it is a repeat. Answer repeat=true and quote that video's title in which, else repeat=false and "
+                "which=\"\".")
     data, _ = claude_json("You check a YouTube channel's plans for repeated subjects. Be strict.", prompt,
                           REPEAT_SCHEMA, "repeat check", PLAN_MODEL, think=False)
     return (data.get("which") or "posted video").strip() if data.get("repeat") else ""

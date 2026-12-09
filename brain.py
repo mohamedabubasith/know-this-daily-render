@@ -107,14 +107,23 @@ def made_list(inp: dict) -> list[str]:
     Newest last, because the prompt keeps the last 40."""
     rows = posted.load()
     titles = [v["title"] for v in (inp.get("stats") or {}).get("videos", []) if v.get("title")]
-    out = list(inp.get("made") or []) + titles[::-1] + [r.get("topic") or r.get("title", "") for r in rows]
+    planned = [r.get("title") or r.get("topic", "") for r in posted.load(posted.PLANNED)]
+    out = list(inp.get("made") or []) + titles[::-1] + [r.get("topic") or r.get("title", "") for r in rows] + planned
     return list(dict.fromkeys(t for t in out if t))
+
+
+def repeat_hits(plan: dict, made: list[str], titles: list[str]) -> list[str]:
+    """Why a daily plan repeats the channel: same subject family (fixed list, whole plan text: never depends on a model),
+    same topic words, or the same subject by meaning (Claude, else a free model)."""
+    hits = posted.family_repeats(posted.plan_text(plan), titles=titles)
+    hits = hits or posted.repeats(f"{plan.get('topic', '')} {plan.get('title_idea', '')}", titles=titles)
+    return hits or [h for h in [checked_repeat(plan, made)] if h]
 
 
 def checked_repeat(plan: dict, made: list[str]) -> str:
     """The posted video a daily plan repeats by meaning ("" if none or if the check itself fails)."""
     try:
-        return p.repeat_of(f"{plan.get('topic', '')}: {plan.get('title_idea', '')}", made)
+        return p.repeat_of(f"{plan.get('topic', '')}: {plan.get('title_idea', '')}\n{posted.plan_text(plan)[:1500]}", made)
     except Exception:  # noqa: BLE001 - the word check already ran; a failed extra check never blocks a plan
         traceback.print_exc()
         return ""
@@ -138,18 +147,20 @@ def think(inp: dict) -> dict:
                                   None if idea else result_lines(inp.get("stats") or {}, lib))
         if not idea and not first:  # a daily topic: never one already posted (an owner's idea or next part may repeat)
             titles = [v["title"] for v in (inp.get("stats") or {}).get("videos", []) if v.get("title")]
-            hits = posted.repeats(f"{plan.get('topic', '')} {plan.get('title_idea', '')}", titles=titles)
-            if not hits:  # word matching misses rewordings: Claude compares by meaning
-                hits = [h for h in [checked_repeat(plan, made)] if h]
-            if hits:
+            banned: list[str] = []
+            for attempt in range(3):
+                hits = repeat_hits(plan, made, titles)
+                if not hits:
+                    break
                 print(f"plan repeats a posted video: {hits}; asking for another topic", flush=True)
-                plan, usage = p.make_plan(None, made + [f"{h} (POSTED: pick a completely different subject)" for h in hits],
-                                          inp.get("feedback") or [], found, result_lines(inp.get("stats") or {}, lib))
-                again = posted.repeats(f"{plan.get('topic', '')} {plan.get('title_idea', '')}", titles=titles)
-                again = again or [h for h in [checked_repeat(plan, made)] if h]
-                if again:
-                    raise p.StepError(f"The planner picked a topic already posted twice ({again[0]}). No video made; "
+                banned += hits
+                if attempt == 2:
+                    raise p.StepError(f"The planner kept picking subjects already covered ({hits[0]}). No video made; "
                                       "send an idea or tap retry.")
+                plan, usage = p.make_plan(None, made + [f"{h} (ALREADY COVERED: this whole subject family is banned; pick a "
+                                                        "different civilisation, place, person and field)" for h in banned],
+                                          inp.get("feedback") or [], found, result_lines(inp.get("stats") or {}, lib))
+            posted.remember_plan(plan, inp.get("job") or "")
         return {"plan": plan, "usage": usage}
     if op == "revise_plan":
         found = related(f"{inp.get('idea') or ''} {inp['change']}", lib)
