@@ -107,6 +107,8 @@ def post_flags(decisions: list[dict]) -> list[dict]:
     for d in decisions:
         if d["action"] == "flag" and d["reply"].strip():
             d["action"], d["reason"] = "reply", ("sensitive, answered calmly: " + d["reason"])[:300]
+        elif d["action"] == "flag" and not d["reason"].startswith("not answered"):
+            d["reason"] = ("kept for Abu: " + d["reason"])[:300]  # n8n retries other flags hourly, never these
     return decisions
 
 
