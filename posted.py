@@ -72,6 +72,8 @@ FAMILIES: dict[str, str] = {
     "Kailasa temple, Ellora": r"kailasa|ellora|கைலாச",
     "Rudolf Diesel": r"rudolf diesel|diesel vanish|inventor who vanished",
     "Roman concrete / Pantheon": r"roman concrete|self.heal\w* concrete|pantheon|lime clast|ரோமானிய கான்கிரீட்",
+    "Antikythera mechanism": r"antikythera|ancient computer|ஆன்டிகைதெரா",
+    "Ashoka's polished pillars (Mauryan polish)": r"ashoka.{0,3}s? (?:mirror|polish|pillar)|mauryan polish|அசோகர் தூண்",
 }
 _FAM = {k: re.compile(v, re.I) for k, v in FAMILIES.items()}
 
