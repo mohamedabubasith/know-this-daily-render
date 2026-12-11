@@ -221,7 +221,8 @@
     items.forEach((it, i) => {
       const y = 500 + i * rowH;
       const v = Math.abs(Number(it.value) || 0);
-      const w = Math.max(24, (v / max) * 720);
+      // At least a short pill (wider than the 54px bar height), so a small value reads as a bar, not a glitchy dot.
+      const w = Math.max(72, (v / max) * 720);
       const best = v === max;
       const label = el("text", { x: 150, y: y, fill: T.ink, ...SANS, "font-size": 38 }, s.draw);
       label.textContent = clip(it.label, 24);
