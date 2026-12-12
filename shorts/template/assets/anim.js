@@ -505,16 +505,23 @@
     // (index.html .anim-pin-label, top 1236) clears the Earth and still ends above every look's captions.
     const cx = W / 2, cy = 710, R = 290;
     el("circle", { cx, cy, r: R + 40, fill: accent, opacity: 0.08 }, s.draw);
-    el("circle", { cx, cy, r: R, fill: T.card, stroke: T.ink, "stroke-width": 5 }, s.draw);
-    const land = el("path", { fill: T.ink, opacity: 0.82 }, s.draw); // the continents (assets/land.js), under the grid lines
-    const lines = el("g", { fill: "none", stroke: T.mute, "stroke-width": 2, opacity: 0.45 }, s.draw);
+    el("circle", { cx, cy, r: R, fill: T.card }, s.draw);
+    // The whole Earth leaves a coastal place (Kerala) a few pixels from the sea, so a pin there read as "in the sea"
+    // (QA, 12 Dec 2026). After the turn the land zooms in around the pin, clipped to the disc.
+    const clipId = "globe-clip-" + Math.random().toString(36).slice(2, 8);
+    el("circle", { cx, cy, r: R }, el("clipPath", { id: clipId }, s.draw));
+    const zoomG = el("g", {}, el("g", { "clip-path": `url(#${clipId})` }, s.draw));
+    const land = el("path", { fill: T.ink, opacity: 0.82 }, zoomG); // the continents (assets/land.js), under the grid lines
+    const lines = el("g", { fill: "none", stroke: T.mute, "stroke-width": 2, opacity: 0.45 }, zoomG);
     const merid = [], paral = [];
-    for (let i = 0; i < 12; i++) merid.push(el("path", {}, lines));
-    for (let i = 1; i < 6; i++) paral.push(el("path", {}, lines));
+    for (let i = 0; i < 12; i++) merid.push(el("path", { "vector-effect": "non-scaling-stroke" }, lines));
+    for (let i = 1; i < 6; i++) paral.push(el("path", { "vector-effect": "non-scaling-stroke" }, lines));
+    el("circle", { cx, cy, r: R, fill: "none", stroke: T.ink, "stroke-width": 5 }, s.draw);
     const pin = el("g", {}, s.draw);
-    // Small dot, outlined in the land colour: a big dot ringed in the sea colour hid South India and read as "in the sea".
+    // A map pin whose point is on the place (the head sits above it), so it reads as "here" and not as a dot in the sea.
     const pulse = el("circle", { r: 14, fill: "none", stroke: accent, "stroke-width": 4 }, pin);
-    el("circle", { r: 8, fill: accent, stroke: T.ink, "stroke-width": 2 }, pin);
+    el("path", { d: "M 0 0 C -5 -12 -16 -22 -16 -36 A 16 16 0 1 1 16 -36 C 16 -22 5 -12 0 0 Z", fill: accent, stroke: T.ink, "stroke-width": 3 }, pin);
+    el("circle", { cy: -36, r: 6, fill: T.ink }, pin);
     const tilt = 0.35;
     const project = (la, lo, rot) => {
       // Orthographic projection with the globe turned by `rot` and tipped by `tilt`.
@@ -534,7 +541,7 @@
     };
     const end = -lon; // finish with the pin facing the viewer
     const spin = 0.6; // a short turn, so the globe opens on the same side of the Earth as the pin
-    const proxy = { rot: end - spin };
+    const proxy = { rot: end - spin, zoom: 1 };
     // Land rings, each point turned with the globe. Where a coast goes round to the far side, the outline follows
     // the rim of the disc (the short way) until the coast comes back into sight.
     const LAND = window.KTD_LAND || [];
@@ -575,8 +582,12 @@
       const q = project(lat, lon, proxy.rot);
       pin.setAttribute("transform", `translate(${q.x} ${q.y})`);
       pin.setAttribute("opacity", q.z > 0.05 ? 1 : 0);
+      const k = proxy.zoom; // scale the land about the pin, so the pin stays on its place
+      zoomG.setAttribute("transform", `translate(${q.x * (1 - k)} ${q.y * (1 - k)}) scale(${k})`);
     };
-    tl.fromTo(proxy, { rot: end - spin }, { rot: end, duration: Math.min(2.6, s.span * 0.7), ease: "power2.inOut", onUpdate: draw }, s.t0 - 0.3);
+    const turn = Math.min(2.6, s.span * 0.7);
+    tl.fromTo(proxy, { rot: end - spin }, { rot: end, duration: turn, ease: "power2.inOut", onUpdate: draw }, s.t0 - 0.3);
+    tl.fromTo(proxy, { zoom: 1 }, { zoom: 3, duration: turn * 0.6, ease: "power2.inOut", onUpdate: draw }, s.t0 - 0.3 + turn * 0.5);
     tl.fromTo(pulse, { attr: { r: 10 }, opacity: 1 }, { attr: { r: 60 }, opacity: 0, duration: 1.1, repeat: reps(s.span, 1.1), ease: "power2.out" }, s.t0);
     draw();
     const it = a.items[0];
