@@ -508,7 +508,7 @@
     el("circle", { cx, cy, r: R, fill: T.card }, s.draw);
     // The whole Earth leaves a coastal place (Kerala) a few pixels from the sea, so a pin there read as "in the sea"
     // (QA, 12 Dec 2026). After the turn the land zooms in around the pin, clipped to the disc.
-    const clipId = "globe-clip-" + Math.random().toString(36).slice(2, 8);
+    const clipId = "globe-clip-" + (root.id || "0"); // fixed id: hyperframes lint rejects Math.random()
     el("circle", { cx, cy, r: R }, el("clipPath", { id: clipId }, s.draw));
     const zoomG = el("g", {}, el("g", { "clip-path": `url(#${clipId})` }, s.draw));
     const land = el("path", { fill: T.ink, opacity: 0.82 }, zoomG); // the continents (assets/land.js), under the grid lines
