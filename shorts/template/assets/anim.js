@@ -490,7 +490,10 @@
     const it = shot.anim.items[0];
     if (it && it.label) {
       const big = el("text", { x: W / 2, y: 560, "text-anchor": "middle", fill: T.ink, ...SERIF, "font-size": 92 }, s.draw);
-      big.textContent = clip((it.value ? fmt(Number(it.value)) + " " : "") + it.label, 18);
+      // A label that already starts with its number ("One clap", "3 beats") gets no second one: value 1 + "One clap"
+      // showed "1 One clap" (QA, 13 Dec 2026).
+      const counted = /^(\d|(a|an|one|two|three|four|five|six|seven|eight|nine|ten|single)\b)/i.test(String(it.label).trim());
+      big.textContent = clip((it.value && !counted ? fmt(Number(it.value)) + " " : "") + it.label, 18);
       tl.fromTo(big, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, s.t0 + 0.4);
     }
   }
