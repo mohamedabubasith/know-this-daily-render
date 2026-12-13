@@ -965,7 +965,9 @@ def _pollinations(prompt: str, seed: int, dest: Path) -> str:
 
 # Picture sources in order. Pictures never use the owner's Hugging Face account or its GPU credits (the owner's rule,
 # 2026-11-30): the two Spaces are asked as a guest, on the free quota each machine gets, and Pollinations needs no account.
-SOURCES = ["Tongyi-MAI/Z-Image-Turbo", "black-forest-labs/FLUX.1-schnell", "pollinations"]
+# Gemini (the owner's Google AI Pro credits, set as GEMINI_API_KEY) comes before Pollinations: when the guest quota runs
+# out, Pollinations' pictures came out as blurry, wrong-subject smears that the quality check held back (13 Dec 2026).
+SOURCES = ["Tongyi-MAI/Z-Image-Turbo", "black-forest-labs/FLUX.1-schnell", "gemini", "pollinations"]
 QUOTA = re.compile(r"quota|exceeded|rate limit|too many", re.I)
 PICTURE_RETRY_WAIT = 60  # seconds before the second round
 
@@ -977,12 +979,17 @@ def picture(prompt: str, seed: int, dest: Path, spent: set) -> str:
         if round_:
             time.sleep(PICTURE_RETRY_WAIT)
         for space in SOURCES:
-            name = space.split("/")[-1] + ("" if space == "pollinations" else " (guest)")
-            if name in spent:
+            name = GEMINI_LABEL if space == "gemini" else space.split("/")[-1] + ("" if space == "pollinations" else " (guest)")
+            if name in spent or (space == "gemini" and not gemini_key()):
                 continue
             for attempt in range(2):
                 try:
-                    if space == "pollinations":
+                    if space == "gemini":
+                        src = str(dest.with_suffix(".gem.png"))
+                        if not gemini_draw(prompt, [], Path(src)):  # it already retries busy answers itself
+                            spent.add(name)
+                            raise StepError("Gemini drew nothing")
+                    elif space == "pollinations":
                         src = _pollinations(prompt, seed, dest)
                     else:
                         src = _gradio_image(space, prompt, seed)
@@ -995,7 +1002,7 @@ def picture(prompt: str, seed: int, dest: Path, spent: set) -> str:
                     text = " ".join(str(e).split())
                     errors[name] = text[:140]
                     print(f"picture source failed: {name}: {text[:300]}", flush=True)
-                    if QUOTA.search(text):
+                    if QUOTA.search(text) or name in spent:
                         spent.add(name)  # no point asking again in this run
                         break
                     time.sleep(4 * (attempt + 1))
