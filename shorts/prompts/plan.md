@@ -96,6 +96,10 @@ Every daily choice should earn views, full watches and follows. Defaults; the ow
 - title_idea makes people curious without lying: lead with the surprising part, keep the key words in the first 40
   characters, no clickbait the video does not deliver.
 - Keep it tight: 3 or 4 points that fit in 40 to 55 seconds; Shorts of 55 s or less get more views here.
+- The pictures are AI-made and cannot copy one specific real building: the quality check held back Golconda Fort and a
+  Persian yakhchal (13 Dec 2026) because the pictures showed the wrong fort or a garbled dome. Choose subjects told
+  through a material, a tool, a process, an object, a person or nature (wootz steel, a stepwell's water trick, a
+  rocket), not ones whose payoff is "look, this exact monument". Never name a real building in on-screen labels.
 
 THIS WEEK'S FOCUS (rewritten every Sunday by the weekly growth review, from the channel's real numbers):
 - Week of 6 Dec 2026: 59 subscribers, channel median 76 views; this week's 20 Shorts had a median of 168.
