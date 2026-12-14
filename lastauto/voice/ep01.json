@@ -1,0 +1,26 @@
+{
+ "title": "கடைசி ஆட்டோ: பாகம் 1",
+ "cast_voices": {"narr": "Anirban", "murugan": "Vasant", "malli": "Vaidehi"},
+ "lines": [
+  {"who": "narr", "scene": "street", "act": "Night rain in Madurai. The auto drives in from the left and slows; Murugan drives, mouth shut.",
+   "say": ["மதுரை. நடுராத்திரி பன்னிரண்டு மணி.", "முருகன் அண்ணனோட கடைசி சவாரி."], "cap": "நடுராத்திரி 12 மணி"},
+  {"who": "malli", "scene": "stop", "act": "A woman in a white saree under a flickering streetlight raises her hand to stop the auto and speaks, facing it.",
+   "say": ["அண்ணே... வைகை பாலம் போகணும்."], "cap": "வைகை பாலம் போகணும்"},
+  {"who": "murugan", "scene": "stop", "act": "Murugan turns his head to her, surprised on the first sentence, then points his thumb to the back seat. She gets in after he speaks.",
+   "say": ["இந்த நேரத்துலயா?", "சரி, ஏறுங்கம்மா."], "cap": "சரி, ஏறுங்கம்மா"},
+  {"who": "narr", "scene": "ride", "act": "The auto rides through rain; Murugan drives facing forward, the woman sits still in the back with her head down. Jasmine smell curls.",
+   "say": ["அவங்க ஒரு வார்த்தை கூட பேசல.", "மல்லிகைப்பூ வாசனை மட்டும் வந்துச்சு."], "cap": "மல்லிகைப்பூ வாசனை"},
+  {"who": "murugan", "scene": "mirror", "act": "Close-up: Murugan looks up into the rear-view mirror; the mirror shows an empty back seat. He speaks, shocked.",
+   "say": ["கண்ணாடில... யாருமே இல்லையே?!"], "cap": "யாருமே இல்லையே?!"},
+  {"who": "malli", "scene": "turn", "act": "Murugan has turned round in his seat, trembling. The woman is there in the back, lifts her head and speaks with a slow smile.",
+   "say": ["பாலம் வந்துடுச்சு அண்ணே."], "cap": "பாலம் வந்துடுச்சு"},
+  {"who": "murugan", "scene": "coin", "act": "Her pale hand drops an old coin into Murugan's palm. He looks at it and reads the year 1985, shocked.",
+   "say": ["இது என்ன காசு?", "ஆயிரத்து தொள்ளாயிரத்து எண்பத்தஞ்சு?!"], "cap": "1985?!"},
+  {"who": "narr", "scene": "empty", "act": "Murugan looks back: the back seat is empty, only a wet jasmine string on it. He shakes with fear.",
+   "say": ["திரும்பிப் பார்த்தா, சீட்டு காலியா இருந்துச்சு.", "ஈரமான மல்லிகைப்பூ மட்டும்."], "cap": "சீட்டு காலி"},
+  {"who": "malli", "scene": "radio", "act": "The auto's radio switches on by itself and glows; her voice comes out of it (the radio's level bars move with her voice). Murugan stares at it, scared, mouth shut.",
+   "say": ["நாளைக்கும் வாங்க அண்ணே...", "இன்னும் நிறைய பேர் காத்திருக்காங்க."], "cap": "நாளைக்கும் வாங்க..."},
+  {"who": "narr", "scene": "end", "act": "The Vaigai bridge at night with 1985 in big numbers. Question for comments, then 'Part 2 tomorrow'.",
+   "say": ["ஆயிரத்து தொள்ளாயிரத்து எண்பத்தஞ்சுல வைகை பாலத்துல என்ன நடந்துச்சு?", "கமெண்ட்ல சொல்லுங்க."], "cap": "கமெண்ட்ல சொல்லுங்க"}
+ ]
+}
