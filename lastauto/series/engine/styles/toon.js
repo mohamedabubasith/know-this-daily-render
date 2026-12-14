@@ -15,7 +15,7 @@
   const OL = '#17111b', OW = 6;
 
   const BASE = {tor: 3, hd: 0, nua: 8, nfa: 12, fua: -8, ffa: 16, nth: 3, nsh: -3, fth: -3, fsh: -5, nft: 0, fft: 0,
-    turn: .35, lift: 0, look: 0, blink: 0, tears: 0, sq: 1, open: 0, talk: 0, skirt: 0};
+    turn: .35, lift: 0, look: 0, blink: 0, tears: 0, sq: 1, open: 0, talk: 0, skirt: 0, hturn: -1, hback: 0};
   const NUMS = Object.keys(BASE);
   const FACE = {face: 'neutral', hand: 'fist', fhand: 'fist'};
 
@@ -223,7 +223,7 @@
       this.seat.setAttribute('d', `M${pt([x0 + 2, top])} L${pt([x1 - 2, top])} L${pt([x1 + 2, 26 * kidK])} Q${pt([(x0 + x1) / 2, 40 * kidK])} ${pt([x0 - 2, 26 * kidK])} Z`);
       this.seatTrim.setAttribute('d', `M${pt([x0 + 6, top + 6])} L${pt([x1 - 6, top + 6])}`);
       const hc = add(neck, up, L.neck + L.hr * .95);
-      this.drawHead(p, turn, hc, p.tor + p.hd, time);
+      this.drawHead(p, p.hturn >= 0 ? clamp(p.hturn) : turn, hc, p.tor + p.hd, time);
       if (this.braid) {
         // a long plait down the back (away from the face), with a string of jasmine at its top
         const bx = hc[0] - L.hr * lerp(.75, .2, turn), by = hc[1] + L.hr * .2, len = L.tor * 1.05;
@@ -331,7 +331,7 @@
 
     drawHead(p, turn, c, rot, time) {
       const h = this.head, o = this.o, r = this.L.hr, rx = r * .92, ry = r * 1.05, kid = o.kid;
-      h.g.setAttribute('transform', `translate(${pt(c)}) rotate(${n1(rot)})`);
+      h.g.setAttribute('transform', p.hback > .5 ? `translate(${pt(c)}) rotate(${n1(-rot)}) scale(-1,1)` : `translate(${pt(c)}) rotate(${n1(rot)})`);   // hback: the head looks over the shoulder, opposite to the body
       const fs = lerp(14, 0, turn);              // features shift toward the facing side
       // head: rounded with a jaw that sits forward in 3/4 view
       const jaw = kid ? 0 : 6;
@@ -413,8 +413,20 @@
       }
       // speech: an open mouth whose height follows the voice (p.talk 0..1); a closed mouth keeps the face's own shape
       const tk = clamp(p.talk);
-      if (tk > .06 && (F.m === 'flat' || F.m === 'smile' || F.m === 'frown')) {
-        const w = 11 + 5 * tk, hg = 4 + 20 * tk, up = F.m === 'smile' ? -3 : F.m === 'frown' ? 3 : 0;
+      // p.vis picks the mouth shape of the sound being said: 'A' open, 'E' wide, 'U' round, 'M' lips pressed shut
+      const vis = p.vis || 'A';
+      if (tk > .06 && vis === 'M' && (F.m === 'flat' || F.m === 'smile' || F.m === 'frown')) {
+        md = `M${n1(mx - 9)},${n1(my + 1)} Q${n1(mx)},${n1(my + 3)} ${n1(mx + 9)},${n1(my + 1)} Q${n1(mx)},${n1(my + 5)} ${n1(mx - 9)},${n1(my + 1)} Z`; fill = '#5a1d24'; teeth = ''; tongue = '';
+      } else if (tk > .06 && vis === 'U' && (F.m === 'flat' || F.m === 'smile' || F.m === 'frown')) {
+        const rx2 = 5 + 2 * tk, ry2 = 5 + 9 * tk;
+        md = `M${n1(mx - rx2)},${n1(my + ry2 * .6)} a${n1(rx2)},${n1(ry2)} 0 1,0 ${n1(rx2 * 2)},0 a${n1(rx2)},${n1(ry2)} 0 1,0 ${n1(-rx2 * 2)},0 Z`; fill = '#3a0d14'; teeth = ''; tongue = '';
+      } else if (tk > .06 && vis === 'E' && (F.m === 'flat' || F.m === 'smile' || F.m === 'frown')) {
+        const w = 15 + 4 * tk, hg = 3 + 9 * tk, up = F.m === 'frown' ? 2 : -1;
+        md = `M${n1(mx - w)},${n1(my + up)} Q${n1(mx)},${n1(my - 2)} ${n1(mx + w)},${n1(my + up)} Q${n1(mx + w * .7)},${n1(my + hg)} ${n1(mx)},${n1(my + hg + 1)} Q${n1(mx - w * .7)},${n1(my + hg)} ${n1(mx - w)},${n1(my + up)} Z`;
+        fill = '#3a0d14';
+        teeth = `M${n1(mx - w + 3)},${n1(my + up)} Q${n1(mx)},${n1(my - 1)} ${n1(mx + w - 3)},${n1(my + up)} L${n1(mx + w - 5)},${n1(my + up + 4)} Q${n1(mx)},${n1(my + 2)} ${n1(mx - w + 5)},${n1(my + up + 4)} Z`; tongue = '';
+      } else if (tk > .06 && (F.m === 'flat' || F.m === 'smile' || F.m === 'frown')) {
+        const w = 11 + 5 * tk, hg = 6 + 20 * tk, up = F.m === 'smile' ? -3 : F.m === 'frown' ? 3 : 0;
         md = `M${n1(mx - w)},${n1(my + up)} Q${n1(mx)},${n1(my - 3)} ${n1(mx + w)},${n1(my + up)} Q${n1(mx + w * .8)},${n1(my + hg)} ${n1(mx)},${n1(my + hg + 2)} Q${n1(mx - w * .8)},${n1(my + hg)} ${n1(mx - w)},${n1(my + up)} Z`;
         fill = '#3a0d14';
         teeth = hg > 12 ? `M${n1(mx - w + 3)},${n1(my + up + 1)} Q${n1(mx)},${n1(my - 2)} ${n1(mx + w - 3)},${n1(my + up + 1)} L${n1(mx + w - 5)},${n1(my + up + 5)} Q${n1(mx)},${n1(my + 2)} ${n1(mx - w + 5)},${n1(my + up + 5)} Z` : '';

@@ -13,6 +13,8 @@ window.buildEpisode = (world, S) => {
     eerie: {b: [3, -3], eye: 'open', m: 'smile'},
     downcast: {b: [0, 0], eye: 'down', m: 'flat'},
     calm: {b: [0, 0], eye: 'open', m: 'flat'},
+    surprise: {b: [-13, -11], eye: 'wide', m: 'flat'},
+    tired: {b: [-2, 3], eye: 'squint', m: 'flat'},
   });
 
   // ---------- time helpers ----------
@@ -23,6 +25,17 @@ window.buildEpisode = (world, S) => {
     const m = MOUTH[i] || [], f = Math.floor((t - TL.lines[i].t) * 30);
     return m[f] || 0;
   };
+  const VIS = window.VIS || [];
+  // what a character's mouth is doing now: talk = how open (only during its own line), vis = shape of the sound
+  const say = (who, t) => {
+    const i = lineOf(t);
+    if (i < 0 || WHO[i] !== who) return {talk: 0, vis: 'A'};
+    const f = Math.floor((t - TL.lines[i].t) * 30), v = (VIS[i] || '')[f] || '-';
+    if (v === '-') return {talk: 0, vis: 'A'};
+    return {talk: clamp(.3 + .7 * (talk(who, t) || 0)), vis: v};
+  };
+  const S2T = (i) => +(sent(i, 1)).toFixed(3);   // a time number for FX.cam keys
+  const breath = (t, k = 1) => Math.sin(t * 2.1) * 1.4 * k;
   const sent = (i, j) => TL.lines[i].t + ((SENT[i] || [])[j] ?? TL.lines[i].d * j / 2);   // when sentence j of line i starts
   const blink = (t, seed) => { const p = (t + seed * 1.37) % 3.6; return p < 0.06 ? 1 : p < 0.11 ? 0.5 : 0; };
   const lerp = (a, b, k) => a + (b - a) * k;
@@ -44,6 +57,8 @@ window.buildEpisode = (world, S) => {
   const SIT = {tor: 2, hd: 0, turn: .3, nua: 14, nfa: 70, fua: 10, ffa: 76, nth: 90, nsh: -90, fth: 86, fsh: -88};
   const STAND = Object.assign({}, P.stand, {turn: .3, skirt: 1});
   const pose = (...ps) => Object.assign({}, ...ps);
+  // a driver keeps his body and hands on the handlebar and turns only his head back over his shoulder (k 0..1)
+  const glance = (k) => k <= 0 ? {} : k < .5 ? {hturn: lerp(.3, 1, k * 2)} : {hback: 1, hturn: lerp(1, .5, (k - .5) * 2)};
   // place a rig so that its head lands on (hx, hy): for close-ups where only the head and shoulders are in frame
   const atHead = (rig, p, hx, hy, dir, s, t) => {
     rig.set(p, 0, 0, dir, s, t); const [x, y] = rig.at('head');
@@ -130,6 +145,23 @@ window.buildEpisode = (world, S) => {
     for (let x = -600 + (((shift % 160) + 160) % 160); x < 1800; x += 160) s += `<rect x="${x}" y="${y - 160}" width="26" height="160" fill="#6a6874" stroke="${OL}" stroke-width="5"/>`;
     W.insertAdjacentHTML('beforeend', s);
   }
+  // the view from the driver's seat: black canopy roof and pillars, the wet road ahead lit by the headlight
+  function cabin(svg, W, id, horizon = 900) {
+    svg.defs.insertAdjacentHTML('beforeend', `<linearGradient id="cab${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05050c"/><stop offset="1" stop-color="#1a2240"/></linearGradient>
+      <radialGradient id="hl${id}" cx=".5" cy="1" r=".8"><stop offset="0" stop-color="#fff2b8" stop-opacity=".35"/><stop offset="1" stop-color="#fff2b8" stop-opacity="0"/></radialGradient>`);
+    let r = `<rect x="-300" y="-300" width="1700" height="${horizon + 300}" fill="url(#cab${id})"/>`;
+    r += `<path d="M-300,${horizon} L1400,${horizon} L1400,2300 L-300,2300 Z" fill="#15141b"/>`;
+    r += `<path d="M380,${horizon} L700,${horizon} L1300,2300 L-220,2300 Z" fill="#26252e"/><path d="M380,${horizon} L700,${horizon} L1300,2300 L-220,2300 Z" fill="url(#hl${id})"/>`;
+    for (let k = 0; k < 5; k++) { const y = horizon + 30 + k * k * 60; r += `<rect x="${532 - 4 - k * 6}" y="${y}" width="${8 + k * 12}" height="${16 + k * 18}" fill="#d8d3b0" opacity=".55"/>`; }
+    r += `<path d="M-300,${horizon - 40} H1400" stroke="#2a2836" stroke-width="10"/>`;
+    for (let x = -260; x < 1400; x += 190) r += `<rect x="${x}" y="${horizon - 70}" width="10" height="70" fill="#34323f"/>`;
+    W.insertAdjacentHTML('beforeend', r);
+  }
+  function canopy(W) {
+    W.insertAdjacentHTML('beforeend', `<path d="M-300,-300 H1400 V170 Q540,250 -300,170 Z" fill="#141419" stroke="${OL}" stroke-width="10"/>
+      <path d="M-300,150 Q540,228 1400,150" stroke="#2e2e38" stroke-width="12" fill="none"/>
+      <path d="M-300,150 L-120,150 L-40,2300 L-300,2300 Z" fill="#141419" stroke="${OL}" stroke-width="10"/><path d="M1400,150 L1200,150 L1120,2300 L1400,2300 Z" fill="#141419" stroke="${OL}" stroke-width="10"/>`);
+  }
   // headlight beam ahead of an auto at (x, y, s)
   const beam = (x, y, s, on = 1) => `<path d="M${x + 420 * s},${y - 250 * s} L${x + 1300 * s},${y - 420 * s} L${x + 1300 * s},${y + 40 * s} Z" fill="#fff4c0" opacity="${(.18 * on).toFixed(3)}"/>`;
   const scentCurls = (x0, y0, x1, y1, t, n = 4) => {
@@ -153,7 +185,7 @@ window.buildEpisode = (world, S) => {
       const k = eout(prog(t, 'street', 'L0%80')), x = lerp(-700, 470, k), bob = Math.sin(t * 18) * 4 * (1 - k);
       autoW.setAttribute('transform', `translate(${x.toFixed(1)} ${(1500 + bob).toFixed(1)}) scale(.95)`);
       html(beamG, beam(x, 1500, .95));
-      driverAt(mur, pose(DRIVE, {face: 'calm', blink: blink(t, 1), talk: talk('murugan', t)}), 1, 1.05, t);
+      driverAt(mur, pose(DRIVE, {face: 'tired', tor: 8 + breath(t), hd: -2 + 6 * Math.max(0, Math.sin(t * 1.3)), blink: blink(t, 1), ...say('murugan', t)}), 1, 1.05, t);
       autoParts(A, -t * 9 * (1 - k), hands(mur));
       bg.setAttribute('transform', `translate(${(-k * 60).toFixed(1)} 0)`);
     });
@@ -162,41 +194,52 @@ window.buildEpisode = (world, S) => {
   }
 
   // =========================== stop: the woman under the streetlight ===========================
+  // The auto rolls in and brakes; she is already waving it down. She speaks (L1). He is startled on
+  // "இந்த நேரத்துலயா?", then points his thumb to the back seat on "சரி, ஏறுங்கம்மா" (L2). After that she walks
+  // round behind the auto and sits down in the back; he watches her over his shoulder.
   {
     const sc = scene(world, 'stop', 'cut'), svg = sc.svg, W = G(svg);
     night(svg, W, 'sp'); FX.stars(W, 40, 1080, 700, 4, .5);
     town(W, 1240).setAttribute('transform', 'translate(-60 0)'); road(W, 'sp', 1240);
     const glow = G(W), lightG = G(W); FX.streetlight(lightG, 870, 1500, 680, '#ffd27a', svg);
-    const autoW = G(W), A = makeAuto(autoW), mur = new Toon(A.mid, MURUGAN), ghostSeat = new Toon(A.mid, MALLI);
-    const malliG = G(W), mal = new Toon(malliG, MALLI);
+    const malliG = G(W), mal = new Toon(malliG, MALLI);                 // behind the auto: she walks round its far side
+    const beamG = G(W), autoW = G(W), A = makeAuto(autoW), seated = new Toon(A.mid, MALLI), mur = new Toon(A.mid, MURUGAN);
     const rain = G(W); FX.rain(rain, 'stop', 'stope', 110);
-    const AX = 250, AY = 1500, AS = .9;
-    autoW.setAttribute('transform', `translate(${AX} ${AY}) scale(${AS})`);
+    const AX = 250, AY = 1500, AS = .9, SEAT_X = AX - 250 * AS;
+    const WALK0 = 'L2e+.25', WALK1 = 'L2e+1.75';
     ups.push((t) => {
       if (!live(sc)(t)) return;
+      // the auto rolls in and brakes before she speaks
+      const roll = eout(prog(t, 'stop', 'L1-.15')), ax = lerp(-420, AX, roll), brake = Math.sin(prog(t, 'L1-.45', 'L1-.05') * Math.PI);
+      autoW.setAttribute('transform', `translate(${ax.toFixed(1)} ${AY}) rotate(${(brake * 1.6).toFixed(2)}) scale(${AS})`);
+      html(beamG, beam(ax, AY, AS));
       // the streetlight flickers while she talks
       const fl = within(t, 'L1', 'L1e') ? (Math.sin(t * 40) > .3 ? 1 : .35) : 1;
       lightG.style.opacity = fl;
       html(glow, `<ellipse cx="800" cy="1500" rx="230" ry="40" fill="#ffd27a" opacity="${(.22 * fl).toFixed(2)}"/>`);
-      // Murugan: looks toward her while she speaks; surprised on "இந்த நேரத்துலயா?", thumb to the back seat on "சரி, ஏறுங்கம்மா."
-      const s2 = sent(2, 1), thumb = prog(t, s2, s2 + .35) * (1 - prog(t, 'L2e+.4', 'L2e+.8'));
-      const mFace = t >= T('L1') && t < s2 ? 'fear' : 'calm';
-      const mp = pose(DRIVE, {face: mFace, look: 1, hd: t >= T('L1') ? -6 : -2, blink: blink(t, 1), talk: talk('murugan', t)});
-      if (thumb > 0) Object.assign(mp, Toon.mix(mp, pose(mp, {nua: -40, nfa: 70, hand: 'fist', turn: .45, hd: -2}), eout(thumb)), {face: mFace, talk: talk('murugan', t), look: thumb > .5 ? -1 : 1});
+      // Murugan
+      const s2 = sent(2, 1), startle = prog(t, 'L2-.15', 'L2+.15') * (1 - prog(t, s2 - .1, s2 + .2));
+      const thumb = prog(t, s2, s2 + .35) * (1 - prog(t, 'L2e+.2', 'L2e+.6'));
+      const watch = prog(t, 'L2e+.2', 'L2e+.6');
+      const mFace = t >= T('L2-.15') && t < s2 ? 'surprise' : t >= T('L1') && t < T('L2e') ? 'worry' : 'tired';
+      let mp = pose(DRIVE, {face: mFace, look: 1, tor: 8 - 10 * startle + breath(t), hd: -2 - 8 * startle, blink: blink(t, 1), ...say('murugan', t)});
+      if (thumb > 0) mp = Object.assign(Toon.mix(mp, pose(mp, {nua: -40, nfa: 70, hand: 'fist', turn: .45, hd: -2}), eout(thumb)), {face: mFace, ...say('murugan', t), look: thumb > .5 ? -1 : 1});
+      if (watch > 0 && thumb <= 0) mp = pose(mp, glance(eout(watch)), {face: 'worry', look: 1, blink: blink(t, 1)});
       driverAt(mur, mp, 1, 1.05, t);
-      autoParts(A, 0, thumb > 0 ? [mur.at('fhand')] : hands(mur));
-      // Malli: hand up to stop the auto from the start of her line to its end; after "get in", she fades at the light
-      // and appears in the back seat (the driver does not see it happen)
-      const up = prog(t, 'L1-.3', 'L1+.2') * (1 - prog(t, 'L1e', 'L1e+.4'));
-      const gone = prog(t, 'L2e+.15', 'L2e+.75');
-      const mpose = pose(STAND, {turn: .45, face: 'calm', blink: blink(t, 4), talk: talk('malli', t), hd: 4,
+      autoParts(A, -ax / 60, thumb > 0 ? [mur.at('fhand')] : hands(mur));
+      // Malli: hand up while the auto comes, she speaks, then she walks to the back seat
+      const up = 1 - prog(t, 'L1e', 'L1e+.4');
+      const walk = prog(t, WALK0, WALK1), walking = walk > 0 && walk < 1;
+      const mx = lerp(800, SEAT_X + 40, walk);
+      let mpose = pose(STAND, {turn: .45, face: 'calm', blink: blink(t, 4), ...say('malli', t), hd: 4,
         nua: lerp(6, 118, eout(up)), nfa: lerp(14, -20, up), hand: up > .5 ? 'open' : 'fist'});
-      mal.set(mpose, 800, 1500 + Math.sin(t * 2) * 4, -1, 1.0, t);
-      malliG.style.opacity = (1 - gone) * (0.92 + 0.08 * Math.sin(t * 3));
-      riderAt(ghostSeat, pose(SIT, {face: 'downcast', hd: 26, blink: 0}), 1, 1.0, t);
-      ghostSeat.root.style.opacity = gone;
+      if (walking) mpose = pose(STAND, Toon.cycle(t * 6.5, .8, 'walk'), {turn: .3, face: 'calm', hd: 10, blink: 0, skirt: 1});
+      mal.set(mpose, mx, 1500 + Math.sin(t * 2) * 3, -1, 1.0, t);
+      malliG.style.opacity = walk >= 1 ? 0 : 1;
+      riderAt(seated, pose(SIT, {face: 'downcast', hd: 40, blink: 0}), 1, 1.0, t);
+      seated.root.style.opacity = walk >= 1 ? 1 : 0;
     });
-    FX.cam(W, [['stop', 540, 1060, 1.04], ['L1-.2', 600, 1060, 1.1, 0, 'out'], ['L2-.1', 470, 1120, 1.14, 0, 'out'], ['L2e+.1', 520, 1080, 1.06, 0, 'out'], ['stope', 520, 1080, 1.04]], 540, 960);
+    FX.cam(W, [['stop', 520, 1060, 1.04], ['L1-.2', 600, 1060, 1.1, 0, 'out'], ['L2-.1', 470, 1120, 1.14, 0, 'out'], ['L2e+.1', 430, 1080, 1.06, 0, 'out'], ['stope', 400, 1080, 1.06]], 540, 960);
   }
   function within(t, a, b) { return t >= T(a) && t < T(b); }
 
@@ -219,8 +262,8 @@ window.buildEpisode = (world, S) => {
       autoW.setAttribute('transform', `translate(470 ${(1480 + bob).toFixed(1)}) scale(.98)`);
       html(beamG, beam(470, 1480, .98));
       const sniff = prog(t, sent(3, 1), sent(3, 1) + .4) * (1 - prog(t, 'L3e', 'L3e+.5'));
-      driverAt(mur, pose(DRIVE, {face: 'calm', hd: -2 - 10 * sniff, blink: sniff > .5 ? .9 : blink(t, 1), talk: talk('murugan', t)}), 1, 1.05, t);
-      riderAt(mal, pose(SIT, {face: 'downcast', hd: 26, nua: 30, nfa: 80, blink: 0, talk: talk('malli', t)}), 1, 1.0, t);
+      driverAt(mur, pose(DRIVE, {face: sniff > .5 ? 'smile' : 'tired', tor: 8 + breath(t), hd: -2 - 12 * sniff, blink: sniff > .5 ? 1 : blink(t, 1), ...say('murugan', t)}), 1, 1.05, t);
+      riderAt(mal, pose(SIT, {face: 'downcast', hd: 40, nua: 30, nfa: 80, blink: 0, ...say('malli', t)}), 1, 1.0, t);
       autoParts(A, -t * 12, hands(mur));
       html(scent, t > sent(3, 1) - .2 ? scentCurls(-240, -620, 120, -660, t) : '');
     });
@@ -232,8 +275,9 @@ window.buildEpisode = (world, S) => {
     const sc = scene(world, 'mirror', 'cut'), svg = sc.svg, W = G(svg);
     svg.defs.insertAdjacentHTML('beforeend', `<clipPath id="mclip"><rect x="200" y="340" width="760" height="400" rx="60"/></clipPath>
       <linearGradient id="mglass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3350"/><stop offset="1" stop-color="#0d1020"/></linearGradient>`);
-    W.insertAdjacentHTML('beforeend', `<rect x="-300" y="-300" width="1700" height="2600" fill="#0a0910"/>
-      <path d="M-200,1900 L-200,1300 Q540,1150 1300,1300 L1300,1900 Z" fill="#1b1a22"/>
+    cabin(svg, W, 'mi', 820); canopy(W);
+    const rainWS = G(W); FX.rain(rainWS, 'mirror', 'mirrore', 70, 'rgba(190,215,255,.3)', 7);
+    W.insertAdjacentHTML('beforeend', `
       <path d="M560,300 L600,120" stroke="${OL}" stroke-width="26"/><path d="M560,300 L600,120" stroke="#5c6070" stroke-width="12"/>
       <rect x="180" y="320" width="800" height="440" rx="74" fill="#9aa0ad" stroke="${OL}" stroke-width="12"/>
       <rect x="200" y="340" width="760" height="400" rx="60" fill="url(#mglass)"/>
@@ -247,12 +291,15 @@ window.buildEpisode = (world, S) => {
       <path d="M230,380 L330,350 M240,430 L420,350" stroke="#fff" stroke-width="10" opacity=".18" stroke-linecap="round"/>`);
     const rainM = G(W); rainM.setAttribute('clip-path', 'url(#mclip)'); FX.rain(rainM, 'mirror', 'mirrore', 50, 'rgba(190,215,255,.35)', 3);
     const headG = G(W), mur = new Toon(headG, MURUGAN), sweat = G(W);
+    W.insertAdjacentHTML('beforeend', `<path d="M-300,1700 Q540,1600 1400,1700 L1400,2300 L-300,2300 Z" fill="#f2c230" stroke="${OL}" stroke-width="12"/>
+      <path d="M-300,1760 Q540,1662 1400,1760" stroke="#1d1d24" stroke-width="26" fill="none"/>
+      <path d="M60,1640 Q300,1560 560,1610" stroke="${OL}" stroke-width="34" fill="none" stroke-linecap="round"/><path d="M60,1640 Q300,1560 560,1610" stroke="#3b3b46" stroke-width="20" fill="none" stroke-linecap="round"/>`);
     ups.push((t) => {
       if (!live(sc)(t)) return;
       // he glances up into the mirror before he speaks, then the shock lands with his line
       const look = eout(prog(t, 'mirror', 'mirror+.5')), shock = prog(t, 'L4-.25', 'L4+.05');
-      const p = pose(DRIVE, {turn: .55, tor: 4, hd: lerp(0, -18, look), look: .6, face: shock > .5 ? 'fear' : 'calm', blink: shock > .5 ? 0 : blink(t, 2),
-        talk: talk('murugan', t), nua: 70, nfa: 20});
+      const p = pose(SIT, {turn: .8, tor: shake(t, 1.2 * shock), hd: lerp(4, -16, look) - 6 * shock, look: .3, face: shock > .5 ? 'fear' : 'tired', blink: shock > .5 ? 0 : blink(t, 2),
+        ...say('murugan', t), nua: 8, nfa: 10, fua: 8, ffa: 10});
       atHead(mur, p, 400 + shake(t, 3 * shock), 1010, 1, 2.4, t);
       html(sweat, shock > 0 ? `<path d="M${(250).toFixed(0)},${(1140 + 60 * ((t * .8) % 1)).toFixed(1)} q12,22 0,34 q-12,-12 0,-34z" fill="#bfe7ff" stroke="${OL}" stroke-width="4" opacity="${shock.toFixed(2)}"/>` : '');
     });
@@ -270,22 +317,34 @@ window.buildEpisode = (world, S) => {
     autoW.setAttribute('transform', 'translate(560 1560) scale(1.05)');
     ups.push((t) => {
       if (!live(sc)(t)) return;
-      // Murugan has turned round to the back seat and trembles, mouth shut; she lifts her head, then speaks smiling
+      // The auto has stopped at the bridge. Murugan stays in his seat, hands on the handlebar, and turns only his
+      // head back over his shoulder; he trembles, mouth shut. She lifts her head, then speaks smiling.
       const lift = eout(prog(t, 'L5-.6', 'L5-.05'));
-      driverAt(mur, pose(SIT, {face: 'fear', turn: .4, tor: -6 + shake(t, 1.5), hd: -4, nua: 60, nfa: 60, fua: 40, ffa: 80, blink: 0, look: 0, talk: talk('murugan', t)}), -1, 1.05, t);
-      riderAt(mal, pose(SIT, {face: lift > .6 ? 'eerie' : 'downcast', hd: lerp(26, -4, lift), turn: .4, nua: 20, nfa: 70, blink: 0, talk: talk('malli', t)}), 1, 1.0, t);
-      autoParts(A, 0, null);
+      const k = eout(prog(t, 'turn+.1', 'L5-.35')), back = k >= .5;
+      const mp = pose(DRIVE, {face: back ? 'fear' : 'worry', tor: 8 + (back ? shake(t, 1.2) : 0), hd: -2, blink: back ? 0 : blink(t, 2), look: 1, ...say('murugan', t)}, glance(k));
+      driverAt(mur, mp, 1, 1.05, t);
+      riderAt(mal, pose(SIT, {face: lift > .6 ? 'eerie' : 'downcast', hd: lerp(26, -4, lift), turn: .4, nua: 20, nfa: 70, blink: 0, ...say('malli', t)}), 1, 1.0, t);
+      autoParts(A, 0, hands(mur));
       const [hx, hy] = mal.at('head');
       html(glowG, `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="150" fill="#bff5e4" opacity="${(.12 * lift).toFixed(2)}"/>`);
     });
-    FX.cam(W, [['turn', 520, 1080, 1.3], ['L5', 430, 1000, 1.5, 0, 'out'], ['turne', 420, 990, 1.56]], 540, 960);
+    FX.cam(W, [['turn', 540, 1080, 1.3], ['L5', 480, 1010, 1.45, 0, 'out'], ['turne', 470, 1000, 1.5]], 540, 960);
   }
 
   // =========================== coin: 1985 ===========================
   {
     const sc = scene(world, 'coin', 'cut'), svg = sc.svg, W = G(svg);
-    W.insertAdjacentHTML('beforeend', `<rect x="-300" y="-300" width="1700" height="2600" fill="#0c0b12"/>
-      <rect x="-300" y="-300" width="1700" height="1500" fill="#1d1d24"/><rect x="-300" y="1150" width="1700" height="1200" fill="#f2c230"/><rect x="-300" y="1150" width="1700" height="24" fill="#fff3b8" opacity=".5"/>`);
+    // inside the auto, stopped on the Vaigai bridge: canopy roof above, the open side shows the bridge railing and the
+    // river at night, the yellow body of the auto below
+    svg.defs.insertAdjacentHTML('beforeend', `<linearGradient id="skyco" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05050c"/><stop offset="1" stop-color="#1c2444"/></linearGradient>`);
+    let cb = `<rect x="-300" y="-300" width="1700" height="1300" fill="url(#skyco)"/><circle cx="880" cy="430" r="46" fill="#efe9cf" opacity=".8"/>`;
+    cb += `<rect x="-300" y="1000" width="1700" height="500" fill="#0a1222"/>`;
+    for (let i = 0; i < 9; i++) cb += `<ellipse cx="${-200 + i * 190}" cy="${1060 + (i % 3) * 30}" rx="40" ry="5" fill="#ffd27a" opacity=".25"/>`;
+    cb += `<rect x="-300" y="820" width="1700" height="26" fill="#5b5966" stroke="${OL}" stroke-width="6"/><rect x="-300" y="930" width="1700" height="20" fill="#4a4856" stroke="${OL}" stroke-width="5"/>`;
+    for (let x = -280; x < 1400; x += 170) cb += `<rect x="${x}" y="810" width="30" height="190" fill="#6a6874" stroke="${OL}" stroke-width="5"/>`;
+    W.insertAdjacentHTML('beforeend', cb + `<rect x="-300" y="1300" width="1700" height="1000" fill="#f2c230" stroke="${OL}" stroke-width="10"/><path d="M-300,1420 H1400" stroke="#1d1d24" stroke-width="26"/>`);
+    canopy(W);
+    const rainW = G(W); FX.rain(rainW, 'coin', 'coine', 70, 'rgba(190,215,255,.3)', 5);
     const rigG = G(W), mur = new Toon(rigG, MURUGAN), ghostHand = G(W), coinG = G(W), big = G(W);
     const coinSVG = (x, y, r, rot = 0, label = true) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)})"><circle r="${r}" fill="#b98c3a" stroke="${OL}" stroke-width="${Math.max(4, r * .08).toFixed(1)}"/><circle r="${r * .8}" fill="none" stroke="#8a6524" stroke-width="${(r * .05).toFixed(1)}"/>` +
       (label ? `<text y="${(r * .2).toFixed(1)}" font-family="Anton" font-size="${(r * .55).toFixed(1)}" text-anchor="middle" fill="#5a3f12">1985</text><text y="${(-r * .38).toFixed(1)}" font-family="'Baloo Thambi 2'" font-weight="800" font-size="${(r * .22).toFixed(1)}" text-anchor="middle" fill="#5a3f12">ஒரு ரூபாய்</text>` : '') + `</g>`;
@@ -294,7 +353,7 @@ window.buildEpisode = (world, S) => {
       // the pale hand comes down from the top left and lets go; the coin drops into his palm before he speaks
       const reach = eout(prog(t, 'coin', 'coin+.5')), back = prog(t, 'coin+.75', 'coin+1.2'), fall = clamp(prog(t, 'coin+.5', 'coin+.8'));
       const s2 = sent(6, 1), zoom = eout(prog(t, s2 - .1, s2 + .35));
-      const p = pose(SIT, {face: t >= s2 - .1 ? 'fear' : 'calm', turn: .5, tor: 6, hd: lerp(18, -4, zoom), look: 0, nua: 52, nfa: 40, hand: 'open', fua: 20, ffa: 60, blink: blink(t, 3), talk: talk('murugan', t)});
+      const p = pose(SIT, {face: t >= s2 - .1 ? 'fear' : 'calm', turn: .5, tor: 6, hd: lerp(18, -4, zoom), look: 0, nua: 52, nfa: 40, hand: 'open', fua: 20, ffa: 60, blink: blink(t, 3), ...say('murugan', t)});
       mur.set(p, 700, 2050, -1, 2.2, t);
       const [hx, hy] = mur.at('hand');
       const hdx = lerp(-200, hx - 30, reach * (1 - back)), hdy = lerp(-200, hy - 260, reach * (1 - back));
@@ -320,22 +379,26 @@ window.buildEpisode = (world, S) => {
     autoW.setAttribute('transform', 'translate(560 1560) scale(1.05)');
     ups.push((t) => {
       if (!live(sc)(t)) return;
-      const fear = prog(t, 'empty', 'empty+.4');
-      driverAt(mur, pose(SIT, {face: 'fear', turn: .4, tor: -8 + shake(t, 2 * fear), hd: -6, nua: 110, nfa: 40, fua: 90, ffa: 60, hand: 'open', fhand: 'open', blink: 0, talk: talk('murugan', t)}), -1, 1.05, t);
-      autoParts(A, 0, null);
+      const k = eout(prog(t, 'L7-.1', 'L7+.6')), fear = prog(t, 'L7+.3', 'L7+.7');
+      driverAt(mur, pose(DRIVE, {face: fear > .5 ? 'fear' : 'worry', tor: 8 + shake(t, 1.6 * fear), hd: -2, look: 1, blink: fear > .5 ? 0 : blink(t, 2), ...say('murugan', t)}, glance(k)), 1, 1.05, t);
+      autoParts(A, 0, hands(mur));
       // the jasmine string on the empty seat, drops of water falling from it
       let j = ''; for (let k = 0; k < 10; k++) j += `<circle cx="${-330 + k * 18}" cy="${-340 + Math.sin(k) * 6}" r="11" fill="#fbfaf2" stroke="${OL}" stroke-width="3"/>`;
       for (let k = 0; k < 3; k++) { const ph = (t * .9 + k / 3) % 1; j += `<path d="M${-300 + k * 50},${(-320 + ph * 230).toFixed(1)} q8,14 0,22 q-8,-8 0,-22z" fill="#9fd8ff" opacity="${(1 - ph).toFixed(2)}"/>`; }
       html(seatG, j);
     });
-    FX.cam(W, [['empty', 520, 1100, 1.15], ['L7%45', 470, 1140, 1.3, 0, 'out'], ['emptye', 460, 1150, 1.34]], 540, 960);
+    FX.cam(W, [['empty', 545, 1100, 1.0], ['L7+1.5', 545, 1100, 1.04], [S2T(7) + '', 320, 1170, 1.7, 0, 'io'], ['emptye', 315, 1175, 1.75]], 540, 960);
   }
 
   // =========================== radio: her voice comes back ===========================
   {
     const sc = scene(world, 'radio', 'flash'), svg = sc.svg, W = G(svg);
-    W.insertAdjacentHTML('beforeend', `<rect x="-300" y="-300" width="1700" height="2600" fill="#08080d"/>
-      <path d="M-300,980 Q540,900 1400,980 L1400,2300 L-300,2300 Z" fill="#2a2a33"/>
+    // the auto's dashboard at night: windscreen and wet road above, the radio set into the yellow dash
+    cabin(svg, W, 'ra', 560); canopy(W);
+    const rainR = G(W); FX.rain(rainR, 'radio', 'radioe', 60, 'rgba(190,215,255,.3)', 9);
+    W.insertAdjacentHTML('beforeend', `<path d="M-300,700 Q540,620 1400,700 L1400,2300 L-300,2300 Z" fill="#26252e" stroke="${OL}" stroke-width="12"/>
+      <path d="M-300,712 Q540,632 1400,712" stroke="#f2c230" stroke-width="30" fill="none"/>
+      <path d="M-300,1300 Q540,1230 1400,1300 L1400,2300 L-300,2300 Z" fill="#1a1920"/>
       <rect x="120" y="760" width="620" height="360" rx="30" fill="#1b1b22" stroke="${OL}" stroke-width="12"/>
       <circle cx="240" cy="1040" r="46" fill="#3b3b46" stroke="${OL}" stroke-width="8"/><circle cx="620" cy="1040" r="46" fill="#3b3b46" stroke="${OL}" stroke-width="8"/>`);
     const lcd = G(W), rigG = G(W), mur = new Toon(rigG, MURUGAN), wash = G(W);
@@ -349,7 +412,7 @@ window.buildEpisode = (world, S) => {
       }
       html(lcd, s);
       html(wash, `<rect x="-300" y="-300" width="1700" height="2600" fill="#7dff9a" opacity="${(dead < .5 ? .05 + .1 * v : 0).toFixed(3)}"/>`);
-      atHead(mur, pose(SIT, {face: 'fear', turn: .55, tor: 4 + shake(t, 1.2), hd: 12, look: 0, nua: 30, nfa: 90, blink: 0, talk: talk('murugan', t)}), 860 + shake(t, 2), 600, -1, 2.3, t);
+      atHead(mur, pose(SIT, {face: 'fear', turn: .55, tor: 4 + shake(t, 1.2), hd: 12, look: 0, nua: 30, nfa: 90, blink: 0, ...say('murugan', t)}), 860 + shake(t, 2), 600, -1, 2.3, t);
     });
     FX.cam(W, [['radio', 540, 960, 1.0], ['L8%50', 480, 980, 1.08, 0, 'out'], ['radioe', 460, 990, 1.12]], 540, 960);
   }
