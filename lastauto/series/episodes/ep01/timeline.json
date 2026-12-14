@@ -1,0 +1,123 @@
+{
+ "voice": "file:None",
+ "total": 48.728,
+ "scenes": [
+  {
+   "id": "street",
+   "start": 0.0,
+   "end": 6.136
+  },
+  {
+   "id": "stop",
+   "start": 6.136,
+   "end": 12.978
+  },
+  {
+   "id": "ride",
+   "start": 12.978,
+   "end": 18.36
+  },
+  {
+   "id": "mirror",
+   "start": 18.36,
+   "end": 21.704
+  },
+  {
+   "id": "turn",
+   "start": 21.704,
+   "end": 24.183
+  },
+  {
+   "id": "coin",
+   "start": 24.183,
+   "end": 28.928
+  },
+  {
+   "id": "empty",
+   "start": 28.928,
+   "end": 34.374
+  },
+  {
+   "id": "radio",
+   "start": 34.374,
+   "end": 39.442
+  },
+  {
+   "id": "end",
+   "start": 39.442,
+   "end": 48.728
+  }
+ ],
+ "lines": [
+  {
+   "i": 0,
+   "scene": "street",
+   "t": 0.9,
+   "d": 4.856,
+   "cap": "\u0ba8\u0b9f\u0bc1\u0bb0\u0bbe\u0ba4\u0bcd\u0ba4\u0bbf\u0bb0\u0bbf 12 \u0bae\u0ba3\u0bbf"
+  },
+  {
+   "i": 1,
+   "scene": "stop",
+   "t": 6.706,
+   "d": 2.389,
+   "cap": "\u0bb5\u0bc8\u0b95\u0bc8 \u0baa\u0bbe\u0bb2\u0bae\u0bcd \u0baa\u0bcb\u0b95\u0ba3\u0bc1\u0bae\u0bcd"
+  },
+  {
+   "i": 2,
+   "scene": "stop",
+   "t": 9.345,
+   "d": 3.093,
+   "cap": "\u0b9a\u0bb0\u0bbf, \u0b8f\u0bb1\u0bc1\u0b99\u0bcd\u0b95\u0bae\u0bcd\u0bae\u0bbe"
+  },
+  {
+   "i": 3,
+   "scene": "ride",
+   "t": 13.787,
+   "d": 3.978,
+   "cap": "\u0bae\u0bb2\u0bcd\u0bb2\u0bbf\u0b95\u0bc8\u0baa\u0bcd\u0baa\u0bc2 \u0bb5\u0bbe\u0b9a\u0ba9\u0bc8"
+  },
+  {
+   "i": 4,
+   "scene": "mirror",
+   "t": 18.615,
+   "d": 2.399,
+   "cap": "\u0baf\u0bbe\u0bb0\u0bc1\u0bae\u0bc7 \u0b87\u0bb2\u0bcd\u0bb2\u0bc8\u0baf\u0bc7?!"
+  },
+  {
+   "i": 5,
+   "scene": "turn",
+   "t": 22.164,
+   "d": 1.599,
+   "cap": "\u0baa\u0bbe\u0bb2\u0bae\u0bcd \u0bb5\u0ba8\u0bcd\u0ba4\u0bc1\u0b9f\u0bc1\u0b9a\u0bcd\u0b9a\u0bc1"
+  },
+  {
+   "i": 6,
+   "scene": "coin",
+   "t": 24.813,
+   "d": 3.735,
+   "cap": "1985?!"
+  },
+  {
+   "i": 7,
+   "scene": "empty",
+   "t": 29.498,
+   "d": 4.376,
+   "cap": "\u0b9a\u0bc0\u0b9f\u0bcd\u0b9f\u0bc1 \u0b95\u0bbe\u0bb2\u0bbf"
+  },
+  {
+   "i": 8,
+   "scene": "radio",
+   "t": 35.124,
+   "d": 3.898,
+   "cap": "\u0ba8\u0bbe\u0bb3\u0bc8\u0b95\u0bcd\u0b95\u0bc1\u0bae\u0bcd \u0bb5\u0bbe\u0b99\u0bcd\u0b95..."
+  },
+  {
+   "i": 9,
+   "scene": "end",
+   "t": 40.072,
+   "d": 5.656,
+   "cap": "\u0b95\u0bae\u0bc6\u0ba3\u0bcd\u0b9f\u0bcd\u0bb2 \u0b9a\u0bca\u0bb2\u0bcd\u0bb2\u0bc1\u0b99\u0bcd\u0b95"
+  }
+ ]
+}

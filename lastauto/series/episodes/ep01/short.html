@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<title>கடைசி ஆட்டோ: பாகம் 1</title>
+
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../../engine/core.css">
+<style>
+:root{--ink:#2b1810;--paper:#fff6e3;--gold:#ffc83d;--red:#e8392f;--sky:#7fd0ff;--title:'Baloo Thambi 2'}
+#v{background:#06060c}
+#cap{font-family:'Baloo Thambi 2',sans-serif;font-weight:800}
+.ta{font-family:'Baloo Thambi 2',sans-serif;font-weight:800}
+.logo{left:0;right:0;text-align:center;color:#f4f1e6;font:800 140px/1.05 'Baloo Thambi 2';-webkit-text-stroke:14px #0b0710;paint-order:stroke fill;text-shadow:0 0 40px rgba(255,60,60,.55)}
+.logo small{display:block;font-size:50px;-webkit-text-stroke:9px #0b0710;color:#ffcf5a}
+.card{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.card b{font:800 96px/1.05 'Baloo Thambi 2';color:#fff;padding:6px 34px 0;background:var(--c,#e8392f);border:7px solid var(--ink);border-radius:26px;box-shadow:0 10px 0 var(--ink)}
+.card i{font:800 46px/1.1 'Baloo Thambi 2';font-style:normal;color:var(--ink);background:#fff;padding:8px 26px 2px;border:6px solid var(--ink);border-radius:18px;margin-left:30px;transform:rotate(-2deg)}
+.stamp{font:800 92px/1 'Baloo Thambi 2';color:#ff3b3b;border:10px solid #ff3b3b;border-radius:18px;padding:18px 28px 4px;background:rgba(255,255,255,.92);text-align:center}
+.vote{display:flex;flex-direction:column;align-items:center;gap:12px;font:800 64px/1 'Baloo Thambi 2';color:var(--ink);background:#fff;border:8px solid var(--ink);border-radius:30px;padding:26px 30px 16px;box-shadow:0 12px 0 var(--ink)}
+.ask{left:60px;right:60px;text-align:center;font:800 74px/1.15 'Baloo Thambi 2';color:#fff;-webkit-text-stroke:12px #0b0710;paint-order:stroke fill}
+.boom{font-family:Bangers}
+</style>
+</head>
+<body>
+<div id="v">
+  <div id="world"></div>
+  <div id="flash"></div>
+  <div id="vig"></div>
+  <div id="grain"></div>
+  <div id="cap"></div>
+</div>
+<script src="timeline.js"></script>
+<script src="cast.js"></script>
+<script src="mouth.js"></script>
+<script src="../../engine/styles/toon.js"></script>
+<script src="../../engine/styles/fx.js"></script>
+<script src="../../engine/core.js"></script>
+<script src="scenes.js"></script>
+<script>
+Short.start(async () => buildEpisode(document.getElementById('world'), Short),
+  {fonts: ['800 100px "Baloo Thambi 2"', '400 100px Bangers', '400 100px Anton']});
+</script>
+</body>
+</html>
