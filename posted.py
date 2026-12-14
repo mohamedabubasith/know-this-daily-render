@@ -81,6 +81,7 @@ FAMILIES: dict[str, str] = {
     "Indigo dye": r"\bindigo\b|indigofera|அவுரி",
     "Inca grass rope bridge (Q'eswachaka)": r"q.?eswachaka|keshwa ?chaca|inca (?:grass |rope )?bridge|grass (?:rope )?bridge|இன்கா",
     "Egyptian blue pigment": r"egyptian blue|cuprorivaite|எகிப்திய நீலம்",
+    "Madras chunam (shell-lime plaster)": r"chunam|shell.?lime|seashell (?:wall|plaster)|shell plaster|சுண்ணாம்பு",
 }
 _FAM = {k: re.compile(v, re.I) for k, v in FAMILIES.items()}
 
