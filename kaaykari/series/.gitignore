@@ -1,0 +1,5 @@
+.env
+episodes/*/audio/
+episodes/*/out/
+episodes/*/stills/
+episodes/*/post/
