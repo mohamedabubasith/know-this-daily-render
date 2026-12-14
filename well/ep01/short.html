@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ta"><head><meta charset="utf-8"><title>பாட்டி வீட்டுக் கிணறு: பாகம் 1</title>
+<link rel="stylesheet" href="../../lastauto/series/fonts/fonts.css">
+<style>
+html,body{margin:0;background:#000;overflow:hidden}
+#st{position:relative;width:1080px;height:1920px;overflow:hidden}
+#v{position:absolute;inset:0}
+.cap{position:absolute;left:60px;right:60px;top:1330px;text-align:center;font-family:'Baloo Thambi 2';font-weight:800;font-size:66px;line-height:1.25;color:#fff;
+  text-shadow:0 0 6px #000,0 0 14px #000,0 4px 0 #000,0 -2px 0 #000,3px 0 0 #000,-3px 0 0 #000}
+.cap b{color:#ffcf7a}
+#title{position:absolute;left:0;right:0;top:250px;text-align:center;font-family:'Baloo Thambi 2';font-weight:800;color:#f3ead2;text-shadow:0 0 18px #000,0 0 6px #000}
+#title .a{font-size:92px;line-height:1.1}#title .b{font-size:52px;color:#ffcf7a;margin-top:14px}
+#endc{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Baloo Thambi 2';font-weight:800;color:#f3ead2;text-align:center}
+#endc .a{font-size:70px}#endc .b{font-size:120px;color:#ffcf7a;margin:20px 0}#endc .c{font-size:50px;color:#c9d2ee}
+#dip{position:absolute;inset:0;background:#000;pointer-events:none}
+</style></head>
+<body><div id="st"><div id="v"></div><div id="title"><div class="a">பாட்டி வீட்டுக் கிணறு</div><div class="b">பாகம் 1</div></div>
+<div class="cap" id="cap"></div><div id="dip"></div>
+<div id="endc"><div class="a">பாட்டி வீட்டுக் கிணறு</div><div class="b">பாகம் 2</div><div class="c">கிணறு இன்னும் என்ன சொல்லப் போகுது?</div></div></div>
+<script src="timeline.js"></script>
+<script>window.SENT = null;</script>
+<script src="sent.js" onerror="0"></script>
+<script src="../shadow/figures.js"></script>
+<script src="../shadow/scene.js"></script>
+<script src="scenes.js"></script>
+<script>
+const TL = window.TIMELINE, v = document.getElementById('v'), cap = document.getElementById('cap'), title = document.getElementById('title'),
+  endc = document.getElementById('endc'), dip = document.getElementById('dip');
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+// a short dip to black at the cuts that jump in time or place
+const DIP = { warn: .35, midnight: 1, creak: .45, well: .35, anklet: .3, end: .3 };
+window.seek = t => {
+  const f = episodeFrame(t);
+  v.innerHTML = f.svg;
+  const ln = TL.lines.find(l => t >= l.t - .1 && t < l.t + l.d + .35);
+  cap.textContent = ln ? ln.cap : '';
+  cap.style.opacity = ln ? cl((t - ln.t + .1) / .15) * cl((ln.t + ln.d + .35 - t) / .2) : 0;
+  title.style.opacity = cl((t - .2) / .5) * cl((4.6 - t) / .6);
+  const last = TL.lines[TL.lines.length - 1], e0 = last.t + last.d + .5;
+  endc.style.opacity = cl((t - e0) / .7);
+  const dd = DIP[f.id] || 0;
+  dip.style.opacity = dd ? cl(1 - f.u / dd) * (f.id === 'midnight' ? 1 : .8) : 0;
+};
+window.ready = document.fonts.ready.then(() => ({ fonts: [document.fonts.check("800 60px 'Baloo Thambi 2'")], total: TL.total }));
+seek(+(new URLSearchParams(location.search).get('t') || 3));
+</script></body></html>

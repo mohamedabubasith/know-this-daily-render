@@ -62,12 +62,12 @@ function palm(x, base, h, lean, t, col, seed) {
 }
 
 // ---------- Paati's house: tiled roof, low back room with one faint window, tulasi maadam in front ----------
-function house(t) {
+function house(t, o = {}) {
   const c = '#060915';
-  let s = '<g transform="translate(367 602) scale(.6)">';
+  let s = `<g transform="${o.hs || 'translate(367 602) scale(.6)'}">`;
   // the old neighbour, peeking round the back-room corner toward the well, the window light catching her face
   const nb = window.wellFigures.neighbour();
-  s += `<g transform="translate(737 1505) scale(-.24 .24)"><g transform="translate(0 -7)" opacity=".75">${window.wellFigures.neighbour('#9db0e6')}</g>${nb}</g>`;
+  if (o.peek !== false) s += `<g transform="translate(737 1505) scale(-.24 .24)"><g transform="translate(0 -7)" opacity=".75">${window.wellFigures.neighbour('#9db0e6')}</g>${nb}</g>`;
   // main block (runs off the right edge)
   s += `<rect x="820" y="1330" width="300" height="175" fill="${c}"/>`;
   // main roof: sloped Mangalore tiles, saw-tooth eave, ridge tiles on top
@@ -83,7 +83,7 @@ function house(t) {
   // the low back room on the left side of the house, lean-to roof
   s += `<path d="M736,1505 L736,1392 L722,1392 L800,1340 L830,1340 L830,1505 Z" fill="${c}"/>`;
   // one faint warm window in the back room, with wooden bars; it glows very slowly, as if a lamp inside breathes
-  const g = .34 + .1 * Math.sin(t * 1.3) + .05 * Math.sin(t * 4.1);
+  const g = (.34 + .1 * Math.sin(t * 1.3) + .05 * Math.sin(t * 4.1)) * (o.win ?? 1);
   s += `<rect x="760" y="1408" width="40" height="34" fill="#ff9a3c" opacity="${g.toFixed(3)}"/>
         <circle cx="780" cy="1425" r="60" fill="url(#winGlow)" opacity="${(g * 1.2).toFixed(3)}"/>
         <path d="M770,1408V1442M780,1408V1442M790,1408V1442" stroke="${c}" stroke-width="3"/>
@@ -140,8 +140,8 @@ function wellFrame(rot) {
   return s;
 }
 // bucket top y and the rope travel, as the bucket comes up in four slow tugs
-function bucketY(t) {
-  const s = clamp((t - 1.3) / 8.0) * 4, k = Math.min(3, Math.floor(s)), f = s - k;
+function bucketY(t, b0 = 1.3, bd = 8.0) {
+  const s = clamp((t - b0) / bd) * 4, k = Math.min(3, Math.floor(s)), f = s - k;
   const p = s >= 4 ? 1 : (k + ease(f / .72)) / 4;
   return 1530 - p * 370; // 1530 = still inside the well, 1160 = high under the moon
 }
@@ -180,7 +180,7 @@ function freeRope(t, by) {
 }
 
 // ---------- Selvi, side view facing right, feet at (0,0), about 720 tall ----------
-function selvi(t, flinch) {
+function selvi(t, flinch, mode = 'lantern', step = 0) {
   const br = Math.sin(t * 2.1) * 1.5; // breathing
   // body outline from the crown, down the face profile, chest, saree pleats, hem, back up the saree and back
   const body = [
@@ -193,7 +193,8 @@ function selvi(t, flinch) {
     [-36, -500], [-34, -560], [-24, -595], [-36, -630], [-44, -662], [-38, -700],
   ];
   // toes of the front foot peeping under the hem
-  const toes = `<path d="M74,-6 Q96,-10 104,-2 L74,0 Z" fill="${INK}"/>`;
+  const tx = mode === 'walk' ? 10 * Math.sin(step) : 0;
+  const toes = `<path d="M${74 + tx},-6 Q${96 + tx},-10 ${104 + tx},-2 L${74 + tx},0 Z" fill="${INK}"/>` + (mode === 'walk' && Math.sin(step) < -.2 ? `<path d="M${60 - tx},-5 Q${80 - tx},-9 ${88 - tx},-2 L${60 - tx},0 Z" fill="${INK}"/>` : '');
   // earring (jimikki) hanging under the ear
   const ear = `<path d="M-2,-634 v10 M-10,-618 q8,-12 16,0 z" stroke="${INK}" stroke-width="3" fill="${INK}"/>`;
   // braid: from the nape, hanging free of the back down to the hips, plaited bumps on its edge, tassel at the end
@@ -214,8 +215,15 @@ function selvi(t, flinch) {
   // the pallu is wrapped close round her (no loose end flapping), so her outline stays clean
   const pallu = '';
   // far hand clutching the pallu at her chest (fear)
-  const hand = `<path d="M50,-528 q14,-6 18,6 q-2,10 -14,10 z" fill="${INK}"/>`;
+  const hand = mode === 'lantern' ? `<path d="M50,-528 q14,-6 18,6 q-2,10 -14,10 z" fill="${INK}"/>` : '';
   // near arm: shoulder, elbow down by her side, forearm reaching forward to the lantern ring; glass bangles at the wrist
+  const sw = mode === 'walk' ? Math.sin(step) * 6 : 0;
+  // with the cloth bag: the near arm hangs straight, hand gripping the bag's two handles at her hip; the bag swings as she walks
+  const bagArm = `<g transform="rotate(${f1(sw)} -14 -560)"><path d="M-4,-566 Q-6,-470 30,-372 L44,-338 L22,-330 L8,-364 Q-30,-470 -26,-562 Z" fill="${INK}"/>
+    <path d="M34,-334 q-22,10 -28,32 M34,-334 q22,8 30,32" stroke="${INK}" stroke-width="7" fill="none"/>
+    <path d="M-4,-304 L84,-304 Q100,-240 92,-178 Q44,-164 -2,-178 Q-12,-240 -4,-304 Z" fill="${INK}"/>
+    <path d="M86,-300 Q98,-240 90,-182" stroke="#8f9fd0" stroke-width="3" fill="none" opacity=".55"/></g>`;
+  if (mode !== 'lantern') return { body: `<path d="${spline(body, true)}" fill="${INK}"/>` + toes, extra: ear + braid + bagArm, jas };
   const arm = `<path d="M-6,-566 Q-14,-500 6,-462 Q40,-440 132,-470 L140,-458 Q50,-420 -6,-440 Q-34,-480 -22,-560 Z" fill="${INK}"/>
     <path d="M118,-472 l4,16 M124,-474 l4,16" stroke="${INK}" stroke-width="7"/>
     <path d="M134,-474 q14,-6 18,4 q-4,10 -16,8 z" fill="${INK}"/>`;
@@ -236,25 +244,32 @@ function lantern(t, flick, flinch) {
   return { svg: s, sw };
 }
 
-window.wellSelvi = { selvi: (t, f) => selvi(t, f), lantern: (t, fl, f) => lantern(t, fl, f) };
-window.shadowShot = function (t) {
-  const T = 10;
-  const flinch = ease((t - 1.35) / .35) * (1 - ease((t - 2.6) / 1.4)) ; // she startles at the first creak, then steadies
+window.wellSelvi = { selvi: (t, f, m, st) => selvi(t, f, m, st), lantern: (t, fl, f) => lantern(t, fl, f) };
+const hx2 = h => parseInt(h.slice(1), 16), mixc = (a, b, k) => { const A = hx2(a), B = hx2(b);
+  return '#' + [16, 8, 0].map(sh => Math.round(((A >> sh) & 255) * (1 - k) + ((B >> sh) & 255) * k).toString(16).padStart(2, '0')).join(''); };
+window.wellKit = { INK, clamp, ease, f1, spline, palm, house, wellBack, wellFront, wellFrame, bucket, bucketY, freeRope, selvi, lantern, mixc, WX, RIM, RX, RY, BOT, PY, PR };
+window.shadowShot = t => window.yardShot(t, {});
+// o: dusk (0 night .. 1 sunset), cam {z0,z1,dur,cx,cy}, sel {x,y,sc,lean,mode,step,flip} or null, flinch (number),
+//    bk {b0,bd} bucket timing, rot (extra pulley turn), peek, win (window glow factor), nb {x,y,sc,alpha,raise}, gate, lantern
+window.yardShot = function (t, o) {
+  const T = o.cam?.dur ?? 10, dk = o.dusk ?? 0, useLamp = o.lantern !== false;
+  const flinch = o.flinch ?? ease((t - 1.35) / .35) * (1 - ease((t - 2.6) / 1.4)) ; // she startles at the first creak, then steadies
   const flick = .5 + .3 * Math.sin(t * 13.1) + .2 * Math.sin(t * 29.7 + 1.3);
-  const lamp = .85 + .15 * flick;
+  const lamp = useLamp ? .85 + .15 * flick : 0;
   // slow push-in toward the well; nearer layers move more (parallax)
-  const z = 1 + .085 * ease(t / T), CX = 520, CY = 1300;
+  const z = (o.cam?.z0 ?? 1) + ((o.cam?.z1 ?? 1.085) - (o.cam?.z0 ?? 1)) * ease(t / T), CX = o.cam?.cx ?? 520, CY = o.cam?.cy ?? 1300;
   const cam = p => { const k = 1 + (z - 1) * p, dx = (1 - p) * 0; return `transform="translate(${CX} ${CY}) scale(${k.toFixed(4)}) translate(${-CX} ${-CY})"`; };
   // Selvi's place and lean; the lantern hangs from her hand
-  const SX = 236, SY = 1790, SC = 1.16, lean = -1.5 - flinch * 3.2;
+  const sel = o.sel === null ? null : Object.assign({ x: 236, y: 1790, sc: 1.16, lean: -1.5, mode: 'lantern', step: 0 }, o.sel || {});
+  const SX = sel ? sel.x : 236, SY = sel ? sel.y : 1790, SC = sel ? sel.sc : 1.16, lean = (sel ? sel.lean : 0) - flinch * 3.2;
   const rad = lean * Math.PI / 180, hx = 145, hy = -468;
   const LX = SX + SC * (hx * Math.cos(rad) - hy * Math.sin(rad)), LY = SY + SC * (hx * Math.sin(rad) + hy * Math.cos(rad));
-  const by = bucketY(t), rot = (1530 - by) / PR;
+  const by = bucketY(t - (o.toff || 0), o.bk?.b0, o.bk?.bd), rot = (1530 - by) / PR + (o.rot || 0);
 
   let d = `<defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#03050e"/><stop offset=".3" stop-color="#0a1129"/><stop offset=".55" stop-color="#1d2a55"/>
-      <stop offset=".7" stop-color="#3d5088"/><stop offset=".78" stop-color="#6276aa"/><stop offset="1" stop-color="#6276aa"/></linearGradient>
+      <stop offset="0" stop-color="${mixc('#03050e', '#120d2a', dk)}"/><stop offset=".3" stop-color="${mixc('#0a1129', '#2c1f4c', dk)}"/><stop offset=".55" stop-color="${mixc('#1d2a55', '#7a3f5e', dk)}"/>
+      <stop offset=".7" stop-color="${mixc('#3d5088', '#c7694c', dk)}"/><stop offset=".78" stop-color="${mixc('#6276aa', '#eb9a58', dk)}"/><stop offset="1" stop-color="${mixc('#6276aa', '#f3b46c', dk)}"/></linearGradient>
     <radialGradient id="halo"><stop offset="0" stop-color="#dfe6ff" stop-opacity=".55"/><stop offset=".35" stop-color="#9fb0e0" stop-opacity=".22"/><stop offset="1" stop-color="#9fb0e0" stop-opacity="0"/></radialGradient>
     <radialGradient id="moon" cx=".45" cy=".42"><stop offset="0" stop-color="#fbf7e9"/><stop offset=".8" stop-color="#efe8d0"/><stop offset="1" stop-color="#e2d8b8"/></radialGradient>
     <radialGradient id="warm"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".75"/><stop offset=".25" stop-color="#ff9e45" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a20" stop-opacity="0"/></radialGradient>
@@ -283,13 +298,13 @@ window.shadowShot = function (t) {
   d += `<g ${cam(.25)}>`;
   d += `<rect x="-200" y="-200" width="1480" height="2320" fill="url(#sky)"/>`;
   let st = '';
-  for (let i = 0; i < 90; i++) { const x = (i * 397 + 41) % 1080, y = (i * 211 + 17) % 820, tw = .45 + .35 * Math.sin(t * (1.5 + i % 5) + i);
+  for (let i = 0; i < 90; i++) { const x = (i * 397 + 41) % 1080, y = (i * 211 + 17) % 820, tw = (.45 + .35 * Math.sin(t * (1.5 + i % 5) + i)) * (1 - dk * (i % 4 ? 1 : .6));
     st += `<circle cx="${x}" cy="${y}" r="${f1((i % 3) * .6 + .9)}" fill="#e6ecff" opacity="${tw.toFixed(2)}"/>`; }
   d += st;
   const MX = 600, MY = 1060, MR = 318;
-  d += `<circle cx="${MX}" cy="${MY}" r="${MR * 2.9}" fill="url(#halo)"/><circle cx="${MX}" cy="${MY}" r="${MR}" fill="url(#moon)"/>`;
+  d += `<g opacity="${f1(1 - dk * .62)}"><circle cx="${MX}" cy="${MY}" r="${MR * 2.9}" fill="url(#halo)" opacity="${f1(1 - dk * .7)}"/><circle cx="${MX}" cy="${MY}" r="${MR}" fill="url(#moon)"/>`;
   // faint maria on the moon's face
-  d += `<g fill="#cfc6a8" opacity=".33"><ellipse cx="${MX - 90}" cy="${MY - 110}" rx="70" ry="48"/><ellipse cx="${MX + 60}" cy="${MY - 40}" rx="96" ry="60"/><ellipse cx="${MX - 30}" cy="${MY + 90}" rx="60" ry="40"/><ellipse cx="${MX + 140}" cy="${MY + 130}" rx="40" ry="30"/></g>`;
+  d += `<g fill="#cfc6a8" opacity=".33"><ellipse cx="${MX - 90}" cy="${MY - 110}" rx="70" ry="48"/><ellipse cx="${MX + 60}" cy="${MY - 40}" rx="96" ry="60"/><ellipse cx="${MX - 30}" cy="${MY + 90}" rx="60" ry="40"/><ellipse cx="${MX + 140}" cy="${MY + 130}" rx="40" ry="30"/></g></g>`;
   // thin dark clouds drifting across the top of the moon
   const cx = -260 + t * 14;
   d += `<g filter="url(#cloud)" fill="#070b1c" opacity=".5"><path d="M${cx + 120},${MY - 250} q120,-36 260,-8 q90,-26 200,6 q80,-6 130,24 q-260,30 -590,-22z"/><path d="M${cx + 520},${MY - 170} q100,-20 210,0 q60,-10 110,14 q-170,24 -320,-14z"/></g>`;
@@ -306,7 +321,7 @@ window.shadowShot = function (t) {
   d += `<path d="M-200,1508 Q300,1494 700,1500 T1300,1504 L1300,2200 L-200,2200 Z" fill="#05070f"/></g>`;
   // mist band behind the well, drifting right
   d += `<g ${cam(.7)} mask="url(#mA)"><rect x="${f1(-600 + t * 22)}" y="1330" width="2200" height="330" filter="url(#fogA)" opacity=".55"/></g>`;
-  d += `<g ${cam(.72)}>${house(t)}</g>`;
+  d += `<g ${cam(.72)}>${house(t, { peek: o.peek, win: o.win, hs: o.hs })}</g>`;
   d += `<g ${cam(.75)}>${palm(96, 1540, 960, 60, t, '#04050c', 6)}</g>`;
   // the well, rope, bucket
   d += `<g ${cam(.88)}>`;
@@ -321,17 +336,30 @@ window.shadowShot = function (t) {
   d += `<g ${cam(1)} mask="url(#mA2)"><rect x="${f1(-700 + t * 16)}" y="1560" width="2400" height="200" filter="url(#fogA)" opacity=".3"/></g>`;
   // warm pool of lantern light on the ground and mist around her
   d += `<g ${cam(1)}><ellipse cx="${f1(LX)}" cy="${f1(LY + 120)}" rx="${f1(420 * lamp)}" ry="${f1(300 * lamp)}" fill="url(#warm)" opacity="${(.55 * lamp).toFixed(3)}"/></g>`;
+  // the old neighbour at the gate, facing Selvi (mirrored), raising her hand as she speaks
+  if (o.nb && o.nb.alpha > .01) {
+    const nb = o.nb, F = window.wellFigures, ra = -(nb.raise || 0) * 62;
+    const raised = c => `<g transform="rotate(${f1(ra)} 30 -500)"><path d="M22,-506 Q30,-440 34,-400 L22,-398 Q14,-440 8,-500 Z" fill="${c}"/><path d="M20,-402 q-6,14 4,22 q10,-2 12,-20 z" fill="${c}"/></g>`;
+    d += `<g ${cam(1)} opacity="${f1(nb.alpha)}"><g transform="translate(${nb.x} ${nb.y}) scale(${-nb.sc} ${nb.sc})"><g transform="translate(-6 -5)" opacity=".7">${F.neighbour('#8f9fd0')}${raised('#8f9fd0')}</g>${F.neighbour()}${raised(INK)}</g></g>`;
+  }
+  if (o.gate) {
+    const gx = o.gate.x, gy = o.gate.y;
+    d += `<g ${cam(1)}><path d="M${gx - 10},${gy} L${gx - 6},${gy - 250} L${gx + 34},${gy - 254} L${gx + 38},${gy} Z" fill="${INK}"/><path d="M${gx - 14},${gy - 252} h56 v-14 h-56 z" fill="${INK}"/>
+      <path d="M${gx + 34},${gy - 40} L${gx + 160},${gy - 70} M${gx + 34},${gy - 160} L${gx + 160},${gy - 190} M${gx + 60},${gy - 30} L${gx + 64},${gy - 206} M${gx + 100},${gy - 40} L${gx + 104},${gy - 216} M${gx + 140},${gy - 52} L${gx + 144},${gy - 226}" stroke="${INK}" stroke-width="9" stroke-linecap="round"/></g>`;
+  }
   // Selvi
-  const sv = selvi(t, flinch), ln = lantern(t, flick, flinch);
-  d += `<g ${cam(1)}><circle cx="${f1(LX)}" cy="${f1(LY + 62)}" r="${f1(260 + 30 * flick)}" fill="url(#warm)" opacity=".8"/></g>`;
-  d += `<g ${cam(1)}><g transform="translate(${SX} ${SY}) rotate(${f1(lean)}) scale(${SC})">`;
+  if (sel) {
+  const sv = selvi(t, flinch, sel.mode, sel.step), ln = lantern(t, flick, flinch);
+  if (useLamp) d += `<g ${cam(1)}><circle cx="${f1(LX)}" cy="${f1(LY + 62)}" r="${f1(260 + 30 * flick)}" fill="url(#warm)" opacity=".8"/></g>`;
+  d += `<g ${cam(1)}><g transform="translate(${SX} ${SY}) rotate(${f1(lean)}) scale(${sel.flip ? -SC : SC} ${SC})">`;
   // lantern rim light: a warm copy nudged toward the lantern, under the black figure, so only her lit edges glow
-  d += `<g mask="url(#lampMask)" opacity="${(.95 * lamp).toFixed(3)}" transform="translate(3.5 1)" fill="#ffb060" style="filter:url(#glow)">${(sv.body + sv.extra).replace(/fill="#03040a"/g, 'fill="#ffa64d"').replace(/stroke="#03040a"/g, 'stroke="#ffa64d"')}</g>`;
+  if (useLamp) d += `<g mask="url(#lampMask)" opacity="${(.95 * lamp).toFixed(3)}" transform="translate(3.5 1)" fill="#ffb060" style="filter:url(#glow)">${(sv.body + sv.extra).replace(/fill="#03040a"/g, 'fill="#ffa64d"').replace(/stroke="#03040a"/g, 'stroke="#ffa64d"')}</g>`;
   d += sv.body + sv.extra + sv.jas;
-  d += `<g transform="translate(${hx} ${hy})">${ln.svg}</g>`;
+  if (useLamp) d += `<g transform="translate(${hx} ${hy})">${ln.svg}</g>`;
   d += `</g>`;
-  d += `<circle cx="${f1(LX)}" cy="${f1(LY + 62)}" r="${f1(62 + 10 * flick)}" fill="url(#warm)"/>`;
+  if (useLamp) d += `<circle cx="${f1(LX)}" cy="${f1(LY + 62)}" r="${f1(62 + 10 * flick)}" fill="url(#warm)"/>`;
   d += `</g>`;
+  }
   // foreground mist over her feet, drifting left, warmed near the lantern
   d += `<g ${cam(1.12)} mask="url(#mB)"><rect x="${f1(-400 - t * 30)}" y="1700" width="2200" height="240" filter="url(#fogB)" opacity=".5"/></g>`;
   d += `<g ${cam(1.12)}><ellipse cx="${f1(LX + 30)}" cy="1760" rx="380" ry="130" fill="url(#warm)" opacity="${(.35 * lamp).toFixed(3)}"/></g>`;

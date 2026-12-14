@@ -812,6 +812,55 @@ def drone(sec, g=1.0):
     return x * .35 * g
 
 
+# ---------------------------------------------------------------- old well sounds
+def creak(g=1.0, sec=1.1):
+    """A dry rope turning a wooden pulley: a slowing train of friction clicks through a woody resonance."""
+    n = int(sec * SR)
+    x = np.zeros(n)
+    t, k = 0.0, 0
+    while t < sec - .02:
+        rate = 34 + 30 * np.sin(np.pi * t / sec)          # clicks speed up then slow, like one pull
+        m = int(.012 * SR)
+        tt = np.arange(m) / SR
+        put(x, t, np.sin(2 * np.pi * (520 + 160 * np.sin(np.pi * t / sec)) * tt) * np.exp(-tt / .004) * (.6 + .4 * rng.random()))
+        t += 1 / rate
+        k += 1
+    x = band(x, 300, 3200, soft=.8) + band(rng.standard_normal(n), 900, 2400) * .05
+    e = np.sin(np.linspace(0, np.pi, n)) ** .5
+    return x * e * .9 * g
+
+
+def jingle(g=1.0, sec=1.4, far=False):
+    """An anklet: a few tiny bells shaken together."""
+    n = int(sec * SR)
+    x = np.zeros(n)
+    t = 0.0
+    while t < sec * .55:
+        for _ in range(3):
+            f = rng.uniform(3600, 6200)
+            m = int(.5 * SR)
+            tt = np.arange(m) / SR
+            b = sum(a * np.sin(2 * np.pi * f * r * tt) for r, a in ((1, 1), (1.51, .4), (2.3, .2))) * np.exp(-tt / rng.uniform(.06, .14))
+            put(x, t + rng.uniform(0, .02), b, rng.uniform(.25, .5))
+        t += rng.uniform(.05, .11)
+    if far:
+        x = reverb(band(x, 1500, 5000), 2.4, .6)
+    return x * .55 * g
+
+
+def crickets(sec, g=1.0):
+    n = int(sec * SR)
+    tt = np.arange(n) / SR
+    x = np.zeros(n)
+    for f, rate, ph in ((4400, 2.1, 0), (4750, 2.7, 1.3), (4100, 1.6, 2.1)):
+        chirp = (np.sin(2 * np.pi * rate * tt + ph) > .55).astype(float) * (np.sin(2 * np.pi * 32 * tt) > 0)
+        x += np.sin(2 * np.pi * f * tt) * band(chirp, None, 60, soft=1) * .3
+    fade = int(min(.8, sec / 3) * SR)
+    x[:fade] *= np.linspace(0, 1, fade)
+    x[-fade:] *= np.linspace(1, 0, fade)
+    return x * .25 * g
+
+
 # ---------------------------------------------------------------- kitchen sounds
 def slowrand(n, step, lo=.5, hi=1.0):
     k = max(2, int(n / step) + 2)
@@ -899,6 +948,7 @@ SFX = {
     'chop': chop, 'chops': chops, 'splash': splash, 'pour': pour, 'plop': plop, 'salt': shake_salt,
     'sizzle': lambda g: sizzle(1.6, g), 'boil': lambda g: boil(2.0, g), 'crowd': lambda g: crowd(2.5, g, .8),
     'rain': lambda g: rain(2.5, g), 'wind': lambda g: wind(2.5, g),
+    'creak': creak, 'jingle': jingle, 'jingle_far': lambda g: jingle(g, 2.2, True),
 }
 for s in scenes[1:]:
     if s['id'] not in cfg.get('no_whoosh', []):
@@ -913,11 +963,11 @@ for item in cfg.get('amb', []):
     a, b, kind = T(item[0]), T(item[1]), item[2]
     level = item[3] if len(item) > 3 else 1.0
     excite = item[4] if len(item) > 4 else 0.0
-    if kind not in ('crowd', 'rain', 'wind', 'drone', 'sizzle', 'boil', 'fire'):
+    if kind not in ('crowd', 'rain', 'wind', 'drone', 'sizzle', 'boil', 'fire', 'crickets'):
         raise SystemExit(f'unknown ambience {kind!r}: use crowd, rain, wind, drone, sizzle, boil or fire')
     sec = max(.2, b - a)
     x = (crowd(sec, level, excite) if kind == 'crowd' else rain(sec, level) if kind == 'rain' else wind(sec, level) if kind == 'wind'
-         else drone(sec, level) if kind == 'drone' else sizzle(sec, level) if kind == 'sizzle' else boil(sec, level) if kind == 'boil'
+         else drone(sec, level) if kind == 'drone' else crickets(sec, level) if kind == 'crickets' else sizzle(sec, level) if kind == 'sizzle' else boil(sec, level) if kind == 'boil'
          else fire(sec, level))
     put(amb, a, x)
 fx = reverb(fx, 1.6, .18)
