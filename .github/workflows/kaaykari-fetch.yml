@@ -1,0 +1,25 @@
+# Kaaykari Veedu sample: copies the voiced WAVs from the voice job's artifact into the sample branch,
+# so they can be read without the artifact download. Sample branch only; touches nothing else.
+name: kaaykari-fetch
+on:
+  push:
+    branches: [claude/project-thread-tueid1]
+    paths: [.github/workflows/kaaykari-fetch.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: kaaykari-voice
+          run-id: 49300659491
+          github-token: ${{ github.token }}
+          path: kaaykari/voiced
+      - run: |
+          ls -R kaaykari/voiced | head -40
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add kaaykari/voiced && git commit -m "Kaaykari Veedu sample: voiced lines from voice run 49300659491" && git push
