@@ -1,0 +1,28 @@
+{
+ "title": "பாட்டி வீட்டுக் கிணறு: பாகம் 1",
+ "cast_voices": {"narr": "Anirban", "selvi": "Vaidehi", "nb": "Malini"},
+ "lines": [
+  {"who": "narr", "scene": "arrive", "act": "Dusk. Selvi walks in from the left with a cloth bag towards Paati's old house; the well stands in the yard; she slows and looks at the house.",
+   "say": ["பாட்டி போய் ஒரு வருஷம் ஆச்சு.", "அவங்க கிராமத்து வீட்டுக்கு செல்வி தனியா வந்தா."], "cap": "பாட்டி வீடு"},
+  {"who": "nb", "scene": "warn", "act": "The old neighbour, bent over her stick at the gate on the right, faces Selvi and raises her hand as she speaks; Selvi stops and faces her.",
+   "say": ["செல்வி... ராத்திரி கிணத்துப் பக்கம் மட்டும் போகாதம்மா."], "cap": "ராத்திரி கிணத்துப் பக்கம் போகாதே"},
+  {"who": "selvi", "scene": "warn", "act": "Selvi, facing the neighbour, asks; the neighbour lowers her hand and says nothing.",
+   "say": ["ஏன் பெரியம்மா?"], "cap": "ஏன் பெரியம்மா?"},
+  {"who": "narr", "scene": "gone", "act": "Same place. Only mist at the gate where the neighbour stood; Selvi stands still, looking at the empty gate.",
+   "say": ["அவங்க பதில் சொல்லல.", "திரும்பிப் பார்த்தா... அங்க யாருமே இல்ல."], "cap": "அங்க யாருமே இல்ல"},
+  {"who": "narr", "scene": "midnight", "act": "Inside the dark house: the wall clock shows twelve, its pendulum swings; Selvi asleep on a mat under the barred window sits up.",
+   "say": ["அன்னைக்கு ராத்திரி. சரியா பன்னிரண்டு மணி."], "cap": "நடுராத்திரி 12 மணி"},
+  {"who": "narr", "scene": "creak", "act": "Selvi at the barred window with a lantern looks out; outside in the moonlight the well's pulley turns and the rope moves with nobody there.",
+   "say": ["கிணத்துல இருந்து... கயிறு இழுக்கிற சத்தம்."], "cap": "கிர்ர்ர்... கிர்ர்ர்..."},
+  {"who": "selvi", "scene": "well", "act": "Selvi at the well with her lantern, leaning towards it, calls out; the pulley turns by itself.",
+   "say": ["யாரு... யாரு அங்க?"], "cap": "யாரு அங்க?"},
+  {"who": "narr", "scene": "well", "act": "Nobody holds the rope; the full bucket rises out of the well in tugs; Selvi flinches back.",
+   "say": ["யாருமே கயிறை இழுக்கல.", "வாளி தானா மேல வந்துச்சு."], "cap": "வாளி தானா மேல வந்துச்சு"},
+  {"who": "narr", "scene": "anklet", "act": "Close: the bucket on the well rim in lantern light; Selvi's hand reaches into the water and lifts out a silver anklet.",
+   "say": ["வாளித் தண்ணிக்குள்ள... ஒரு வெள்ளிக் கொலுசு."], "cap": "வெள்ளிக் கொலுசு"},
+  {"who": "selvi", "scene": "anklet", "act": "The anklet hangs from her fingers, dripping, bells catching the light; she knows it.",
+   "say": ["இது... பாட்டியோட கொலுசு!"], "cap": "பாட்டியோட கொலுசு!"},
+  {"who": "narr", "scene": "end", "act": "Wide: Selvi at the well turns to the house; the back room window glows and a shadow passes behind it; a second anklet jingles inside.",
+   "say": ["அப்போ வீட்டுக்குள்ள இருந்து, இன்னொரு கொலுசு சத்தம் கேட்டுச்சு."], "cap": "வீட்டுக்குள்ள யாரு?"}
+ ]
+}
