@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ta"><head><meta charset="utf-8"><title>The Well: characters</title>
+<link rel="stylesheet" href="../../lastauto/series/fonts/fonts.css">
+<style>
+html,body{margin:0;background:#000;overflow:hidden}
+#v{position:relative;width:1080px;height:1920px}
+#v svg{position:absolute;left:0;top:0}
+.t{position:absolute;left:0;right:0;text-align:center;font-family:'Baloo Thambi 2',sans-serif;font-weight:800;color:#f1ead6}
+.lab{position:absolute;top:1610px;width:200px;margin-left:-100px;text-align:center;font:800 32px/1.15 'Baloo Thambi 2',sans-serif;color:#efe6cf;text-shadow:0 2px 10px #000}
+</style></head>
+<body><div id="v"></div>
+<script src="figures.js"></script>
+<script src="scene.js"></script>
+<script>
+const F = wellFigures, INK = F.INK, S = .6, G = 1560;
+const sv = wellSelvi.selvi(0, 0), ln = wellSelvi.lantern(0, .5, 0);
+let d = `<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03050e"/><stop offset=".3" stop-color="#0a1129"/><stop offset=".55" stop-color="#1d2a55"/><stop offset=".72" stop-color="#4a5d93"/><stop offset="1" stop-color="#4a5d93"/></linearGradient>
+  <radialGradient id="halo"><stop offset="0" stop-color="#dfe6ff" stop-opacity=".5"/><stop offset=".35" stop-color="#9fb0e0" stop-opacity=".2"/><stop offset="1" stop-color="#9fb0e0" stop-opacity="0"/></radialGradient>
+  <radialGradient id="moon" cx=".45" cy=".42"><stop offset="0" stop-color="#fbf7e9"/><stop offset=".8" stop-color="#efe8d0"/><stop offset="1" stop-color="#e2d8b8"/></radialGradient>
+  <radialGradient id="warm"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".75"/><stop offset=".25" stop-color="#ff9e45" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a20" stop-opacity="0"/></radialGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a"/><stop offset=".6" stop-color="#ffb04a"/><stop offset="1" stop-color="#e2731e"/></linearGradient>
+  <linearGradient id="door" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8fc0" stop-opacity=".55"/><stop offset="1" stop-color="#5a6a9a" stop-opacity=".25"/></linearGradient>
+  <filter id="ghostBlur" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="fog" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse"><feTurbulence type="fractalNoise" baseFrequency=".003 .012" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .62  0 0 0 0 .69  0 0 0 0 .86  0 0 0 1.9 -.62"/></filter>
+  <linearGradient id="band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <mask id="mk" maskUnits="userSpaceOnUse" x="0" y="1470" width="1080" height="200"><rect x="0" y="1470" width="1080" height="200" fill="url(#band)"/></mask>
+  <radialGradient id="vig" cx=".5" cy=".5" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
+</defs>
+<rect width="1080" height="1920" fill="url(#sky)"/>`;
+for (let i = 0; i < 90; i++) d += `<circle cx="${(i * 397 + 41) % 1080}" cy="${(i * 211 + 17) % 820}" r="${(i % 3) * .6 + .9}" fill="#e6ecff" opacity=".6"/>`;
+d += `<circle cx="540" cy="1200" r="900" fill="url(#halo)"/><circle cx="540" cy="1200" r="330" fill="url(#moon)"/>`;
+d += `<g fill="#cfc6a8" opacity=".3"><ellipse cx="450" cy="1090" rx="70" ry="48"/><ellipse cx="600" cy="1160" rx="96" ry="60"/><ellipse cx="510" cy="1290" rx="60" ry="40"/></g>`;
+// ground
+d += `<path d="M0,${G} Q540,${G - 14} 1080,${G} L1080,1920 L0,1920 Z" fill="${INK}"/>`;
+const at = (x, s, inner) => `<g transform="translate(${x} ${G}) scale(${s})">${inner}</g>`;
+// 1 Selvi with her lantern
+d += `<circle cx="${90 + 145 * S}" cy="${G - 468 * S + 40}" r="150" fill="url(#warm)"/>`;
+d += at(90, S, sv.body + sv.extra + sv.jas + `<g transform="translate(145 -468)">${ln.svg}</g>`);
+// 2 the old neighbour
+d += at(300, S, F.neighbour());
+// 3 Paati in the old photo: an oval photo frame round her
+d += `<rect x="418" y="${G - 530}" width="450" height="560" fill="#c9a86a" opacity=".16"/><rect x="418" y="${G - 530}" width="450" height="560" fill="none" stroke="${INK}" stroke-width="22"/>
+  <rect x="436" y="${G - 512}" width="414" height="524" fill="none" stroke="#c9a86a" stroke-width="3" opacity=".7"/><path d="M643,${G - 541} l-40,-60 M643,${G - 541} l40,-60" stroke="${INK}" stroke-width="5"/><circle cx="643" cy="${G - 602}" r="9" fill="${INK}"/>`;
+d += at(528, S, F.paati());
+// 4 the girl in the photo
+d += at(770, S, F.girl());
+// 5 the presence in the back room, against a faintly lit doorway
+d += `<rect x="${960 - 72}" y="${G - 580}" width="144" height="580" fill="url(#door)"/><rect x="${960 - 80}" y="${G - 588}" width="160" height="588" fill="none" stroke="${INK}" stroke-width="14"/>`;
+d += at(960, S, F.presence());
+d += `<g mask="url(#mk)"><rect x="-200" y="1470" width="1500" height="200" filter="url(#fog)" opacity=".5"/></g>`;
+d += `<rect width="1080" height="1920" fill="url(#vig)"/>`;
+const labs = [[90 + 40, 'செல்வி'], [300 + 10, 'பக்கத்து வீட்டுப்<br>பெரியம்மா'], [540, 'பாட்டி<br>(பழைய போட்டோ)'], [770, 'போட்டோவில்<br>இருக்கும் சிறுமி'], [960, 'பின் அறையில்<br>இருப்பது...']];
+const v = document.getElementById('v');
+v.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${d}</svg>`
+  + `<div class="t" style="top:330px;font-size:96px;line-height:1.1">பாட்டி வீட்டுக் கிணறு</div><div class="t" style="top:460px;font-size:50px;color:#ffcf7a">கதாபாத்திரங்கள்</div>`
+  + labs.map(([x, s]) => `<div class="lab" style="left:${x}px">${s}</div>`).join('');
+window.seek = () => {};
+window.ready = document.fonts.ready.then(() => ({ fonts: [document.fonts.check('800 34px "Baloo Thambi 2"', 'செல்வி')], total: 1 }));
+</script></body></html>

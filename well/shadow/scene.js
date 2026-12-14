@@ -64,7 +64,10 @@ function palm(x, base, h, lean, t, col, seed) {
 // ---------- Paati's house: tiled roof, low back room with one faint window, tulasi maadam in front ----------
 function house(t) {
   const c = '#060915';
-  let s = '<g transform="translate(226 361) scale(.76)">';
+  let s = '<g transform="translate(367 602) scale(.6)">';
+  // the old neighbour, peeking round the back-room corner toward the well, the window light catching her face
+  const nb = window.wellFigures.neighbour();
+  s += `<g transform="translate(737 1505) scale(-.24 .24)"><g transform="translate(0 -7)" opacity=".75">${window.wellFigures.neighbour('#9db0e6')}</g>${nb}</g>`;
   // main block (runs off the right edge)
   s += `<rect x="820" y="1330" width="300" height="175" fill="${c}"/>`;
   // main roof: sloped Mangalore tiles, saw-tooth eave, ridge tiles on top
@@ -206,7 +209,10 @@ function selvi(t, flinch) {
     jas += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${k % 3 ? 5 : 6}" fill="#e9eef8" opacity=".92"/>`; }
   // pallu: its loose end flutters out behind her hip in the night wind
   const w1 = Math.sin(t * 2.6) * 10, w2 = Math.sin(t * 2.6 + 1.2) * 14;
-  const pallu = `<path d="${spline([[-36, -470], [-64, -440 + w1 * .2], [-86, -396 + w1 * .5], [-98, -352 + w2 * .6], [-84, -340 + w2 * .6], [-90, -326 + w2 * .7], [-70, -330 + w1 * .4], [-52, -350], [-44, -400]], true)}" fill="${INK}"/>`;
+  // pallu pulled round her shoulders against the night chill: a fold over the near shoulder,
+  // and its corner, clutched in her far hand at the chest, hangs down in front with a fringed edge that stirs in the wind
+  // the pallu is wrapped close round her (no loose end flapping), so her outline stays clean
+  const pallu = '';
   // far hand clutching the pallu at her chest (fear)
   const hand = `<path d="M50,-528 q14,-6 18,6 q-2,10 -14,10 z" fill="${INK}"/>`;
   // near arm: shoulder, elbow down by her side, forearm reaching forward to the lantern ring; glass bangles at the wrist
@@ -230,6 +236,7 @@ function lantern(t, flick, flinch) {
   return { svg: s, sw };
 }
 
+window.wellSelvi = { selvi: (t, f) => selvi(t, f), lantern: (t, fl, f) => lantern(t, fl, f) };
 window.shadowShot = function (t) {
   const T = 10;
   const flinch = ease((t - 1.35) / .35) * (1 - ease((t - 2.6) / 1.4)) ; // she startles at the first creak, then steadies
@@ -295,11 +302,12 @@ window.shadowShot = function (t) {
   d += palm(-40, 1480, 260, 20, t, '#141d40', 2) + palm(380, 1476, 210, -16, t, '#141d40', 5) + palm(1110, 1480, 240, -30, t, '#141d40', 8);
   d += `</g>`;
   // the house and the tall palms behind everything near
-  d += `<g ${cam(.62)}>${palm(1000, 1505, 900, -70, t, '#05070f', 3)}${house(t)}`;
+  d += `<g ${cam(.62)}>${palm(1000, 1505, 900, -70, t, '#05070f', 3)}`;
   d += `<path d="M-200,1508 Q300,1494 700,1500 T1300,1504 L1300,2200 L-200,2200 Z" fill="#05070f"/></g>`;
-  d += `<g ${cam(.75)}>${palm(96, 1540, 960, 60, t, '#04050c', 6)}</g>`;
   // mist band behind the well, drifting right
-  d += `<g ${cam(.78)} mask="url(#mA)"><rect x="${f1(-600 + t * 22)}" y="1330" width="2200" height="330" filter="url(#fogA)" opacity=".55"/></g>`;
+  d += `<g ${cam(.7)} mask="url(#mA)"><rect x="${f1(-600 + t * 22)}" y="1330" width="2200" height="330" filter="url(#fogA)" opacity=".55"/></g>`;
+  d += `<g ${cam(.72)}>${house(t)}</g>`;
+  d += `<g ${cam(.75)}>${palm(96, 1540, 960, 60, t, '#04050c', 6)}</g>`;
   // the well, rope, bucket
   d += `<g ${cam(.88)}>`;
   d += wellBack() + wellFrame(rot) + freeRope(t, by) + `<g clip-path="url(#aboveRim)">${bucket(t, by)}</g>` + wellFront(lamp);
