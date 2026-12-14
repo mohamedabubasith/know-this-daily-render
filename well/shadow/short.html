@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ta"><head><meta charset="utf-8"><title>The Well: shadow</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}#v{width:1080px;height:1920px}</style></head>
+<body><div id="v"></div>
+<script src="scene.js"></script>
+<script>
+const v = document.getElementById('v');
+window.seek = t => { v.innerHTML = shadowShot(t); };
+window.ready = { fonts: [true], total: 10 };
+seek(+(new URLSearchParams(location.search).get('t') || 8));
+</script></body></html>
