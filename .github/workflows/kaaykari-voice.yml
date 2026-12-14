@@ -1,0 +1,46 @@
+# Kaaykari Veedu sample: voices one episode's lines with Maya 2 Native on CPU, a different narrator per character.
+# Runs only on pushes to the sample branch that change kaaykari/voice/ (never on main, never touches the channel
+# pipelines). Nothing is uploaded anywhere: the WAVs come back as a run artifact.
+name: kaaykari-voice
+on:
+  push:
+    branches: [claude/project-thread-tueid1]
+    paths: [kaaykari/voice/**]
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      MAYA_REV: c6b376868e268551d065c4206193e96257bef4a1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Kayal model cache (5 GB, shared with render.yml)
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/huggingface
+          key: kayal-maya2-native-v1
+      - name: Kayal engine code cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/maya
+          key: kayal-engine-${{ env.MAYA_REV }}
+      - name: Python packages
+        run: |
+          [ -d ~/maya/maya3 ] || { git clone -q https://github.com/MayaResearch/maya2-native ~/maya && git -C ~/maya checkout -q "$MAYA_REV"; }
+          uv venv -q --python 3.12 ~/kayal-env
+          uv pip install -q --python ~/kayal-env "torch==2.8.0" "torchaudio==2.8.0" --index-url https://download.pytorch.org/whl/cpu
+          uv pip install -q --python ~/kayal-env "transformers==5.6.2" "tokenizers>=0.22,<0.23" numpy scipy soundfile "huggingface_hub>=1.0" safetensors pyyaml
+      - name: Voice every line
+        run: |
+          for f in kaaykari/voice/ep*.json; do
+            ep=$(basename "$f" .json)
+            python3 kaaykari/voice/units.py "$f" "$PWD/voiced/$ep" > "$HOME/units-$ep.json"
+            ~/kayal-env/bin/python -I indic/kayal_voice.py "$HOME/units-$ep.json" "$HOME/maya"
+          done
+          ls -la voiced/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kaaykari-voice
+          path: voiced/
+          retention-days: 7
