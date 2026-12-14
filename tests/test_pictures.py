@@ -65,5 +65,17 @@ with tempfile.TemporaryDirectory() as tmp:
     assert p.picture("apple", 1, dest, spent) == "pollinations" and p.picture("apple", 2, dest, spent) == "pollinations"
     assert len(asked) == 1, asked
     os.environ.pop("GEMINI_API_KEY")
+    # Pollinations gives an almost black picture: it is asked again with a new seed, and the bright one is kept.
+    seeds, lumas = [], [3.0, 90.0]
+    p.urllib.request.urlopen = lambda req, timeout=0: (seeds.append(req.full_url.rsplit("seed=", 1)[1]), Jpeg())[1]
+    real_luma, p._mean_luma = p._mean_luma, lambda path: lumas.pop(0)
+    assert p.picture("fire", 5, dest, {"Z-Image-Turbo (guest)", "FLUX.1-schnell (guest)"}) == "pollinations"
+    assert len(seeds) == 2 and seeds[0] != seeds[1], seeds
+    # Every take is dark: the brightest is kept and the film goes on.
+    seeds.clear()
+    p._mean_luma = lambda path: 2.0
+    assert p.picture("fire", 5, dest, {"Z-Image-Turbo (guest)", "FLUX.1-schnell (guest)"}) == "pollinations"
+    assert len(seeds) == 3, seeds
+    p._mean_luma = real_luma
 assert all(isinstance(s, str) for s in p.SOURCES) and len(p.SOURCES) == 4
 print("pictures ok")

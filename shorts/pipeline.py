@@ -941,25 +941,48 @@ POLL_GAP = 47  # Pollinations' free tier: one picture every 45 seconds per IP ad
 POLL_BUSY = {402, 429, 500, 502, 503}  # "at its limit right now, retry": worth another try, any other code is not
 
 
+POLL_DARK = 18  # mean brightness (0-255) below this is an almost black picture, not a usable shot
+
+
+def _mean_luma(path: Path) -> float | None:
+    """Average brightness (0-255) of a picture, or None when ffmpeg cannot read it."""
+    try:
+        out = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(path), "-vf", "scale=32:32,format=gray",
+                              "-frames:v", "1", "-f", "rawvideo", "-"], capture_output=True, timeout=60).stdout
+    except Exception:
+        return None
+    return sum(out) / len(out) if out else None
+
+
 def _pollinations(prompt: str, seed: int, dest: Path) -> str:
-    url = (f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt, safe='')}"
-           f"?width=1088&height=2048&nologo=true&seed={seed}")
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with _poll_lock:  # one at a time, spaced out, across all threads
-        for attempt in range(3):
-            time.sleep(max(0.0, _poll_last[0] + POLL_GAP - time.monotonic()))
-            _poll_last[0] = time.monotonic()
-            try:
-                with urllib.request.urlopen(req, timeout=180) as r:
-                    data = r.read()
-                break
-            except urllib.error.HTTPError as e:
-                if e.code not in POLL_BUSY or attempt == 2:  # busy or over its limit: the next slot may be free
-                    raise
-    if data[:2] != b"\xff\xd8" and data[:4] != b"\x89PNG":
-        raise StepError("pollinations returned no picture")
+    # Pollinations sometimes answers with an almost black picture (its filter, or a dark take on a "night" prompt);
+    # the quality check held back the Greek fire video for 7 s of black (run 49303318863), so ask again with new seeds.
     raw = dest.with_suffix(".raw")
-    raw.write_bytes(data)
+    best = (-1.0, b"")
+    for take in range(3):
+        url = (f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt, safe='')}"
+               f"?width=1088&height=2048&nologo=true&seed={seed + take * 7919}")
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with _poll_lock:  # one at a time, spaced out, across all threads
+            for attempt in range(3):
+                time.sleep(max(0.0, _poll_last[0] + POLL_GAP - time.monotonic()))
+                _poll_last[0] = time.monotonic()
+                try:
+                    with urllib.request.urlopen(req, timeout=180) as r:
+                        data = r.read()
+                    break
+                except urllib.error.HTTPError as e:
+                    if e.code not in POLL_BUSY or attempt == 2:  # busy or over its limit: the next slot may be free
+                        raise
+        if data[:2] != b"\xff\xd8" and data[:4] != b"\x89PNG":
+            raise StepError("pollinations returned no picture")
+        raw.write_bytes(data)
+        luma = _mean_luma(raw)
+        if luma is None or luma >= POLL_DARK:
+            return str(raw)
+        print(f"pollinations picture too dark (brightness {luma:.0f}), asking again with another seed", flush=True)
+        best = max(best, (luma, data))
+    raw.write_bytes(best[1])  # every take was dark: keep the brightest rather than stop the whole film
     return str(raw)
 
 
