@@ -37,6 +37,7 @@ jobs:
         run: |
           for f in well/voice/ep*.json; do
             ep=$(basename "$f" .json)
+            if [ -d "well/voiced/$ep" ]; then echo "skip $ep (already voiced)"; continue; fi
             python3 lastauto/voice/units.py "$f" "$PWD/voiced/$ep" > "$HOME/units-$ep.json"
             ~/kayal-env/bin/python -I indic/kayal_voice.py "$HOME/units-$ep.json" "$HOME/maya"
           done

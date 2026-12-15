@@ -1,0 +1,26 @@
+{
+ "title": "பாட்டி வீட்டுக் கிணறு: பாகம் 2",
+ "cast_voices": {"narr": "Anirban", "selvi": "Vaidehi", "kamala": "Kayal"},
+ "lines": [
+  {"who": "narr", "scene": "enter", "act": "Night. Selvi, the anklet in one hand and the lantern in the other, pushes the half-open front door and steps into Paati's dark house.",
+   "say": ["கொலுசு சத்தம் வீட்டுக்குள்ள இருந்து வந்துச்சு.", "செல்வி லாந்தரோட உள்ள போனா."], "cap": "வீட்டுக்குள்ள யாரு?"},
+  {"who": "narr", "scene": "hall", "act": "The long dark hall in lantern light: pillars, a swing hanging still, a photo of Paati on the wall; at the far end the back room door is ajar.",
+   "say": ["ஜல்... ஜல்... சத்தம் பின் அறையில இருந்து வந்துச்சு."], "cap": "ஜல்... ஜல்..."},
+  {"who": "selvi", "scene": "hall", "act": "Selvi, frightened, stops in the hall and calls softly towards the back room.",
+   "say": ["பாட்டி... நீங்களா?"], "cap": "பாட்டி... நீங்களா?"},
+  {"who": "narr", "scene": "room", "act": "She pushes the back room door. Nobody there. Moonlight through the barred window; Paati's old iron trunk sits open on the floor.",
+   "say": ["அறைக்குள்ள யாருமே இல்ல.", "பாட்டியோட பழைய இரும்புப் பெட்டி மட்டும் திறந்து கிடந்துச்சு."], "cap": "திறந்து கிடந்த பெட்டி"},
+  {"who": "narr", "scene": "photo", "act": "Selvi kneels at the trunk and lifts out an old black-and-white photo: young Paati beside the well, and next to her a girl in a white saree with loose hair.",
+   "say": ["பெட்டிக்குள்ள ஒரு பழைய போட்டோ.", "சின்ன வயசுப் பாட்டி... பக்கத்துல, வெள்ளைப் புடவையில ஒரு பொண்ணு."], "cap": "வெள்ளைப் புடவையில ஒரு பொண்ணு"},
+  {"who": "selvi", "scene": "photo", "act": "Close on Selvi, shocked, staring at the photo.",
+   "say": ["இந்தப் பொண்ணு... வாசல்ல நின்னவ!"], "cap": "இந்தப் பொண்ணு... வாசல்ல நின்னவ!"},
+  {"who": "narr", "scene": "back", "act": "She turns the photo over: Paati's handwriting in Tamil and the year 1975.",
+   "say": ["போட்டோவுக்குப் பின்னாடி, பாட்டியோட கையெழுத்து."], "cap": "பாட்டியோட கையெழுத்து"},
+  {"who": "selvi", "scene": "back", "act": "Selvi reads it aloud in a whisper.",
+   "say": ["என் தங்கச்சி கமலா...", "கிணத்துல விழுந்து போனவ."], "cap": "என் தங்கச்சி கமலா... கிணத்துல விழுந்து போனவ"},
+  {"who": "narr", "scene": "end", "act": "The lantern flame shrinks and dies; only blue moonlight. Behind Selvi, a pale woman in white with loose hair leans close to her ear.",
+   "say": ["அப்போ லாந்தர் அணைஞ்சுது.", "செல்வி காதுக்குப் பக்கத்துல... ஒரு மூச்சுக் காத்து."], "cap": "ஒரு மூச்சுக் காத்து..."},
+  {"who": "kamala", "scene": "end", "act": "Kamala, the woman in white, whispers into Selvi's ear; Selvi freezes, eyes wide.",
+   "say": ["அந்தக் கொலுசு... என்னோடது."], "cap": "அந்தக் கொலுசு... என்னோடது"}
+ ]
+}
