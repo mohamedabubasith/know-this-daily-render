@@ -1,0 +1,108 @@
+{
+ "voice": "file:None",
+ "total": 59.63,
+ "scenes": [
+  {
+   "id": "enter",
+   "start": 0.0,
+   "end": 6.497
+  },
+  {
+   "id": "hall",
+   "start": 6.497,
+   "end": 15.932
+  },
+  {
+   "id": "room",
+   "start": 15.932,
+   "end": 23.134
+  },
+  {
+   "id": "photo",
+   "start": 23.134,
+   "end": 34.62
+  },
+  {
+   "id": "back",
+   "start": 34.62,
+   "end": 44.584
+  },
+  {
+   "id": "end",
+   "start": 44.584,
+   "end": 59.63
+  }
+ ],
+ "lines": [
+  {
+   "i": 0,
+   "scene": "enter",
+   "t": 1.4,
+   "d": 4.452,
+   "cap": "\u0bb5\u0bc0\u0b9f\u0bcd\u0b9f\u0bc1\u0b95\u0bcd\u0b95\u0bc1\u0bb3\u0bcd\u0bb3 \u0baf\u0bbe\u0bb0\u0bc1?"
+  },
+  {
+   "i": 1,
+   "scene": "hall",
+   "t": 8.002,
+   "d": 4.313,
+   "cap": "\u0b9c\u0bb2\u0bcd... \u0b9c\u0bb2\u0bcd..."
+  },
+  {
+   "i": 2,
+   "scene": "hall",
+   "t": 13.415,
+   "d": 1.752,
+   "cap": "\u0baa\u0bbe\u0b9f\u0bcd\u0b9f\u0bbf... \u0ba8\u0bc0\u0b99\u0bcd\u0b95\u0bb3\u0bbe?"
+  },
+  {
+   "i": 3,
+   "scene": "room",
+   "t": 17.717,
+   "d": 4.855,
+   "cap": "\u0ba4\u0bbf\u0bb1\u0ba8\u0bcd\u0ba4\u0bc1 \u0b95\u0bbf\u0b9f\u0ba8\u0bcd\u0ba4 \u0baa\u0bc6\u0b9f\u0bcd\u0b9f\u0bbf"
+  },
+  {
+   "i": 4,
+   "scene": "photo",
+   "t": 24.822,
+   "d": 5.633,
+   "cap": "\u0bb5\u0bc6\u0bb3\u0bcd\u0bb3\u0bc8\u0baa\u0bcd \u0baa\u0bc1\u0b9f\u0bb5\u0bc8\u0baf\u0bbf\u0bb2 \u0b92\u0bb0\u0bc1 \u0baa\u0bca\u0ba3\u0bcd\u0ba3\u0bc1"
+  },
+  {
+   "i": 5,
+   "scene": "photo",
+   "t": 31.555,
+   "d": 2.478,
+   "cap": "\u0b87\u0ba8\u0bcd\u0ba4\u0baa\u0bcd \u0baa\u0bca\u0ba3\u0bcd\u0ba3\u0bc1... \u0bb5\u0bbe\u0b9a\u0bb2\u0bcd\u0bb2 \u0ba8\u0bbf\u0ba9\u0bcd\u0ba9\u0bb5!"
+  },
+  {
+   "i": 6,
+   "scene": "back",
+   "t": 36.383,
+   "d": 2.946,
+   "cap": "\u0baa\u0bbe\u0b9f\u0bcd\u0b9f\u0bbf\u0baf\u0bcb\u0b9f \u0b95\u0bc8\u0baf\u0bc6\u0bb4\u0bc1\u0ba4\u0bcd\u0ba4\u0bc1"
+  },
+  {
+   "i": 7,
+   "scene": "back",
+   "t": 40.33,
+   "d": 3.489,
+   "cap": "\u0b8e\u0ba9\u0bcd \u0ba4\u0b99\u0bcd\u0b95\u0b9a\u0bcd\u0b9a\u0bbf \u0b95\u0bae\u0bb2\u0bbe... \u0b95\u0bbf\u0ba3\u0ba4\u0bcd\u0ba4\u0bc1\u0bb2 \u0bb5\u0bbf\u0bb4\u0bc1\u0ba8\u0bcd\u0ba4\u0bc1 \u0baa\u0bcb\u0ba9\u0bb5"
+  },
+  {
+   "i": 8,
+   "scene": "end",
+   "t": 46.368,
+   "d": 5.736,
+   "cap": "\u0b92\u0bb0\u0bc1 \u0bae\u0bc2\u0b9a\u0bcd\u0b9a\u0bc1\u0b95\u0bcd \u0b95\u0bbe\u0ba4\u0bcd\u0ba4\u0bc1..."
+  },
+  {
+   "i": 9,
+   "scene": "end",
+   "t": 53.305,
+   "d": 2.125,
+   "cap": "\u0b85\u0ba8\u0bcd\u0ba4\u0b95\u0bcd \u0b95\u0bca\u0bb2\u0bc1\u0b9a\u0bc1... \u0b8e\u0ba9\u0bcd\u0ba9\u0bcb\u0b9f\u0ba4\u0bc1"
+  }
+ ]
+}
