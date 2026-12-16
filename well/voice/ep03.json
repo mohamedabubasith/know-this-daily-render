@@ -1,0 +1,26 @@
+{
+ "title": "பாட்டி வீட்டுக் கிணறு: பாகம் 3",
+ "cast_voices": {"narr": "Anirban", "selvi": "Vaidehi", "nb": "Malini"},
+ "lines": [
+  {"who": "narr", "scene": "run", "act": "Night. Selvi bursts out of Paati's dark house into the moonlit yard, the anklet clenched in her fist, and runs past the well to the house next door.",
+   "say": ["செல்வி பயந்து வீட்டை விட்டு வெளியே ஓடினா.", "நேரா பக்கத்து வீட்டுப் பெரியம்மா கிட்ட."], "cap": "பெரியம்மா கிட்ட ஓடினா"},
+  {"who": "selvi", "scene": "door", "act": "At Periyamma's front door Selvi bangs on it and shouts.",
+   "say": ["பெரியம்மா! கதவைத் திறங்க!"], "cap": "பெரியம்மா! கதவைத் திறங்க!"},
+  {"who": "narr", "scene": "door", "act": "Close on the door: a big rusted padlock, cobwebs across the frame, dry leaves on the step. Nobody has opened it in a long time.",
+   "say": ["கதவுல ஒரு பெரிய பூட்டு.", "துருப்பிடிச்சு, ஒட்டடை படிஞ்சு கிடந்துச்சு."], "cap": "துருப்பிடிச்ச பூட்டு"},
+  {"who": "narr", "scene": "window", "act": "Selvi looks through the barred window: inside, on the wall, a framed photo of Periyamma with a dried garland.",
+   "say": ["ஜன்னல் வழியா பார்த்தா... சுவத்துல பெரியம்மாவோட போட்டோ.", "காய்ஞ்ச மாலையோட."], "cap": "காய்ஞ்ச மாலையோட போட்டோ"},
+  {"who": "selvi", "scene": "window", "act": "Selvi steps back from the window, shaking.",
+   "say": ["அப்போ... அன்னைக்கு என்கிட்ட பேசினது யாரு?"], "cap": "அப்போ... என்கிட்ட பேசினது யாரு?"},
+  {"who": "narr", "scene": "behind", "act": "A cold voice right behind her. Selvi freezes.",
+   "say": ["பின்னாடி இருந்து ஒரு குரல்."], "cap": "பின்னாடி இருந்து ஒரு குரல்"},
+  {"who": "nb", "scene": "behind", "act": "Selvi turns: Periyamma stands in the moonlight, pale grey, the same shawl as before.",
+   "say": ["நான் தான் செல்வி."], "cap": "நான் தான் செல்வி"},
+  {"who": "nb", "scene": "truth", "act": "Periyamma, close, low and slow.",
+   "say": ["கமலா தானா கிணத்துல விழல...", "அவளைத் தள்ளிவிட்டாங்க."], "cap": "கமலா தானா விழல... தள்ளிவிட்டாங்க"},
+  {"who": "selvi", "scene": "truth", "act": "Selvi, terrified, whispers.",
+   "say": ["யாரு... யாரு தள்ளிவிட்டது?"], "cap": "யாரு தள்ளிவிட்டது?"},
+  {"who": "narr", "scene": "end", "act": "Periyamma says nothing and slowly points at the well. At the well the rope tightens and the bucket rises on its own.",
+   "say": ["பெரியம்மா பதில் சொல்லல. கிணத்தைக் காட்டினாங்க.", "அங்க... வாளி தானா மேல வந்துச்சு."], "cap": "வாளி தானா மேல வந்துச்சு..."}
+ ]
+}
