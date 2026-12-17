@@ -1,0 +1,68 @@
+# Cheese Pull Club: a Blender test clip (cheese garlic bread pull), rendered free on these runners' CPUs.
+# Blender runs as the `bpy` Python module from PyPI; the whole scene is built in blender/cheese_pull.py.
+# 150 frames (5 s at 30 fps, 1080x1920) are split over 15 runners, then joined into one mp4 artifact.
+name: blender-test
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-siqeve]
+    paths: [blender/**, .github/workflows/blender-test.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blender-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frames:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: true
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Blender as a Python module
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 >/dev/null
+          pip install -q bpy==5.3.1
+          nproc
+      - name: Render 10 frames
+        run: |
+          S=$(( ${{ matrix.part }} * 10 ))
+          python blender/cheese_pull.py --out frames --start $S --end $(( S + 10 )) --samples 48 2>&1 | grep -E "^frame|rror"
+          ls frames | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.part }}
+          path: frames/*.png
+          retention-days: 1
+
+  join:
+    needs: frames
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: frames
+      - name: Join into an mp4
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          ls frames | wc -l
+          ffmpeg -loglevel error -y -framerate 30 -i frames/%04d.png -c:v libx264 -preset slow -crf 17 \
+            -pix_fmt yuv420p -movflags +faststart cheese-pull-blender.mp4
+          ls -la cheese-pull-blender.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cheese-pull-blender
+          path: cheese-pull-blender.mp4
+          retention-days: 7
