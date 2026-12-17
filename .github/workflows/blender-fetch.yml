@@ -1,0 +1,34 @@
+# Copies a finished blender-test video into the branch (blender/out/), so it can be fetched with git.
+# Set the run id in blender/fetch-run.txt and push.
+name: blender-fetch
+on:
+  push:
+    branches: [claude/project-thread-siqeve]
+    paths: [blender/fetch-run.txt]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Which run
+        id: run
+        run: echo "id=$(tr -dc 0-9 < blender/fetch-run.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: cheese-pull-blender
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+          path: blender/out
+      - name: Commit it
+        run: |
+          ls -la blender/out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add blender/out
+          git commit -m "Blender test video from run ${{ steps.run.outputs.id }}"
+          git push
