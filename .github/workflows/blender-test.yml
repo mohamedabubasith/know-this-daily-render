@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/project-thread-siqeve]
-    paths: [blender/**, .github/workflows/blender-test.yml]
+    paths: [blender/cheese_pull.py, .github/workflows/blender-test.yml]
 
 permissions:
   contents: read
