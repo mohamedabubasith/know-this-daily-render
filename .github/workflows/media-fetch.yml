@@ -1,0 +1,27 @@
+# Fetch free, licensed real photos (Wikimedia Commons, NASA) for a news Short and commit them to the branch,
+# because this repository's artifacts can't be downloaded from the editing machine. Push a media/<job>/request.json.
+name: media-fetch
+on:
+  push:
+    paths: ["media/*/request.json"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - name: Fetch pictures for each changed request
+        run: |
+          for r in $(git diff --name-only HEAD~1 HEAD -- 'media/*/request.json'); do
+            [ -f "$r" ] && python3 media/fetch.py "$r"
+          done
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898237+github-actions[bot]@users.noreply.github.com"
+          git add media
+          git commit -m "media: fetched pictures" || exit 0
+          git push
