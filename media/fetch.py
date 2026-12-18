@@ -2,18 +2,27 @@
 Usage: python media/fetch.py media/<job>/request.json  -> media/<job>/found/ (pictures + index.json)
 request.json: {"commons": ["search words", ...], "nasa": ["search words", ...], "per_query": 12, "get": ["File:..."]}
 Only free licences are kept: public domain, CC0, CC BY, CC BY-SA. Each picture's licence and author go in index.json."""
-import json, re, sys, urllib.parse, urllib.request
+import json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
-UA = {"User-Agent": "news-short-media-fetch/1.0 (GitHub Actions; contact via repository)"}
+UA = {"User-Agent": "news-short-media-fetch/1.1 (https://github.com/mohamedabubasith/know-this-daily-render; GitHub Actions)"}
 OK = re.compile(r"^(public domain|pd|cc0|cc[- ]by(-sa)?[- ][0-9.]+)", re.I)
 
 
-def get(url, tries=3):
+def get(url, tries=6):
+    """Polite fetch: a pause before each call, and a longer wait (Retry-After) when the site says too many requests."""
+    err = None
     for i in range(tries):
+        time.sleep(1.2)
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
                 return r.read()
+        except urllib.error.HTTPError as e:
+            err = e
+            if e.code in (429, 503):
+                wait = int(e.headers.get("Retry-After") or 0) or 10 * (i + 1)
+                print("busy, waiting", min(wait, 90), url[:80])
+                time.sleep(min(wait, 90))
         except Exception as e:  # noqa: BLE001
             err = e
     raise err
@@ -77,8 +86,14 @@ def main():
         except Exception as e:  # noqa: BLE001
             print("search failed", words, e)
     titles = [t for t in dict.fromkeys(titles)]
+    infos = []
     for i in range(0, len(titles), 40):
-        for info in commons_info(titles[i:i + 40]):
+        try:
+            infos += commons_info(titles[i:i + 40])
+        except Exception as e:  # noqa: BLE001
+            print("info failed", e)
+    if True:
+        for info in infos:
             if not info.get("thumb") or info["title"] in seen:
                 continue
             seen.add(info["title"])
