@@ -1,0 +1,23 @@
+{
+  "name": "trigger",
+  "version": "1.0.0",
+  "displayName": "Start",
+  "description": "Starts the workflow by hand or every day at a set time, and passes on a title and script.",
+  "category": "Triggers",
+  "icon": "play",
+  "runtime": "lambda",
+  "inputs": [],
+  "outputs": [
+    {"name": "script", "type": "text"},
+    {"name": "title", "type": "text"}
+  ],
+  "config": [
+    {"key": "mode", "label": "When to run", "type": "select", "options": ["manual", "daily"], "default": "manual"},
+    {"key": "time", "label": "Daily time (HH:MM)", "type": "string", "default": "09:00"},
+    {"key": "timezone", "label": "Time zone", "type": "string", "default": "Asia/Kolkata"},
+    {"key": "title", "label": "Title", "type": "string", "default": ""},
+    {"key": "script", "label": "Script", "type": "text", "default": ""}
+  ],
+  "retry": {"maxAttempts": 1, "intervalSeconds": 0, "backoffRate": 1},
+  "timeoutSeconds": 30
+}

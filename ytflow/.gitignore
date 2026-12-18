@@ -1,0 +1,9 @@
+local-store/
+node_modules/
+dist/
+__pycache__/
+*.zip
+*.mp4
+*.wav
+*.onnx
+*.bin

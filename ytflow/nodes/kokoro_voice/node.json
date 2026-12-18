@@ -1,0 +1,23 @@
+{
+  "name": "kokoro_voice",
+  "version": "1.0.0",
+  "displayName": "Voice (Kokoro)",
+  "description": "Reads the script aloud with Kokoro, a small free voice model that runs on Lambda CPU. English and Hindi.",
+  "category": "Audio",
+  "icon": "mic",
+  "runtime": "lambda",
+  "inputs": [{"name": "script", "type": "text", "required": true}],
+  "outputs": [
+    {"name": "audio", "type": "audio"},
+    {"name": "captions", "type": "json"}
+  ],
+  "config": [
+    {"key": "voice", "label": "Voice", "type": "select", "default": "am_michael",
+     "options": ["am_michael", "am_adam", "am_fenrir", "am_onyx", "af_heart", "af_bella", "af_nicole", "bm_george", "bm_daniel", "bf_emma", "hm_omega", "hm_psi", "hf_alpha", "hf_beta"]},
+    {"key": "lang", "label": "Language", "type": "select", "options": ["en-us", "en-gb", "hi"], "default": "en-us"},
+    {"key": "speed", "label": "Speed", "type": "number", "default": 1.0},
+    {"key": "pause", "label": "Pause between sentences (s)", "type": "number", "default": 0.25}
+  ],
+  "retry": {"maxAttempts": 3, "intervalSeconds": 5, "backoffRate": 3},
+  "timeoutSeconds": 600
+}

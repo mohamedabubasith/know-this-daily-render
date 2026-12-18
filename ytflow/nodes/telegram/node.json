@@ -1,0 +1,21 @@
+{
+  "name": "telegram",
+  "version": "1.0.0",
+  "displayName": "Telegram message",
+  "description": "Sends a message, and the video if one is connected, to your Telegram chat. Save your bot token as TELEGRAM_BOT_TOKEN on the Keys page.",
+  "category": "Output",
+  "icon": "send",
+  "runtime": "lambda",
+  "inputs": [
+    {"name": "text", "type": "text"},
+    {"name": "video", "type": "video"}
+  ],
+  "outputs": [{"name": "result", "type": "json"}],
+  "config": [
+    {"key": "chatId", "label": "Chat ID", "type": "string", "required": true},
+    {"key": "message", "label": "Message", "type": "text", "default": "Your video is ready."},
+    {"key": "tokenKey", "label": "Key name of the bot token", "type": "key", "default": "TELEGRAM_BOT_TOKEN"}
+  ],
+  "retry": {"maxAttempts": 4, "intervalSeconds": 10, "backoffRate": 3},
+  "timeoutSeconds": 300
+}

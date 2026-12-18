@@ -1,0 +1,26 @@
+{
+  "name": "opencode",
+  "version": "1.0.0",
+  "displayName": "OpenCode video maker",
+  "description": "Gives a brief plus any voice, photos and captions to OpenCode running a free model, which writes and runs the code that makes the video.",
+  "category": "Video",
+  "icon": "code",
+  "runtime": "worker",
+  "inputs": [
+    {"name": "brief", "type": "text", "required": true},
+    {"name": "audio", "type": "audio"},
+    {"name": "media", "type": "images"},
+    {"name": "captions", "type": "json"}
+  ],
+  "outputs": [{"name": "video", "type": "video"}, {"name": "notes", "type": "text"}],
+  "config": [
+    {"key": "model", "label": "Free model", "type": "select", "default": "opencode/big-pickle",
+     "options": ["opencode/big-pickle", "opencode/deepseek-v4.1-flash-free", "opencode/mimo-v2.6-flash-free", "opencode/glm-5.3-flash-free"]},
+    {"key": "style", "label": "Look and rules", "type": "text",
+     "default": "Real-looking only: use the given real photos and clips with slow camera moves and clean news-style 2D labels. No neon, glow, hologram or colour-based 3D. Keep every piece of text inside the middle 84% of the frame."},
+    {"key": "size", "label": "Size", "type": "select", "options": ["1080x1920", "1920x1080"], "default": "1080x1920"},
+    {"key": "maxMinutes", "label": "Time limit (minutes)", "type": "number", "default": 40}
+  ],
+  "retry": {"maxAttempts": 2, "intervalSeconds": 60, "backoffRate": 2},
+  "timeoutSeconds": 3300
+}

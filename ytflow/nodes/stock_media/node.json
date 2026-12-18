@@ -1,0 +1,22 @@
+{
+  "name": "stock_media",
+  "version": "1.0.0",
+  "displayName": "Real photos (free)",
+  "description": "Finds free real photos: Wikimedia Commons and NASA (no key needed), and Pexels if you save a PEXELS_API_KEY. Keeps licence and credit for each.",
+  "category": "Media",
+  "icon": "image",
+  "runtime": "lambda",
+  "inputs": [{"name": "topic", "type": "text"}],
+  "outputs": [
+    {"name": "images", "type": "images"},
+    {"name": "credits", "type": "text"}
+  ],
+  "config": [
+    {"key": "queries", "label": "Search terms, one per line (empty = use the topic)", "type": "text", "default": ""},
+    {"key": "sources", "label": "Sources", "type": "select", "options": ["all", "wikimedia", "nasa", "pexels"], "default": "all"},
+    {"key": "perQuery", "label": "Photos per search term", "type": "number", "default": 3},
+    {"key": "maxTotal", "label": "Most photos in total", "type": "number", "default": 10}
+  ],
+  "retry": {"maxAttempts": 3, "intervalSeconds": 10, "backoffRate": 3},
+  "timeoutSeconds": 600
+}
