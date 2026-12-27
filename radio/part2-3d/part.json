@@ -1,0 +1,12 @@
+{
+  "name": "மூணு மணி ரேடியோ: பாகம் 2",
+  "scene": "scene.js",
+  "timeline": "/home/user/know-this-daily-render/radio/ep02/timeline.json",
+  "mix": "/home/user/know-this-daily-render/radio/ep02/audio/final.wav",
+  "line_audio": "/home/user/know-this-daily-render/radio/ep02/audio/line_{i:02d}_*.wav",
+  "who": {"4": "arun", "7": "arun", "9": "arun"},
+  "work": "/home/user/s3d/radio2/work",
+  "out": "/home/user/s3d/radio2/radio-part2.mp4",
+  "fps": 30,
+  "workers": 4
+}
