@@ -20,7 +20,7 @@ AUDIO_PY = Path(sys.argv[3]) if len(sys.argv) > 3 else Path('/home/user/ktd-t/la
 epd = HERE / ep
 script = json.loads((HERE / 'voice' / f'{ep}.json').read_text())
 ANN = [i for i, ln in enumerate(script['lines']) if ln['who'] == 'ann']
-RADIO_AF = 'highpass=f=320,lowpass=f=3100,equalizer=f=1400:t=q:w=1.2:g=6,asoftclip=type=tanh:threshold=0.6,aecho=0.8:0.5:28:0.18,volume=1.35'
+RADIO_AF = 'highpass=f=430,lowpass=f=2700,equalizer=f=1500:t=q:w=1:g=7,asoftclip=type=tanh:threshold=0.5,vibrato=f=0.7:d=0.04,aecho=0.8:0.45:24:0.22,volume=1.5'  # same thin, crackly radio as part 1
 
 subprocess.run([sys.executable, str(HERE / 'build_ep.py'), ep] + ([str(voiced)] if voiced.exists() else []), check=True)
 if not voiced.exists(): (epd / 'sent.json').write_text(json.dumps([[0.0] + [None] * (len(l['say']) - 1) for l in script['lines']]))
@@ -169,6 +169,7 @@ for j in range(3): put(fx, Le(1) + .15 + j * .62, gong(.55))
 # the radio: click on, static and hum, a faint tune under the dedication, then the song itself
 put(fx, M['on'], click(1.0)); put(fx, M['on'] + .02, burst(.7))
 put(bed, M['on'], hum_static(M['up0'] - M['on'], .5))
+put(bed, L[ANN[0]]['t'] - .1, hum_static(L[ANN[0]]['d'] + .2, .18, 2.5))   # extra crackle under the radio's line
 put(bed, M['on'] + .4, radio_tune(L[3]['t'] - M['on'] - .3, .45))
 put(bed, Le(3) + .2, radio_tune(M['song0'] - Le(3) - .2, .16))
 sg = song(M['song_stop'] - M['song0'], .9); cutp = int((M['up0'] - M['song0']) * SR)

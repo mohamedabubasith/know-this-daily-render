@@ -20,7 +20,7 @@ AUDIO_PY = Path(sys.argv[3]) if len(sys.argv) > 3 else Path('/home/user/ktd-t/la
 epd = HERE / ep
 script = json.loads((HERE / 'voice' / f'{ep}.json').read_text())
 ANN = [i for i, ln in enumerate(script['lines']) if ln['who'] == 'ann']
-RADIO_AF = 'highpass=f=320,lowpass=f=3100,equalizer=f=1400:t=q:w=1.2:g=6,asoftclip=type=tanh:threshold=0.6,aecho=0.8:0.5:28:0.18,volume=1.35'
+RADIO_AF = 'highpass=f=430,lowpass=f=2700,equalizer=f=1500:t=q:w=1:g=7,asoftclip=type=tanh:threshold=0.5,vibrato=f=0.7:d=0.04,aecho=0.8:0.45:24:0.22,volume=1.5'  # a thin, crackly old valve set: unmistakably the radio, not a person in the room
 
 subprocess.run([sys.executable, str(HERE / 'build_ep.py'), ep, str(voiced)], check=True)
 dry = epd / 'rec_dry'; dry.mkdir(exist_ok=True)
@@ -135,6 +135,7 @@ put(bed, M['on'], hum_static(M['off'] - M['on'], .5))
 put(bed, M['on'] + .4, radio_tune(L[4]['t'] - M['on'] - .3, .5))
 put(bed, Le(4) + .3, radio_tune(M['off'] - Le(4) - .5, .22))
 put(fx, M['off'], click(1.0)); put(fx, M['off'] - .5, burst(.25))
+for i in ANN: put(bed, L[i]['t'] - .1, hum_static(L[i]['d'] + .2, .18, 2.5))   # extra crackle under every radio line
 # Arun: pen dropped, footsteps across the boards, the plug dropped, the key out of his pocket
 put(fx, M['look'] + .05, tick(.35, True))
 t = M['walk0'] + .3
