@@ -1,28 +1,114 @@
 {
  "title": "மூணு மணி ரேடியோ: பாகம் 2",
- "cast_voices": {"narr": "Anirban", "arun": "Satvik", "ann": "Vasant"},
+ "cast_voices": {
+  "narr": "Anirban",
+  "arun": "Satvik",
+  "ann": "Vasant"
+ },
  "lines": [
-  {"who": "narr", "scene": "arrive", "act": "Recap over the dark radio, then the lodge in fog: the second night.",
-   "say": ["நேத்து ராத்திரி, ஓடாத அந்த ரேடியோ அருணோட ரூம் நம்பரைச் சொல்லுச்சு.", "இன்னைக்கு... ரெண்டாவது ராத்திரி."], "cap": "நேத்து... ரேடியோ அவன் ரூம் நம்பரைச் சொல்லுச்சு"},
-  {"who": "narr", "scene": "clock", "act": "The pendulum clock reaches 3:00 again and chimes.",
-   "say": ["மறுபடியும்... சரியா மூணு மணி."], "cap": "மறுபடியும்... சரியா 3 மணி"},
-  {"who": "narr", "scene": "click", "act": "Click: the unplugged radio's dial lights up by itself again.",
-   "say": ["டக்குனு... அதே ரேடியோ தானா ஆன் ஆச்சு."], "cap": "அதே ரேடியோ... தானா ஆன் ஆச்சு!"},
-  {"who": "ann", "scene": "request", "act": "The 1970s announcer, warm, a song dedication.",
-   "say": ["இந்தப் பாட்டு... அறை எண் ஏழுல தங்கியிருக்கிற நம்ம நேயருக்காக."], "cap": "இந்தப் பாட்டு... அறை எண் 7 நேயருக்காக"},
-  {"who": "arun", "scene": "register", "act": "Arun at the counter, shocked.",
-   "say": ["ஏழா? இன்னைக்கு ஏழுல யாருமே இல்லையே!"], "cap": "ஏழா? ஏழுல யாருமே இல்லையே!"},
-  {"who": "narr", "scene": "register", "act": "He flips back through the old register; room 7 is marked locked since 1985. A dusty key with a red tag on hook 7.",
-   "say": ["அருண் பழைய ரெஜிஸ்டரைப் புரட்டினான்.", "அறை ஏழு... நாப்பது வருஷமா பூட்டியே கிடக்கு."], "cap": "அறை 7... 40 வருஷமா பூட்டியே கிடக்கு"},
-  {"who": "narr", "scene": "corridor", "act": "Upstairs, a dark corridor; warm light under the door of room 7; the same song from inside.",
-   "say": ["ஆனா மாடியில...", "அறை ஏழுக்குள்ள இருந்து, அதே பாட்டு கேட்டுச்சு."], "cap": "அறை 7-க்குள்ள இருந்து... அதே பாட்டு"},
-  {"who": "arun", "scene": "door", "act": "Arun knocks, whispering.",
-   "say": ["உள்ள... யாராவது இருக்கீங்களா?"], "cap": "உள்ள... யாராவது இருக்கீங்களா?"},
-  {"who": "narr", "scene": "paper", "act": "An old paper slides out from under the door: a 1985 register page, room 7, the guest's name.",
-   "say": ["கதவுக்குக் கீழ இருந்து, ஒரு பழைய காகிதம் வெளிய வந்துச்சு.", "எண்பத்தஞ்சாம் வருஷம். அறை ஏழு.", "விருந்தாளி பேரு..."], "cap": "1985... அறை 7... விருந்தாளி பேரு..."},
-  {"who": "arun", "scene": "paper", "act": "Arun, terrified, whispering.",
-   "say": ["அருண்... அது என் பேரு!"], "cap": "அருண்... அது என் பேரு!"},
-  {"who": "ann", "scene": "end", "act": "The announcer's voice now from behind the door of room 7, low; the light under the door goes out.",
-   "say": ["நாளைக்கு ராத்திரி மூணு மணிக்கு... அறை ஏழு கதவு திறக்கும்."], "cap": "நாளைக்கு 3 மணிக்கு... அறை 7 கதவு திறக்கும்"}
+  {
+   "who": "narr",
+   "scene": "arrive",
+   "act": "Recap over the dark radio, then the lodge in fog: the second night.",
+   "say": [
+    "நேத்து, ஓடாத அந்த ரேடியோ அருணோட ரூம் நம்பரைச் சொல்லுச்சு.",
+    "இன்னைக்கு... ரெண்டாவது ராத்திரி."
+   ],
+   "cap": "நேத்து... ரேடியோ அவன் ரூம் நம்பரைச் சொல்லுச்சு"
+  },
+  {
+   "who": "narr",
+   "scene": "clock",
+   "act": "The pendulum clock reaches 3:00 again and chimes.",
+   "say": [
+    "மறுபடியும்... சரியா மூணு மணி."
+   ],
+   "cap": "மறுபடியும்... சரியா 3 மணி"
+  },
+  {
+   "who": "narr",
+   "scene": "click",
+   "act": "Click: the unplugged radio's dial lights up by itself again.",
+   "say": [
+    "டக்குனு... ரேடியோ மறுபடியும் தானா ஆன் ஆச்சு."
+   ],
+   "cap": "ரேடியோ மறுபடியும் தானா ஆன்!"
+  },
+  {
+   "who": "ann",
+   "scene": "request",
+   "act": "The 1970s announcer, warm, a song dedication.",
+   "say": [
+    "இந்தப் பாட்டு... அறை எண் ஏழுல இருக்கிற நேயருக்காக."
+   ],
+   "cap": "இந்தப் பாட்டு... அறை எண் 7 நேயருக்காக"
+  },
+  {
+   "who": "arun",
+   "scene": "register",
+   "act": "Arun at the counter, shocked.",
+   "say": [
+    "ஏழா? இன்னைக்கு ஏழுல யாருமே இல்லையே!"
+   ],
+   "cap": "ஏழா? ஏழுல யாருமே இல்லையே!"
+  },
+  {
+   "who": "narr",
+   "scene": "register",
+   "act": "He flips back through the old register; room 7 is marked locked since 1985. A dusty key with a red tag on hook 7.",
+   "say": [
+    "அருண் ரெஜிஸ்டரைப் புரட்டினான்.",
+    "அறை ஏழு... நாப்பது வருஷமா பூட்டியிருக்கு."
+   ],
+   "cap": "அறை 7... 40 வருஷமா பூட்டியிருக்கு"
+  },
+  {
+   "who": "narr",
+   "scene": "corridor",
+   "act": "Upstairs, a dark corridor; warm light under the door of room 7; the same song from inside.",
+   "say": [
+    "மாடியில, அறை ஏழுக்குள்ள இருந்து...",
+    "அதே பாட்டு!"
+   ],
+   "cap": "அறை 7-க்குள்ள இருந்து... அதே பாட்டு!"
+  },
+  {
+   "who": "arun",
+   "scene": "door",
+   "act": "Arun knocks, whispering.",
+   "say": [
+    "உள்ள... யாராவது இருக்கீங்களா?"
+   ],
+   "cap": "உள்ள... யாராவது இருக்கீங்களா?"
+  },
+  {
+   "who": "narr",
+   "scene": "paper",
+   "act": "An old paper slides out from under the door: a 1985 register page, room 7, the guest's name.",
+   "say": [
+    "கதவுக்குக் கீழ ஒரு பழைய காகிதம்.",
+    "எண்பத்தஞ்சாம் வருஷம். அறை ஏழு.",
+    "விருந்தாளி பேரு..."
+   ],
+   "cap": "1985... அறை 7... விருந்தாளி பேரு..."
+  },
+  {
+   "who": "arun",
+   "scene": "paper",
+   "act": "Arun, terrified, whispering.",
+   "say": [
+    "அருண்... அது என் பேரு!"
+   ],
+   "cap": "அருண்... அது என் பேரு!"
+  },
+  {
+   "who": "ann",
+   "scene": "end",
+   "act": "The announcer's voice now from behind the door of room 7, low; the light under the door goes out.",
+   "say": [
+    "நாளைக்கு மூணு மணிக்கு... அறை ஏழு திறக்கும்."
+   ],
+   "cap": "நாளைக்கு 3 மணிக்கு... அறை 7 திறக்கும்"
+  }
  ]
 }
