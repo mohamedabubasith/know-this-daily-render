@@ -1,0 +1,28 @@
+{
+ "title": "மூணு மணி ரேடியோ: பாகம் 1",
+ "cast_voices": {"narr": "Anirban", "arun": "Satvik", "ann": "Vasant"},
+ "lines": [
+  {"who": "narr", "scene": "arrive", "act": "Night, fog. An old hill-station lodge in Kodaikanal among pine trees. Arun, a young night clerk, sits at the reception desk.",
+   "say": ["கொடைக்கானல். மலை உச்சியில ஒரு பழைய லாட்ஜ்.", "அருணுக்கு அங்க ராத்திரி ரிசப்ஷன் வேலை. இன்னைக்குத் தான் முதல் நாள்."], "cap": "கொடைக்கானல்... ஒரு பழைய லாட்ஜ்"},
+  {"who": "narr", "scene": "radio", "act": "In the lobby corner, an old wooden valve radio on a side table; its power cord lies unplugged on the floor.",
+   "say": ["லாபி மூலையில ஒரு பழைய வால்வ் ரேடியோ.", "நாப்பது வருஷமா அது ஓடவே இல்லையாம்."], "cap": "40 வருஷமா ஓடாத ரேடியோ"},
+  {"who": "narr", "scene": "clock", "act": "The pendulum wall clock reaches exactly 3:00 and chimes.",
+   "say": ["ராத்திரி சரியா மூணு மணி."], "cap": "ராத்திரி சரியா 3 மணி"},
+  {"who": "narr", "scene": "click", "act": "Click. The radio's dial lights up by itself; static.",
+   "say": ["டக்குனு... அந்த ரேடியோ தானா ஆன் ஆச்சு."], "cap": "ரேடியோ தானா ஆன் ஆச்சு!"},
+  {"who": "ann", "scene": "broadcast", "act": "A 1970s radio announcer's voice from the radio.",
+   "say": ["வணக்கம் நேயர்களே. இது குறிஞ்சி வானொலி."], "cap": "வணக்கம் நேயர்களே... இது குறிஞ்சி வானொலி"},
+  {"who": "arun", "scene": "plug", "act": "Arun walks to the radio, picks up the loose cord and plug.",
+   "say": ["இது... பிளக்கே போடலையே!"], "cap": "இது... பிளக்கே போடலையே!"},
+  {"who": "ann", "scene": "guest", "act": "The announcer goes on.",
+   "say": ["இன்னைக்கு ராத்திரி, நம்ம லாட்ஜுக்கு ஒரு புது விருந்தாளி."], "cap": "நம்ம லாட்ஜுக்கு ஒரு புது விருந்தாளி"},
+  {"who": "ann", "scene": "guest", "act": "Slowly.",
+   "say": ["அறை எண்... மூணு."], "cap": "அறை எண்... மூணு"},
+  {"who": "narr", "scene": "key", "act": "Arun looks at the brass key on his belt: its tag says 3.",
+   "say": ["அருண் தன் சாவியைப் பார்த்தான்.", "அதுல... மூணு."], "cap": "அருணோட சாவி... அறை 3"},
+  {"who": "arun", "scene": "key", "act": "Arun, scared, whispering.",
+   "say": ["என் ரூம் நம்பர்... இவருக்கு எப்படித் தெரியும்?"], "cap": "என் ரூம் நம்பர்... எப்படித் தெரியும்?"},
+  {"who": "ann", "scene": "end", "act": "The announcer, low; then the radio clicks off.",
+   "say": ["நாளைக்கு ராத்திரி மூணு மணிக்கு... உங்களுக்காக ஒரு பாட்டு."], "cap": "நாளைக்கு 3 மணிக்கு... உங்களுக்காக ஒரு பாட்டு"}
+ ]
+}
